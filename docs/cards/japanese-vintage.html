@@ -55,7 +55,7 @@ svg.sp{width:90px;height:26px;vertical-align:middle}
 .controls label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
 .controls select,.controls input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:6px 8px;min-height:40px}
 .note{color:var(--mute);font-size:13px;max-width:80ch}
-@media(max-width:600px){.sets{grid-template-columns:minmax(0,1fr) max-content}.sets .bars{grid-column:1/-1;border-bottom:1px solid var(--rule);padding-bottom:10px}.sets .n,.sets .gem{border-bottom:0}.sets .h.b{display:none}table{font-size:13px}th,td{padding:6px 4px}svg.sp{width:60px}}
+@media(max-width:600px){.sets{grid-template-columns:minmax(0,1fr) max-content;grid-auto-flow:row dense}.sets .bars{grid-column:1/-1;border-bottom:1px solid var(--rule);padding-bottom:10px}.sets .n,.sets .gem{border-bottom:0}.sets .h.b{display:none}table{font-size:13px}th,td{padding:6px 4px}svg.sp{width:60px}}
 </style>
 
 <header class="flip"><div class="band">
@@ -94,7 +94,7 @@ const usd = v => v == null ? '–' : '$' + (v >= 1000 ? Math.round(v).toLocaleSt
 const pc = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(0) + '%';
 const cls = v => v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '';
 const median = a => { a = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
-const nice = s => s.replace('pokemon-japanese-', '').split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/%27/g, "'");
+const nice = s => s.replace('pokemon-japanese-', '').split('-').map(w => w === 'vs' || w === 'cd' ? w.toUpperCase() : ['and', 'to', 'of', 'the', 'from'].includes(w) ? w : w[0].toUpperCase() + w.slice(1)).join(' ');
 let cards = [], sortK = 't10', dir = -1;
 
 fetch('data/jp-vintage.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
@@ -133,7 +133,7 @@ function sets() {
     gem: median(cs.filter(c => c.psa_total >= 20).map(c => c.gem)), nine: median(cs.filter(c => c.psa_total >= 20).map(c => c.nine)) }))
     .filter(r => r.n >= 3).sort((a, b) => (b.t10 ?? -9) - (a.t10 ?? -9));
   const vals = rows.flatMap(r => [r.t10, r.t9, r.tr]).filter(v => v != null);
-  const lo = Math.min(0, ...vals), hi = Math.max(0.1, ...vals), span = hi - lo, x = v => (v - lo) / span * 100;
+  const lo = Math.min(0, ...vals), hi = Math.max(0.1, ...vals), span = (hi - lo) * 1.15, x = v => (v - lo) / span * 100;
   const bar = (v, color) => v == null ? '<div class="bar"></div>' :
     `<div class="bar" style="--zero:${x(0)}%"><span style="left:${Math.min(x(0), x(v))}%;width:${Math.abs(x(v) - x(0))}%;background:${color}"></span>` +
     `<em style="${v >= 0 ? `left:calc(${x(v)}% + 4px)` : `right:calc(${100 - x(v)}% + 4px)`}">${pc(v)}</em></div>`;
