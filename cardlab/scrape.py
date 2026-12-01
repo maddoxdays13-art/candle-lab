@@ -113,6 +113,7 @@ def build(cfg: dict) -> None:
     cols = ["id", "set", "name", "slug", "img", "raw", "psa9", "psa10",
             "g6", "g7", "g8", "g9", "g10", "total"]
     index = {"built_at": now(), "columns": cols, "categories": []}
+    set_rows: list = []
     for key, c in cfg["categories"].items():
         folder = SETS_DIR / key
         files = sorted(folder.glob("*.json")) if folder.exists() else []
@@ -138,7 +139,38 @@ def build(cfg: dict) -> None:
         index["categories"].append({"key": key, "label": c["label"], "cards": len(rows),
                                     "sets": len(sets), "oldest": oldest})
         print(f"built {key}: {len(rows)} cards in {len(sets)} sets")
+        set_rows.extend(set_summary(key, c["label"], sets, rows))
     write_json(SITE_DATA / "index.json", index)
+    extra = load_json(CONFIG.parent / "sports_sets.json", {}) or {}
+    for s in extra.get("sets", []):
+        set_rows.append({**s, "category": "sports", "label": "Sports", "source": extra.get("source")})
+    write_json(SITE_DATA / "sets.json", {"built_at": now(), "sets": set_rows}, compact=True)
+    print(f"built sets: {len(set_rows)} sets")
+
+
+def set_summary(key: str, label: str, sets: list, rows: list, keep: int = 8) -> list:
+    """One record per set: pooled gem / 9 rate over every graded card, plus the
+    cards with the best gem rate (at least 10 graded), best first."""
+    out = []
+    by_set: dict[int, list] = {}
+    for r in rows:
+        by_set.setdefault(r[1], []).append(r)
+    for si, rs in by_set.items():
+        total = sum(r[13] or 0 for r in rs)
+        if total < 1:
+            continue
+        g10 = sum(r[12] or 0 for r in rs)
+        g9 = sum(r[11] or 0 for r in rs)
+        best = sorted((r for r in rs if (r[13] or 0) >= 10),
+                      key=lambda r: (-(r[12] / r[13]), -r[13]))[:keep]
+        med = lambda vals: (sorted(vals)[len(vals) // 2] if vals else None)
+        out.append({
+            "category": key, "label": label, "set": sets[si][0], "name": sets[si][1],
+            "cards": len(rs), "graded": total, "g10": g10, "g9": g9,
+            "med_raw": med([r[5] for r in rs if r[5]]), "med_p10": med([r[7] for r in rs if r[7]]),
+            "best": [[r[2], r[3], r[12], r[11], r[13], r[5], r[7]] for r in best],
+        })
+    return out
 
 
 def main(argv=None):

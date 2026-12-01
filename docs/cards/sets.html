@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Best Sets by Gem Rate</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a ranking for a card flipper
+   IDEA the slab label again: red flip, white field, a grade-distribution bar per set
+   PICTURE every set as a long bar split into PSA 10 (green) / PSA 9 (graphite) / rest, ranked
+   COLOUR white ground, near-black ink, slab red leads, green for 10s, graphite for 9s
+   TYPE Archivo + Inter
+   LAYOUT laptop: title + tabs, controls row, ranked bar-table; phone: stacked rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101113);--ink:light-dark(#121315,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e5e8,#2a2d32);--panel:light-dark(#f6f6f7,#17191c);--red:light-dark(#c8102e,#ff4d63);--green:light-dark(#0f7a3d,#3ed17c);--nine:light-dark(#8a9099,#5b616a);--rest:light-dark(#eceef1,#25282d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.flip{background:var(--red);color:#fff}
+.flip .band{display:flex;flex-direction:column;gap:12px;padding-block:18px 16px}
+h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.flip p{margin:4px 0 0;opacity:.92;max-width:70ch}
+.flip a{color:#fff;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 14px Inter,sans-serif;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
+.tabs button[aria-pressed=true]{background:#fff;color:#c8102e;border-color:#fff}
+.tabs small{opacity:.75;font-weight:500}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.controls input,.controls select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 9px;min-height:40px;width:100%}
+.controls .wide{grid-column:span 2}
+.summary{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:16px 0 4px}
+.summary b{font:800 26px Archivo,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.summary span{color:var(--mute);font-size:13px}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:8px 0 0;flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:600 12.5px Inter,sans-serif;color:var(--mute);text-align:right;padding:8px;border-bottom:1.5px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+th[data-on]{color:var(--red)}
+td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+td.rk{color:var(--mute);width:36px}
+td.set{white-space:normal;min-width:210px}
+td.set b{font-weight:600}
+td.set div,td.best div{color:var(--mute);font-size:12.5px}
+td.bar{width:26%;min-width:170px;padding-top:13px}
+.dist{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--rest)}
+.dist .t{background:var(--green)}.dist .n{background:var(--nine)}
+td.gem{font:700 16px Archivo,sans-serif}
+td.best{white-space:normal;min-width:200px;text-align:left}
+td.best a,td.set a{color:var(--ink);text-decoration:none}
+td.best a:hover,td.set a:hover{text-decoration:underline}
+.tog{border:0;background:none;color:var(--red);font:600 12.5px Inter,sans-serif;padding:2px 0;cursor:pointer}
+tr.more td{background:var(--panel);padding:6px 8px 12px}
+.mini{width:100%;font-size:13px}
+.mini td{border-bottom:1px solid var(--rule);padding:5px 6px;vertical-align:middle}
+.mini td:first-child{text-align:left;white-space:normal}
+.mini a{color:var(--ink);font-weight:500}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--rest);color:var(--mute);margin-left:6px;vertical-align:1px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.btn{margin:14px auto 10px;display:block;font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:11px 20px;cursor:pointer}
+details{margin:22px 0 40px;border-top:1px solid var(--rule);padding-top:14px}
+summary{font:700 17px Archivo,sans-serif;cursor:pointer}
+details li{max-width:75ch;color:var(--mute)}
+@media(max-width:700px){.controls .wide{grid-column:auto}table.main thead{display:none}table.main tr.row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--rule)}table.main tr.row td{border:0;padding:0;text-align:left}td.rk{grid-row:1/3}td.set{grid-column:2}td.gem{grid-column:3;grid-row:1;text-align:right}td.bar{grid-column:2/4;min-width:0;padding-top:4px!important}td.nine,td.grd,td.mr,td.mp{display:none!important}td.best{grid-column:2/4;min-width:0}table.main tr.more{display:block}table.main tr.more td{display:block}}
+</style>
+
+<header class="flip"><div class="band">
+  <div><h1>Best sets by gem rate</h1>
+  <p>Every set we have graded populations for, ranked by the share of graded copies that came back a 10, with the cards in each set that gem most often. <a href="index.html">← Card finder</a> · <a href="japanese-vintage.html">Japanese vintage</a></p></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Category"></div>
+</div></header>
+
+<main class="band">
+  <form class="controls" id="f" onsubmit="return false">
+    <label class="wide">Search set<input id="q" type="search" placeholder="japanese, neo, chrome…"></label>
+    <label>Language<select id="lang"><option value="">All</option><option value="jp">Japanese</option><option value="en">English / other</option></select></label>
+    <label>Min graded in set<input id="minset" type="number" min="0" step="100" value="1000"></label>
+    <label>Best card needs graded<input id="mincard" type="number" min="10" step="10" value="50"></label>
+    <label>Min median PSA 10 $<input id="minp10" type="number" min="0" step="5" placeholder="any"></label>
+    <label>Rank by<select id="sort">
+      <option value="gem">Gem rate</option><option value="nine">9 rate</option><option value="top">10 + 9 rate</option>
+      <option value="graded">Graded copies</option><option value="mp">Median PSA 10 $</option></select></label>
+  </form>
+
+  <div class="summary" id="sum"></div>
+  <div class="key"><span><i style="background:var(--green)"></i>PSA 10</span><span><i style="background:var(--nine)"></i>PSA 9</span><span><i style="background:var(--rest);outline:1px solid var(--rule)"></i>8 and below</span></div>
+
+  <div class="scroll"><table class="main">
+    <thead><tr>
+      <th class="l">#</th><th class="l" data-k="name">Set</th><th class="l">Grade mix</th><th data-k="gem">Gem %</th><th data-k="nine">9 rate</th>
+      <th data-k="graded">Graded</th><th data-k="mr">Median raw</th><th data-k="mp">Median PSA 10</th><th class="l">Best card by gem rate</th></tr></thead>
+    <tbody id="rows"><tr><td class="empty" colspan="9">Loading sets…</td></tr></tbody>
+  </table></div>
+  <button class="btn" id="more" hidden>Show 50 more</button>
+
+  <details>
+    <summary>How the numbers work</summary>
+    <ul>
+      <li><b>Set gem rate</b> = all PSA 10s in the set ÷ all graded copies in the set (PSA and CGC combined, from PriceCharting’s pop pages). Big, popular cards count more, as they should: that’s what actually gets graded.</li>
+      <li><b>Best card</b> = the highest gem rate among the set’s cards with at least the “Best card needs graded” number of copies, so a 3-for-3 card doesn’t win. Open a row to see the top 8.</li>
+      <li><b>Median raw / PSA 10</b> = the middle price of the set’s cards, a rough sense of how much money is in the set.</li>
+      <li>Modern sets gem far more often than vintage, partly because they’re printed better and partly because people grade them straight from the pack. A high gem rate also tends to mean a smaller raw → PSA 10 premium, so use the card finder to check the money side.</li>
+      <li><b>Sports</b> rows are a handful of set totals from GemRate, entered by hand (sports data can’t be scraped for free), with no card-level detail.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = v => v == null ? '–' : '$' + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(v >= 100 ? 0 : 2));
+const pct = v => v == null ? '–' : (v * 100).toFixed(v >= 0.1 ? 0 : 1) + '%';
+const store = { get(k){ try { return localStorage.getItem('gsets.' + k); } catch { return null; } },
+                set(k, v){ try { localStorage.setItem('gsets.' + k, v); } catch {} } };
+const fields = ['q','lang','minset','mincard','minp10','sort'];
+fields.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
+let all = [], view = [], cat = 'all', shown = 50, sortKey = $('sort').value, open = new Set();
+
+async function boot() {
+  try { all = (await (await fetch('data/sets.json', {cache: 'no-cache'})).json()).sets; }
+  catch { $('rows').innerHTML = '<tr><td class="empty" colspan="9">No set data yet.</td></tr>'; return; }
+  for (const s of all) {
+    s.gem = s.graded ? s.g10 / s.graded : null;
+    s.nine = s.g9 != null && s.graded ? s.g9 / s.graded : null;
+    s.top = s.nine != null ? s.gem + s.nine : null;
+    s.mr = s.med_raw ?? null; s.mp = s.med_p10 ?? null;
+    s.jp = /japanese/i.test(s.set);
+    s.hay = (s.name + ' ' + s.label).toLowerCase();
+  }
+  const cats = [], seen = new Set();
+  for (const s of all) if (!seen.has(s.category)) { seen.add(s.category); cats.push([s.category, s.label]); }
+  cats.sort((a, b) => (a[0] === 'pokemon' ? -1 : b[0] === 'pokemon' ? 1 : a[0] === 'sports' ? -1 : b[0] === 'sports' ? 1 : 0));
+  const count = k => all.filter(s => k === 'all' || s.category === k).length;
+  $('tabs').innerHTML = [['all', 'Everything'], ...cats].map(([k, l]) =>
+    `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(l)} <small>${count(k)}</small></button>`).join('');
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setCat(b.dataset.k); };
+  const h = location.hash.slice(1);
+  setCat(seen.has(h) || h === 'all' ? h : (store.get('cat') || 'all'));
+}
+function setCat(k) {
+  if (k !== 'all' && !all.some(s => s.category === k)) k = 'all';
+  cat = k; store.set('cat', k);
+  [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  apply();
+}
+const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+
+function apply() {
+  fields.forEach(k => store.set(k, $(k).value));
+  const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const lang = $('lang').value, minSet = num('minset') ?? 0, minP10 = num('minp10'), minCard = Math.max(10, num('mincard') ?? 10);
+  view = all.filter(s => (cat === 'all' || s.category === cat) && s.graded >= Math.max(1, minSet)
+    && (!lang || (lang === 'jp') === s.jp) && (minP10 == null || (s.mp ?? 0) >= minP10)
+    && (!q.length || q.every(w => s.hay.includes(w))));
+  for (const s of view) s.bestOk = (s.best || []).filter(b => b[4] == null || b[4] >= minCard);
+  sort(); shown = 50; render();
+}
+function sort() {
+  const k = sortKey;
+  view.sort((a, b) => k === 'name' ? a.name.localeCompare(b.name) : ((b[k] ?? -1) - (a[k] ?? -1)) || (b.graded - a.graded));
+}
+function cardLink(s, b) {
+  return b[1] ? `https://www.pricecharting.com/game/${s.set}/${b[1]}` : (s.url || '#');
+}
+function bestCell(s) {
+  if (s.category === 'sports') return `<a href="${esc(s.url)}" target="_blank" rel="noopener">GemRate set page ↗</a><div>${esc(s.best_note || 'No card-level data')}</div>`;
+  const b = s.bestOk[0];
+  if (!b) return '<div>No card with enough graded copies</div>';
+  return `<a href="${esc(cardLink(s, b))}" target="_blank" rel="noopener">${esc(b[0])}</a>
+    <div>${pct(b[2] / b[4])} gem of ${b[4].toLocaleString()} · raw ${usd(b[5])} · PSA 10 ${usd(b[6])}</div>
+    ${s.bestOk.length > 1 ? `<button type="button" class="tog" data-open="${esc(s.category + '|' + s.set)}">${open.has(s.category + '|' + s.set) ? 'Hide' : 'Top ' + s.bestOk.length}</button>` : ''}`;
+}
+function render() {
+  document.querySelectorAll('th').forEach(th => th.toggleAttribute('data-on', th.dataset.k === sortKey));
+  const top = view[0];
+  const g = view.reduce((a, s) => (a[0] += s.g10, a[1] += s.graded, a), [0, 0]);
+  $('sum').innerHTML = `<div><b>${view.length.toLocaleString()}</b> <span>sets</span></div>
+    <div><b>${g[1].toLocaleString()}</b> <span>graded copies</span></div>
+    <div><b>${pct(g[1] ? g[0] / g[1] : null)}</b> <span>gem rate across them</span></div>
+    ${top ? `<div><b>${pct(top.gem)}</b> <span>top by your ranking: ${esc(top.name)}</span></div>` : ''}`;
+  if (!view.length) { $('rows').innerHTML = '<tr><td class="empty" colspan="9">No sets match. Lower “Min graded in set”.</td></tr>'; $('more').hidden = true; return; }
+  $('rows').innerHTML = view.slice(0, shown).map((s, i) => {
+    const id = s.category + '|' + s.set, rest = Math.max(0, 1 - (s.gem || 0) - (s.nine || 0));
+    const link = s.category === 'sports' ? s.url : `https://www.pricecharting.com/console/${s.set}`;
+    let html = `<tr class="row"><td class="l rk">${i + 1}</td>
+      <td class="l set"><a href="${esc(link)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b></a><div>${esc(s.label)}${s.cards ? ' · ' + s.cards.toLocaleString() + ' cards' : ''}${s.category === 'sports' ? '<span class="tag">GemRate snapshot</span>' : ''}</div></td>
+      <td class="l bar" aria-label="PSA 10 ${pct(s.gem)}, PSA 9 ${pct(s.nine)}"><div class="dist"><span class="t" style="width:${(s.gem || 0) * 100}%"></span><span class="n" style="width:${(s.nine || 0) * 100}%"></span></div></td>
+      <td class="gem">${pct(s.gem)}</td><td class="nine">${pct(s.nine)}</td><td class="grd">${s.graded.toLocaleString()}</td>
+      <td class="mr">${usd(s.mr)}</td><td class="mp">${usd(s.mp)}</td>
+      <td class="best">${bestCell(s)}</td></tr>`;
+    if (open.has(id) && s.bestOk.length > 1) html += `<tr class="more"><td colspan="9"><table class="mini">${s.bestOk.map(b =>
+      `<tr><td><a href="${esc(cardLink(s, b))}" target="_blank" rel="noopener">${esc(b[0])}</a></td><td>${pct(b[2] / b[4])} gem</td><td>${pct(b[3] / b[4])} 9s</td><td>${b[4].toLocaleString()} graded</td><td>raw ${usd(b[5])}</td><td>PSA 10 ${usd(b[6])}</td></tr>`).join('')}</table></td></tr>`;
+    return html;
+  }).join('');
+  $('more').hidden = view.length <= shown;
+}
+$('rows').addEventListener('click', e => {
+  const t = e.target.closest('[data-open]'); if (!t) return;
+  const id = t.dataset.open; open.has(id) ? open.delete(id) : open.add(id); render();
+});
+let timer;
+$('f').addEventListener('input', e => {
+  if (e.target.id === 'sort') sortKey = e.target.value;
+  clearTimeout(timer); timer = setTimeout(apply, 150);
+});
+document.querySelector('thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  sortKey = th.dataset.k; if ([...$('sort').options].some(o => o.value === sortKey)) $('sort').value = sortKey;
+  sort(); render();
+});
+$('more').onclick = () => { shown += 50; render(); };
+addEventListener('hashchange', () => setCat(location.hash.slice(1) || 'all'));
+boot();
+}
+</script>
