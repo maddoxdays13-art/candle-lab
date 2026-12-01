@@ -114,6 +114,11 @@ def main(argv=None):
         info = pc.parse_card_page(page)
         psa = (info.get("pop") or {}).get("psa") or []
         total = sum(psa)
+        setpop = c.get("pop") or [0] * 6  # set page: grades 6-10 + total, PSA and CGC combined
+        if not total and setpop[5]:
+            psa = [0] * 5 + setpop[:5]
+            psa[0] = setpop[5] - sum(setpop[:5])  # grades 1-5 lumped together
+            total = setpop[5]
         result.append({
             "id": c["id"], "set": s, "name": c["name"], "slug": c["slug"], "img": c.get("img"),
             "raw": c.get("raw"), "psa9": c.get("psa9"), "psa10": c.get("psa10"),

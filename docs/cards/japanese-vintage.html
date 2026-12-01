@@ -80,7 +80,7 @@ svg.sp{width:90px;height:26px;vertical-align:middle}
   <div class="scroll"><table>
     <thead><tr><th class="l" data-k="name">Card</th><th data-k="raw">Raw</th><th data-k="psa9">PSA 9</th><th data-k="psa10">PSA 10</th>
       <th data-k="gem">Gem %</th><th data-k="nine">9 rate</th><th data-k="psa_total">PSA graded</th>
-      <th data-k="t10">PSA 10 1y</th><th data-k="t9">PSA 9 1y</th><th data-k="tr">Raw 1y</th><th data-k="t10_3">PSA 10 3y</th><th>3y PSA 10</th></tr></thead>
+      <th data-k="t10">PSA 10 1y</th><th data-k="t9">PSA 9 1y</th><th data-k="tr">Raw 1y</th><th data-k="t10_3">PSA 10 3y</th><th data-k="off">Off high</th><th>3y PSA 10</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <p class="note">Source: PriceCharting public card pages (eBay-sold based prices, monthly history) and their copy of the PSA population report, PSA-only. Cards with PSA 10 under $100 are left out. Gem rates from pop reports run high, because people only grade copies that look clean.</p>
@@ -99,23 +99,28 @@ let cards = [], sortK = 't10', dir = -1;
 
 fetch('data/jp-vintage.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
   cards = d.cards.map(c => ({...c, setName: nice(c.set), t10: c.trend?.psa10?.y1 ?? null, t9: c.trend?.psa9?.y1 ?? null,
-                            tr: c.trend?.raw?.y1 ?? null, t10_3: c.trend?.psa10?.y3 ?? null}));
+                            tr: c.trend?.raw?.y1 ?? null, t10_3: c.trend?.psa10?.y3 ?? null, off: offPeak(c.trend?.psa10?.spark)}));
   summary(d); sets(); fill(); table();
 }).catch(() => { $('lede').textContent = 'No report data yet. It is built by the weekly card job.'; });
+
+function offPeak(a) {
+  const v = (a || []).slice(-12).filter(Boolean);
+  return v.length > 2 ? v[v.length - 1] / Math.max(...v) - 1 : null;
+}
 
 function summary(d) {
   const g = cards.filter(c => c.psa_total >= 20);
   const m10 = median(cards.map(c => c.t10)), m9 = median(cards.map(c => c.t9)), mr = median(cards.map(c => c.tr));
-  const m3 = median(cards.map(c => c.t10_3)), gem = median(g.map(c => c.gem)), nine = median(g.map(c => c.nine));
+  const m3 = median(cards.map(c => c.t10_3)), off = median(cards.map(c => c.off)), gem = median(g.map(c => c.gem)), nine = median(g.map(c => c.nine));
   const up = cards.filter(c => c.t10 != null), upShare = up.filter(c => c.t10 > 0).length / (up.length || 1);
   const dirWord = m10 == null ? 'Not enough history' : m10 > 0.05 ? 'Trending up' : m10 < -0.05 ? 'Trending down' : 'Flat';
   $('title').textContent = `Japanese vintage Pokémon: ${dirWord.toLowerCase()}${m10 != null ? `, PSA 10s ${pc(m10)} in a year` : ''}`;
   $('lede').textContent = `${cards.length} cards from ${new Set(cards.map(c => c.set)).size} sets (1996–2003). ` +
     `The median card's PSA 10 price changed ${pc(m10)} over 12 months, and ${Math.round(upShare * 100)}% of cards went up. ` +
-    `A typical card gems ${gem == null ? '–' : Math.round(gem * 100) + '%'} of the time and lands a 9 ${nine == null ? '–' : Math.round(nine * 100) + '%'} of the time. Data ${d.built_at.slice(0, 10)}.`;
+    `From their 12-month highs, the median PSA 10 is now ${pc(off)}. A typical card gems ${gem == null ? '–' : Math.round(gem * 100) + '%'} of the time and lands a 9 ${nine == null ? '–' : Math.round(nine * 100) + '%'} of the time. Data ${d.built_at.slice(0, 10)}.`;
   $('kpis').innerHTML = [
     [pc(m10), 'median PSA 10 change, 1 year'], [pc(m9), 'median PSA 9 change, 1 year'], [pc(mr), 'median raw change, 1 year'],
-    [pc(m3), 'median PSA 10 change, 3 years'], [gem == null ? '–' : Math.round(gem * 100) + '%', 'median PSA gem rate'],
+    [pc(m3), 'median PSA 10 change, 3 years'], [pc(off), 'median PSA 10 vs its 12-month high'], [gem == null ? '–' : Math.round(gem * 100) + '%', 'median PSA gem rate'],
     [nine == null ? '–' : Math.round(nine * 100) + '%', 'median PSA 9 rate']
   ].map(([v, l]) => `<div class="kpi"><b class="${v.startsWith('+') ? 'up' : v.startsWith('−') ? 'dn' : ''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 }
@@ -163,8 +168,8 @@ function table() {
     <td>${c.gem == null ? '–' : (c.gem * 100).toFixed(0) + '%'}</td><td>${c.nine == null ? '–' : (c.nine * 100).toFixed(0) + '%'}</td>
     <td>${(c.psa_total || 0).toLocaleString()}</td>
     <td class="${cls(c.t10)}">${pc(c.t10)}</td><td class="${cls(c.t9)}">${pc(c.t9)}</td><td class="${cls(c.tr)}">${pc(c.tr)}</td>
-    <td class="${cls(c.t10_3)}">${pc(c.t10_3)}</td><td>${spark(c.trend?.psa10?.spark)}</td></tr>`).join('') ||
-    '<tr><td colspan="12" style="text-align:center;color:var(--mute);padding:30px">No cards match.</td></tr>';
+    <td class="${cls(c.t10_3)}">${pc(c.t10_3)}</td><td class="${cls(c.off)}">${pc(c.off)}</td><td>${spark(c.trend?.psa10?.spark)}</td></tr>`).join('') ||
+    '<tr><td colspan="13" style="text-align:center;color:var(--mute);padding:30px">No cards match.</td></tr>';
 }
 }
 </script>
