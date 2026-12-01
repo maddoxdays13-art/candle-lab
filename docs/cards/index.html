@@ -57,7 +57,28 @@ tr.hi td{background:var(--red-soft)}
 details{margin:22px 0 40px;border-top:1px solid var(--rule);padding-top:14px}
 summary{font:700 17px Archivo,sans-serif;cursor:pointer}
 details p,details li{max-width:75ch;color:var(--mute)}
-@media(max-width:600px){.controls .wide{grid-column:auto}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.card{grid-column:1/-1;display:block}.stack td.card::before{content:none}}
+.tabs .sep{width:1px;background:rgba(255,255,255,.45);margin:4px 2px}
+#sp{margin:16px 0 0;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--panel)}
+#sp>summary{font:700 17px Archivo,sans-serif;cursor:pointer}
+#sp>summary span{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:8px}
+#sp .note{max-width:80ch}
+.ed{font-size:13px}
+.ed th{cursor:default;text-align:left;padding:6px 4px}
+.ed td{padding:4px;text-align:left;border-bottom:1px solid var(--rule)}
+.ed input{font:15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 7px;width:86px;min-height:36px}
+.ed input.t{width:100%;min-width:170px}
+.ed td.nm{min-width:300px}
+.ed td.nm div{display:flex;gap:6px}
+.ed .lk{font-size:12px;white-space:nowrap}
+.ed .lk a{color:var(--red);margin-right:8px}
+.ed .x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
+.ed tr.done td:first-child{box-shadow:inset 3px 0 var(--green)}
+.edbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.edbar button,.btn{font:600 14px Inter,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:7px;padding:8px 14px;cursor:pointer;min-height:38px}
+.edbar button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bk{margin-top:10px}
+#bk textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:8px}
+@media(max-width:600px){.controls .wide{grid-column:auto}.ed thead{display:none}.ed tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--rule)}.ed td{border:0;padding:0;display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:12px}.ed td::before{content:attr(data-l)}.ed td.nm{grid-column:1/-1;min-width:0}.ed td.nm::before{content:none}.ed input{width:100%}.ed tr.done td:first-child{box-shadow:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.card{grid-column:1/-1;display:block}.stack td.card::before{content:none}}
 </style>
 
 <header class="flip"><div class="band">
@@ -81,6 +102,23 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option></select></label>
   </form>
 
+  <details id="sp" open hidden>
+    <summary>Your sports list<span id="spCount"></span></summary>
+    <p class="note">Sports data isn’t free to scrape, so you fill these in. Prices: sold prices from the card’s SportsCardsPro page (raw, PSA 9, PSA 10). Counts: the card’s PSA population on GemRate or PSA (PSA 10s, PSA 9s, total graded). A card joins the chart and table once it has raw, PSA 10 and total graded. Saved in this browser only, so use Backup to keep a copy or move it to another device.</p>
+    <div class="scroll"><table class="ed"><thead><tr>
+      <th>Card · set · sport</th><th>Raw $</th><th>PSA 9 $</th><th>PSA 10 $</th><th>PSA 10s</th><th>PSA 9s</th><th>Total graded</th><th></th></tr></thead>
+      <tbody id="spRows"></tbody></table></div>
+    <div class="edbar">
+      <button type="button" class="pri" id="spAdd">Add a card</button>
+      <button type="button" id="spBk">Backup / restore</button>
+      <button type="button" id="spReset">Reset to starter 30</button>
+    </div>
+    <div id="bk" hidden>
+      <textarea id="bkText" spellcheck="false" aria-label="Backup text"></textarea>
+      <div class="edbar"><button type="button" id="bkCopy">Copy backup</button><button type="button" id="bkLoad">Load pasted backup</button><span class="note" id="bkMsg"></span></div>
+    </div>
+  </details>
+
   <div class="summary" id="sum"></div>
   <div class="fig" id="fig"><canvas id="cv"></canvas><div class="tip" id="tip"></div><i id="probe" hidden></i></div>
   <p class="note">Each dot is a card that passes your filters. Across: gem rate. Up: expected profit after fees (log scale). Shaded (when your filter goes below 40%): the 40%+ zone. Thinly traded cards can show odd prices, so open the card's page before buying. Tap a dot to jump to it.</p>
@@ -102,6 +140,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <li><b>10 gap</b> is simply PSA 10 − raw. Big gaps on cards that rarely gem are traps; expected profit accounts for that.</li>
       <li>Pop reports overstate real gem odds: people only submit copies that look clean. Treat these as an upper bound, and require a decent sample (“Min graded”).</li>
       <li>Prices and populations come from PriceCharting’s public pages, refreshed weekly by a free GitHub Actions job. Some variant pops are mapped imperfectly, so check the card’s page before buying.</li>
+      <li><b>Sports</b> cards are the ones you enter. Their gem rate uses PSA counts only. The starter 30 come from sets with a 44–57% PSA gem rate on GemRate (2024 Topps Chrome Update, 2024 and 2025 Bowman Chrome, 2025 Topps Finest Rookie Autographs); individual cards vary.</li>
     </ul>
   </details>
 </main>
@@ -122,35 +161,139 @@ const fields = ['q','lang','gem','pop','maxraw','min10','fee','sell','sort'];
 fields.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
 sortKey = $('sort').value;
 
+// ---- Sports: a hand-entered list, kept in this browser ----
+const SP_FIELDS = ['raw', 'p9', 'p10', 'g10', 'g9', 'total'];
+let sports = [];
+const uid = () => 's' + Math.random().toString(36).slice(2, 9);
+function saveSports() { store.set('sports', JSON.stringify(sports)); }
+async function loadSports() {
+  try { const s = JSON.parse(store.get('sports')); if (Array.isArray(s)) { sports = s; return; } } catch {}
+  await resetSports();
+}
+async function resetSports() {
+  try {
+    const d = await (await fetch('data/sports.json', {cache: 'no-cache'})).json();
+    sports = d.cards.map(c => ({ id: uid(), name: c.name, set: c.set, sport: c.sport }));
+  } catch { sports = []; }
+  saveSports();
+}
+const n = v => { const x = parseFloat(v); return isFinite(x) && x >= 0 ? x : null; };
+const filled = e => n(e.raw) && n(e.p10) && n(e.total);
+function sportsCards() {
+  return sports.filter(filled).map(e => {
+    const setName = [e.set, e.sport].filter(Boolean).join(' · ');
+    return { id: e.id, name: e.name || 'Untitled card', setName, raw: n(e.raw), p9: n(e.p9), p10: n(e.p10),
+             g10: Math.min(n(e.g10) ?? 0, n(e.total)), g9: n(e.g9) ?? 0, total: n(e.total), jp: false, sport: true,
+             url: scpUrl(e), hay: ((e.name || '') + ' ' + setName + ' sports').toLowerCase() };
+  });
+}
+const scpUrl = e => 'https://www.sportscardspro.com/search-products?type=prices&q=' + encodeURIComponent(`${e.set || ''} ${e.name || ''}`.trim());
+const gemUrl = e => `https://www.gemrate.com/player?grader=psa&category=${encodeURIComponent((e.sport || 'baseball').toLowerCase())}-cards&player=` +
+  encodeURIComponent((e.name || '').replace(/\b(RC|Auto|1st Bowman)\b/gi, '').trim());
+
+function renderSports() {
+  $('spRows').innerHTML = sports.map(e => `<tr data-id="${esc(e.id)}" class="${filled(e) ? 'done' : ''}">
+    <td class="nm"><div><input class="t" data-f="name" value="${esc(e.name)}" placeholder="Card" aria-label="Card"></div>
+      <div style="margin-top:4px"><input class="t" data-f="set" value="${esc(e.set)}" placeholder="Year and set" aria-label="Set">
+      <input data-f="sport" value="${esc(e.sport)}" placeholder="Sport" aria-label="Sport" style="width:100px"></div>
+      <div class="lk" style="margin-top:4px"><a href="${esc(scpUrl(e))}" target="_blank" rel="noopener">SportsCardsPro ↗</a><a href="${esc(gemUrl(e))}" target="_blank" rel="noopener">GemRate ↗</a></div></td>
+    ${SP_FIELDS.map((f, i) => `<td data-l="${['Raw $', 'PSA 9 $', 'PSA 10 $', 'PSA 10s', 'PSA 9s', 'Total graded'][i]}">
+      <input data-f="${f}" type="number" inputmode="decimal" min="0" step="any" value="${esc(e[f] ?? '')}" aria-label="${f}"></td>`).join('')}
+    <td><button type="button" class="x" data-del aria-label="Remove ${esc(e.name)}">×</button></td></tr>`).join('');
+  countSports();
+}
+function countSports() {
+  const k = sports.filter(filled).length;
+  $('spCount').textContent = `${k} of ${sports.length} filled in`;
+  const t = $('tabs').querySelector('[data-k=sports] small'); if (t) t.textContent = k;
+  const b = $('tabs').querySelector('[data-k=both] small');
+  if (b) b.textContent = ((index.categories.find(c => c.key === 'pokemon')?.cards || 0) + k).toLocaleString();
+}
+let spTimer;
+$('spRows').addEventListener('input', e => {
+  const tr = e.target.closest('tr'), it = sports.find(s => s.id === tr.dataset.id); if (!it) return;
+  it[e.target.dataset.f] = e.target.value; saveSports();
+  tr.classList.toggle('done', !!filled(it)); countSports();
+  clearTimeout(spTimer); spTimer = setTimeout(() => { if (cat === 'sports' || cat === 'both') { setCards(); apply(); } }, 400);
+});
+$('spRows').addEventListener('click', e => {
+  if (!e.target.closest('[data-del]')) return;
+  const id = e.target.closest('tr').dataset.id; sports = sports.filter(s => s.id !== id);
+  saveSports(); renderSports(); setCards(); apply();
+});
+$('spAdd').onclick = () => {
+  sports.push({ id: uid(), name: '', set: '', sport: 'Baseball' }); saveSports(); renderSports();
+  $('spRows').lastElementChild?.querySelector('input')?.focus();
+};
+let resetArmed = null;
+$('spReset').onclick = async () => {
+  if (!resetArmed) { $('spReset').textContent = 'Click again: this clears your numbers'; resetArmed = setTimeout(() => { resetArmed = null; $('spReset').textContent = 'Reset to starter 30'; }, 4000); return; }
+  clearTimeout(resetArmed); resetArmed = null; $('spReset').textContent = 'Reset to starter 30';
+  await resetSports(); renderSports(); setCards(); apply();
+};
+$('spBk').onclick = () => { $('bk').hidden = !$('bk').hidden; $('bkText').value = JSON.stringify(sports); $('bkMsg').textContent = ''; };
+$('bkCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(sports)); $('bkMsg').textContent = 'Copied. Paste it somewhere safe, or into this box on another device.'; }
+  catch { $('bkText').select(); $('bkMsg').textContent = 'Copy blocked here: the text is selected, copy it by hand.'; }
+};
+$('bkLoad').onclick = () => {
+  try {
+    const s = JSON.parse($('bkText').value);
+    if (!Array.isArray(s)) throw 0;
+    sports = s.filter(x => x && typeof x === 'object').map(x => ({ id: String(x.id || uid()), name: String(x.name ?? ''), set: String(x.set ?? ''),
+      sport: String(x.sport ?? ''), ...Object.fromEntries(SP_FIELDS.map(f => [f, x[f] == null ? '' : String(x[f])])) }));
+    saveSports(); renderSports(); setCards(); apply(); $('bkMsg').textContent = `Loaded ${sports.length} cards.`;
+  } catch { $('bkMsg').textContent = 'That isn’t a backup from this page.'; }
+};
+
+const VIRTUAL = [{ key: 'sports', label: 'Sports' }, { key: 'both', label: 'Pokémon + Sports' }];
+const allKeys = () => [...index.categories.map(c => c.key), ...VIRTUAL.map(v => v.key)];
+
 async function boot() {
   try {
     index = await (await fetch('data/index.json', {cache: 'no-cache'})).json();
   } catch { $('rows').innerHTML = '<tr><td class="empty" colspan="10">No data yet. The scraper has not published any cards.</td></tr>'; return; }
-  $('tabs').innerHTML = index.categories.map(c =>
-    `<button type="button" data-k="${esc(c.key)}" aria-pressed="false">${esc(c.label)} <small>${c.cards.toLocaleString()}</small></button>`).join('');
+  await loadSports();
+  const btn = (k, label, count) => `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(label)} <small>${esc(count)}</small></button>`;
+  const [poke, ...rest] = index.categories;
+  $('tabs').innerHTML = btn(poke.key, poke.label, poke.cards.toLocaleString()) + VIRTUAL.map(v => btn(v.key, v.label, '')).join('') +
+    '<span class="sep" aria-hidden="true"></span>' + rest.map(c => btn(c.key, c.label, c.cards.toLocaleString())).join('');
+  renderSports();
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) load(b.dataset.k); };
   const first = location.hash.slice(1);
-  load(index.categories.some(c => c.key === first) ? first : (store.get('cat') || index.categories[0].key));
+  load(allKeys().includes(first) ? first : (store.get('cat') || index.categories[0].key));
+}
+
+async function ensure(key) {
+  if (cache[key]) return;
+  const d = await (await fetch(`data/${key}.json`, {cache: 'no-cache'})).json();
+  const c = index.columns, ix = Object.fromEntries(c.map((n, i) => [n, i]));
+  cache[key] = d.rows.map(r => {
+    const s = d.sets[r[ix.set]], total = r[ix.total];
+    return { id: r[ix.id], set: s[0], setName: s[1], name: r[ix.name], slug: r[ix.slug], img: r[ix.img],
+             raw: r[ix.raw], p9: r[ix.psa9], p10: r[ix.psa10], g9: r[ix.g9], g10: r[ix.g10], total,
+             jp: s[0].includes('japanese'), hay: (r[ix.name] + ' ' + s[1]).toLowerCase() };
+  });
+}
+
+function setCards() {
+  if (cat === 'sports') cards = sportsCards();
+  else if (cat === 'both') cards = cache.pokemon.concat(sportsCards());
 }
 
 async function load(key) {
-  if (!index.categories.some(c => c.key === key)) key = index.categories[0].key;
+  if (!allKeys().includes(key)) key = index.categories[0].key;
   cat = key; store.set('cat', key);
-  [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key));
+  [...$('tabs').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key));
+  $('sp').hidden = key !== 'sports' && key !== 'both';
+  $('sp').open = key === 'sports';
   $('rows').innerHTML = '<tr><td class="empty" colspan="10">Loading…</td></tr>';
-  if (!cache[key]) {
-    const d = await (await fetch(`data/${key}.json`, {cache: 'no-cache'})).json();
-    const c = index.columns, ix = Object.fromEntries(c.map((n, i) => [n, i]));
-    cache[key] = d.rows.map(r => {
-      const s = d.sets[r[ix.set]], total = r[ix.total];
-      return { id: r[ix.id], set: s[0], setName: s[1], name: r[ix.name], slug: r[ix.slug], img: r[ix.img],
-               raw: r[ix.raw], p9: r[ix.psa9], p10: r[ix.psa10], g9: r[ix.g9], g10: r[ix.g10], total,
-               jp: s[0].includes('japanese'), hay: (r[ix.name] + ' ' + s[1]).toLowerCase() };
-    });
-  }
-  cards = cache[key];
-  const meta = index.categories.find(c => c.key === key);
-  $('sum').dataset.updated = meta.oldest ? meta.oldest.slice(0, 10) : '';
+  const pk = key === 'both' ? 'pokemon' : key;
+  if (key !== 'sports') await ensure(pk);
+  if (key === 'sports' || key === 'both') setCards(); else cards = cache[key];
+  const meta = index.categories.find(c => c.key === pk);
+  $('sum').dataset.updated = key === 'sports' ? 'your entries' :
+    (meta?.oldest ? meta.oldest.slice(0, 10) : '') + (key === 'both' ? ' + your sports entries' : '');
   apply();
 }
 
@@ -192,10 +335,12 @@ function render() {
     <div><b>${pos.toLocaleString()}</b> <span>with positive expected profit</span></div>
     ${best ? `<div><b>${sgn(best.ev)}</b> <span>best: ${esc(best.name)}</span></div>` : ''}
     <div><span>Data from ${esc($('sum').dataset.updated || '–')}</span></div>`;
-  if (!view.length) { $('rows').innerHTML = '<tr><td class="empty" colspan="10">No cards match. Lower the gem rate or sample size.</td></tr>'; $('more').hidden = true; return; }
+  if (!view.length) {
+    const msg = cat === 'sports' && !sports.some(filled) ? 'No sports cards filled in yet. Add raw, PSA 10 and total graded for a card in your list above.' : 'No cards match. Lower the gem rate or sample size.';
+    $('rows').innerHTML = `<tr><td class="empty" colspan="10">${msg}</td></tr>`; $('more').hidden = true; return; }
   $('rows').innerHTML = view.slice(0, shown).map(c => `<tr id="c${c.id}" class="${c.id === hiId ? 'hi' : ''}">
     <td class="l card">${c.img ? `<img class="thumb" loading="lazy" alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/60.jpg" onerror="this.remove()">` : ''}
-      <a href="https://www.pricecharting.com/game/${esc(c.set)}/${esc(c.slug)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
+      <a href="${esc(c.url || `https://www.pricecharting.com/game/${c.set}/${c.slug}`)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
     <td data-l="Raw">${usd(c.raw)}</td><td data-l="PSA 9">${usd(c.p9)}</td><td data-l="PSA 10">${usd(c.p10)}</td>
     <td data-l="10 gap">${sgn(c.gap)}</td>
     <td data-l="Gem %"><span class="gem" style="background:${gemBg(c.gemr)}">${pct(c.gemr)}</span></td>
