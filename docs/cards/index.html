@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Gem Gap Finder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool for a card flipper
+   IDEA a grading-slab label: red flip, white field, black type, cert-style numbers
+   PICTURE scatter of gem rate vs expected profit, every card a dot, the 40%+ zone shaded
+   COLOUR white ground, ink near-black, slab red leads, graphite supports, green for profit
+   TYPE Archivo (label lettering) + Inter
+   LAYOUT laptop: title + controls row, chart full width, ranked table; phone: stacked, table as cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101113);--ink:light-dark(#121315,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e5e8,#2a2d32);--panel:light-dark(#f6f6f7,#17191c);--red:light-dark(#c8102e,#ff4d63);--red-soft:light-dark(#fbe7ea,#3a1219);--green:light-dark(#0f7a3d,#3ed17c);--neg:light-dark(#9b2335,#ff7a8a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.flip{background:var(--red);color:#fff}
+.flip .band{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-block:18px 16px}
+h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.flip p{margin:4px 0 0;opacity:.92;max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 14px Inter,sans-serif;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:#fff;color:#c8102e;border-color:#fff}
+.tabs small{opacity:.75;font-weight:500}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.controls input,.controls select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 9px;min-height:40px;width:100%}
+.controls .wide{grid-column:span 2}
+.summary{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:16px 0 6px}
+.summary b{font:800 26px Archivo,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.summary span{color:var(--mute);font-size:13px}
+.fig{position:relative;height:clamp(300px,42vw,440px);border:1px solid var(--rule);border-radius:10px;margin-top:8px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;max-width:260px;display:none;z-index:2}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:600 12.5px Inter,sans-serif;color:var(--mute);text-align:right;padding:8px 8px;border-bottom:1.5px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+th[data-on]{color:var(--red)}
+td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.card{white-space:normal;min-width:220px}
+td.card a{color:var(--ink);font-weight:600;text-decoration:none}
+td.card a:hover{text-decoration:underline}
+td.card div{color:var(--mute);font-size:12.5px}
+.thumb{width:34px;height:46px;object-fit:cover;border-radius:3px;float:left;margin-right:10px;background:var(--panel)}
+.gem{display:inline-block;min-width:52px;padding:2px 7px;border-radius:5px;font-weight:600}
+.pos{color:var(--green);font-weight:600}.neg{color:var(--neg)}
+tr.hi td{background:var(--red-soft)}
+.more{margin:14px auto 30px;display:block;font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:11px 20px;cursor:pointer}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+details{margin:22px 0 40px;border-top:1px solid var(--rule);padding-top:14px}
+summary{font:700 17px Archivo,sans-serif;cursor:pointer}
+details p,details li{max-width:75ch;color:var(--mute)}
+@media(max-width:600px){.controls .wide{grid-column:auto}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.card{grid-column:1/-1;display:block}.stack td.card::before{content:none}}
+</style>
+
+<header class="flip"><div class="band">
+  <div><h1>Gem Gap Finder</h1>
+  <p>Raw vs PSA 10 for every card, with its gem rate from the graded population. Find cards that grade well and pay.</p></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Category"></div>
+</div></header>
+
+<main class="band">
+  <form class="controls" id="f" onsubmit="return false">
+    <label class="wide">Search card or set<input id="q" type="search" placeholder="charizard, neo genesis, japanese…"></label>
+    <label>Language<select id="lang"><option value="">All</option><option value="jp">Japanese</option><option value="en">English / other</option></select></label>
+    <label>Min gem rate %<input id="gem" type="number" min="0" max="100" step="1" value="40"></label>
+    <label>Min graded (sample)<input id="pop" type="number" min="0" step="10" value="50"></label>
+    <label>Max raw price $<input id="maxraw" type="number" min="0" step="10" placeholder="any"></label>
+    <label>Min PSA 10 price $<input id="min10" type="number" min="0" step="10" value="50"></label>
+    <label>Grading fee $<input id="fee" type="number" min="0" step="1" value="25"></label>
+    <label>Selling fees %<input id="sell" type="number" min="0" max="50" step="0.5" value="13"></label>
+    <label>Rank by<select id="sort">
+      <option value="ev">Expected profit</option><option value="gap">Raw → PSA 10 gap</option>
+      <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option></select></label>
+  </form>
+
+  <div class="summary" id="sum"></div>
+  <div class="fig" id="fig"><canvas id="cv"></canvas><div class="tip" id="tip"></div><i id="probe" hidden></i></div>
+  <p class="note">Each dot is a card that passes your filters. Across: gem rate. Up: expected profit after fees (log scale). Shaded (when your filter goes below 40%): the 40%+ zone. Thinly traded cards can show odd prices, so open the card's page before buying. Tap a dot to jump to it.</p>
+
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr>
+      <th class="l" data-k="name">Card</th><th data-k="raw">Raw</th><th data-k="p9">PSA 9</th><th data-k="p10">PSA 10</th>
+      <th data-k="gap">10 gap</th><th data-k="gemr">Gem %</th><th data-k="nine">9 rate</th><th data-k="total">Graded</th>
+      <th data-k="ev">Exp. profit</th><th data-k="roi">ROI</th></tr></thead>
+    <tbody id="rows"><tr><td class="empty" colspan="10">Loading card data…</td></tr></tbody>
+  </table></div>
+  <button class="more" id="more" hidden>Show 100 more</button>
+
+  <details>
+    <summary>How the numbers work</summary>
+    <ul>
+      <li><b>Gem rate</b> = PSA 10s ÷ all graded copies (PSA and CGC combined, grades 1–10). <b>9 rate</b> is the same for 9s.</li>
+      <li><b>Expected profit</b> per raw copy you buy and grade = gem rate × PSA 10 + 9 rate × PSA 9 + (everything else) × raw price, minus selling fees on that sale, minus what you paid raw, minus the grading fee.</li>
+      <li><b>10 gap</b> is simply PSA 10 − raw. Big gaps on cards that rarely gem are traps; expected profit accounts for that.</li>
+      <li>Pop reports overstate real gem odds: people only submit copies that look clean. Treat these as an upper bound, and require a decent sample (“Min graded”).</li>
+      <li>Prices and populations come from PriceCharting’s public pages, refreshed weekly by a free GitHub Actions job. Some variant pops are mapped imperfectly, so check the card’s page before buying.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = v => v == null ? '–' : '$' + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(v >= 100 ? 0 : 2));
+const sgn = v => (v < 0 ? '−' : '') + usd(Math.abs(v));
+const pct = v => (v * 100).toFixed(v >= 0.1 ? 0 : 1) + '%';
+let index = null, cat = null, cards = [], view = [], shown = 100, sortKey = 'ev', hiId = null;
+const cache = {};
+
+const store = { get(k){ try { return localStorage.getItem('ggf.' + k); } catch { return null; } },
+                set(k, v){ try { localStorage.setItem('ggf.' + k, v); } catch {} } };
+const fields = ['q','lang','gem','pop','maxraw','min10','fee','sell','sort'];
+fields.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
+sortKey = $('sort').value;
+
+async function boot() {
+  try {
+    index = await (await fetch('data/index.json', {cache: 'no-cache'})).json();
+  } catch { $('rows').innerHTML = '<tr><td class="empty" colspan="10">No data yet. The scraper has not published any cards.</td></tr>'; return; }
+  $('tabs').innerHTML = index.categories.map(c =>
+    `<button type="button" data-k="${esc(c.key)}" aria-pressed="false">${esc(c.label)} <small>${c.cards.toLocaleString()}</small></button>`).join('');
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) load(b.dataset.k); };
+  const first = location.hash.slice(1);
+  load(index.categories.some(c => c.key === first) ? first : (store.get('cat') || index.categories[0].key));
+}
+
+async function load(key) {
+  if (!index.categories.some(c => c.key === key)) key = index.categories[0].key;
+  cat = key; store.set('cat', key);
+  [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key));
+  $('rows').innerHTML = '<tr><td class="empty" colspan="10">Loading…</td></tr>';
+  if (!cache[key]) {
+    const d = await (await fetch(`data/${key}.json`, {cache: 'no-cache'})).json();
+    const c = index.columns, ix = Object.fromEntries(c.map((n, i) => [n, i]));
+    cache[key] = d.rows.map(r => {
+      const s = d.sets[r[ix.set]], total = r[ix.total];
+      return { id: r[ix.id], set: s[0], setName: s[1], name: r[ix.name], slug: r[ix.slug], img: r[ix.img],
+               raw: r[ix.raw], p9: r[ix.psa9], p10: r[ix.psa10], g9: r[ix.g9], g10: r[ix.g10], total,
+               jp: s[0].includes('japanese'), hay: (r[ix.name] + ' ' + s[1]).toLowerCase() };
+    });
+  }
+  cards = cache[key];
+  const meta = index.categories.find(c => c.key === key);
+  $('sum').dataset.updated = meta.oldest ? meta.oldest.slice(0, 10) : '';
+  apply();
+}
+
+function num(id) { const v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+
+function apply() {
+  fields.forEach(k => store.set(k, $(k).value));
+  const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const lang = $('lang').value, gem = (num('gem') ?? 0) / 100, minPop = num('pop') ?? 0;
+  const maxRaw = num('maxraw'), min10 = num('min10') ?? 0, fee = num('fee') ?? 0, sell = (num('sell') ?? 0) / 100;
+  view = [];
+  for (const c of cards) {
+    if (!c.raw || !c.p10 || c.total < Math.max(1, minPop)) continue;
+    if (c.p10 < min10 || (maxRaw != null && c.raw > maxRaw)) continue;
+    if (lang && (lang === 'jp') !== c.jp) continue;
+    const gemr = c.g10 / c.total;
+    if (gemr < gem) continue;
+    if (q.length && !q.every(w => c.hay.includes(w))) continue;
+    const nine = c.g9 / c.total, rest = Math.max(0, 1 - gemr - nine);
+    const sale = gemr * c.p10 + nine * (c.p9 ?? c.raw) + rest * c.raw;
+    const ev = sale * (1 - sell) - c.raw - fee;
+    view.push(Object.assign(c, { gemr, nine, gap: c.p10 - c.raw, ev, roi: ev / (c.raw + fee) }));
+  }
+  sortView(); shown = 100; render(); draw();
+}
+
+function sortView() {
+  const k = sortKey, dir = k === 'name' ? 1 : -1;
+  view.sort((a, b) => k === 'name' ? a.name.localeCompare(b.name) : dir * ((a[k] ?? -1e12) - (b[k] ?? -1e12)));
+}
+
+function gemBg(g) { return `color-mix(in srgb, var(--green) ${Math.round(Math.min(1, g / 0.7) * 38)}%, transparent)`; }
+
+function render() {
+  document.querySelectorAll('th').forEach(th => th.toggleAttribute('data-on', th.dataset.k === sortKey));
+  const pos = view.filter(c => c.ev > 0).length;
+  const best = view.reduce((m, c) => c.ev > (m?.ev ?? -Infinity) ? c : m, null);
+  $('sum').innerHTML = `<div><b>${view.length.toLocaleString()}</b> <span>cards match</span></div>
+    <div><b>${pos.toLocaleString()}</b> <span>with positive expected profit</span></div>
+    ${best ? `<div><b>${sgn(best.ev)}</b> <span>best: ${esc(best.name)}</span></div>` : ''}
+    <div><span>Data from ${esc($('sum').dataset.updated || '–')}</span></div>`;
+  if (!view.length) { $('rows').innerHTML = '<tr><td class="empty" colspan="10">No cards match. Lower the gem rate or sample size.</td></tr>'; $('more').hidden = true; return; }
+  $('rows').innerHTML = view.slice(0, shown).map(c => `<tr id="c${c.id}" class="${c.id === hiId ? 'hi' : ''}">
+    <td class="l card">${c.img ? `<img class="thumb" loading="lazy" alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/60.jpg" onerror="this.remove()">` : ''}
+      <a href="https://www.pricecharting.com/game/${esc(c.set)}/${esc(c.slug)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
+    <td data-l="Raw">${usd(c.raw)}</td><td data-l="PSA 9">${usd(c.p9)}</td><td data-l="PSA 10">${usd(c.p10)}</td>
+    <td data-l="10 gap">${sgn(c.gap)}</td>
+    <td data-l="Gem %"><span class="gem" style="background:${gemBg(c.gemr)}">${pct(c.gemr)}</span></td>
+    <td data-l="9 rate">${pct(c.nine)}</td><td data-l="Graded">${c.total.toLocaleString()}</td>
+    <td data-l="Exp. profit" class="${c.ev > 0 ? 'pos' : 'neg'}">${sgn(c.ev)}</td>
+    <td data-l="ROI" class="${c.roi > 0 ? 'pos' : 'neg'}">${pct(c.roi)}</td></tr>`).join('');
+  $('more').hidden = view.length <= shown;
+}
+
+const cv = $('cv'), fig = $('fig'), tip = $('tip');
+let pts = [];
+function draw() {
+  const W = fig.clientWidth, H = fig.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const probe = $('probe'), col = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+  const ink = col('--ink'), mute = col('--mute'), rule = col('--rule');
+  const m = {l: 58, r: 14, t: 14, b: 34}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sl = v => Math.sign(v) * Math.log10(1 + Math.abs(v));
+  const evs = view.map(c => c.ev);
+  const hi = Math.max(100, ...evs, 0), lo = Math.min(-100, ...evs.length ? evs : [0]);
+  const pad = (sl(hi) - sl(lo)) * 0.04, ymax = sl(hi) + pad, ymin = sl(lo) - pad;
+  const x0 = Math.min(0.9, Math.floor(((num('gem') ?? 0) / 100) * 10) / 10);
+  const xs = g10 => m.l + (g10 - x0) / (1 - x0) * iw, ys = v => m.t + (ymax - sl(v)) / (ymax - ymin) * ih;
+  g.font = '12px Inter, sans-serif'; g.textBaseline = 'middle';
+  g.fillStyle = col('--red-soft');
+  if (x0 < 0.4) g.fillRect(xs(0.4), m.t, xs(1) - xs(0.4), ih);
+  g.strokeStyle = rule; g.fillStyle = mute; g.lineWidth = 1;
+  const step = (1 - x0) > 0.5 && W < 520 ? 0.2 : (1 - x0) <= 0.3 ? 0.05 : 0.1;
+  for (let t = x0; t <= 1.0001; t += step) {
+    const x = xs(t); g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, m.t + ih); g.stroke();
+    g.textAlign = 'center'; g.fillText(Math.round(t * 100) + '%', x, H - 14);
+  }
+  const ticks = [-10000, -1000, -100, 0, 100, 1000, 10000, 100000, 1000000].filter(v => v >= lo && v <= hi);
+  g.textAlign = 'right';
+  for (const v of ticks) {
+    const y = ys(v); g.strokeStyle = v === 0 ? ink : rule; g.beginPath(); g.moveTo(m.l, y); g.lineTo(m.l + iw, y); g.stroke();
+    g.fillText(v === 0 ? '$0' : (v < 0 ? '−$' : '$') + (Math.abs(v) >= 1000 ? Math.abs(v) / 1000 + 'k' : Math.abs(v)), m.l - 8, y);
+  }
+  const green = col('--green'), neg = col('--neg');
+  pts = [];
+  const r = view.length > 3000 ? 2 : 3.2;
+  g.globalAlpha = view.length > 3000 ? .45 : .7;
+  for (const c of view) {
+    const x = xs(Math.min(1, c.gemr)), y = ys(c.ev);
+    g.fillStyle = c.ev > 0 ? green : neg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    pts.push([x, y, c]);
+  }
+  g.globalAlpha = 1;
+  const h = view.find(c => c.id === hiId);
+  if (h) { g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.arc(xs(Math.min(1, h.gemr)), ys(h.ev), 7, 0, 7); g.stroke(); }
+  if (!view.length) { g.fillStyle = mute; g.textAlign = 'center'; g.fillText('No cards match these filters', m.l + iw / 2, m.t + ih / 2); }
+}
+function nearest(e) {
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  let best = null, d = 144;
+  for (const p of pts) { const dd = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (dd < d) { d = dd; best = p; } }
+  return [best, x, y];
+}
+cv.addEventListener('pointermove', e => {
+  const [p, x, y] = nearest(e);
+  if (!p) { tip.style.display = 'none'; return; }
+  const c = p[2]; tip.style.display = 'block';
+  tip.textContent = `${c.name} · ${c.setName} — raw ${usd(c.raw)}, PSA 10 ${usd(c.p10)}, gem ${pct(c.gemr)} of ${c.total.toLocaleString()}, exp. ${sgn(c.ev)}`;
+  tip.style.left = Math.min(x + 12, fig.clientWidth - 270) + 'px'; tip.style.top = Math.max(0, y - 40) + 'px';
+});
+cv.addEventListener('pointerleave', () => tip.style.display = 'none');
+cv.addEventListener('click', e => {
+  const [p] = nearest(e); if (!p) return;
+  hiId = p[2].id; const i = view.indexOf(p[2]);
+  if (i >= shown) shown = i + 20;
+  render(); draw(); $('c' + hiId)?.scrollIntoView({block: 'center', behavior: 'smooth'});
+});
+new ResizeObserver(() => draw()).observe(fig);
+
+let timer;
+$('f').addEventListener('input', e => {
+  if (e.target.id === 'sort') sortKey = e.target.value;
+  clearTimeout(timer); timer = setTimeout(apply, 150);
+});
+document.querySelector('thead').addEventListener('click', e => {
+  const th = e.target.closest('th'); if (!th) return;
+  sortKey = th.dataset.k; if ([...$('sort').options].some(o => o.value === sortKey)) $('sort').value = sortKey;
+  sortView(); render();
+});
+$('more').onclick = () => { shown += 100; render(); };
+addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== cat && index) load(k); });
+boot();
+}
+</script>
