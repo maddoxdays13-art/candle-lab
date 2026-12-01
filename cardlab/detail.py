@@ -70,10 +70,15 @@ def trends(history: dict) -> dict:
     return out
 
 
+def save(out_file, group, g, cards):
+    write_json(out_file, {"group": group, "label": g["label"], "built_at": now(), "cards": cards}, compact=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="jp-vintage", choices=GROUPS)
     ap.add_argument("--min-psa10", type=float, default=100, help="skip cards whose PSA 10 is below this")
+    ap.add_argument("--min-graded", type=int, default=20, help="skip cards with fewer graded copies (set pop page)")
     ap.add_argument("--max-minutes", type=float, default=120)
     ap.add_argument("--delay", type=float, default=2.0)
     a = ap.parse_args(argv)
@@ -90,7 +95,7 @@ def main(argv=None):
             print(f"{s}: no set data yet (run cardlab.scrape first)")
             continue
         for c in d["cards"]:
-            if (c.get("psa10") or 0) < a.min_psa10:
+            if (c.get("psa10") or 0) < a.min_psa10 or (c.get("pop") or [0] * 6)[5] < a.min_graded:
                 continue
             cards.append((s, c))
     print(f"{len(cards)} cards to detail")
@@ -118,10 +123,10 @@ def main(argv=None):
             "trend": trends(info.get("history") or {}),
             "fetched_at": now(),
         })
-        if i % 25 == 0:
+        if i % 100 == 0:
             print(f"  {i}/{len(cards)}  {c['name']}  ({f.requests} requests)")
-    write_json(out_file, {"group": a.group, "label": g["label"], "built_at": now(), "cards": result},
-               compact=True)
+            save(out_file, a.group, g, result + [o for k, o in prev.items() if k not in {r["id"] for r in result}])
+    save(out_file, a.group, g, result)
     print(f"wrote {len(result)} cards to {out_file}")
 
 
