@@ -63,6 +63,11 @@ def scrape(cfg: dict, only: list[str] | None, max_minutes: float, refresh_days: 
 
     # 1. Discover sets for each category (cached in a list file, refreshed each run).
     todo = []
+    try:
+        sitemap = pc.parse_sitemap_sets(f.get("/sitemap.xml") or "")
+    except Exception as e:
+        print(f"sitemap failed: {e}")
+        sitemap = []
     for key, c in cats.items():
         list_file = SETS_DIR / key / "_sets.json"
         try:
@@ -70,6 +75,9 @@ def scrape(cfg: dict, only: list[str] | None, max_minutes: float, refresh_days: 
         except Exception as e:  # keep going with the last known list
             print(f"[{key}] set list failed: {e}")
             slugs = []
+        sp = c.get("sitemap_prefix")
+        if sp and sitemap:
+            slugs = slugs + [x for x in sitemap if x.startswith(sp) and x not in set(slugs)]
         if slugs:
             write_json(list_file, slugs)
         else:

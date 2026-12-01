@@ -67,3 +67,11 @@ def test_card_page_and_trends():
     assert t["raw"]["now"] == 49.0
     assert t["raw"]["y1"] == round(4900 / 3700 - 1, 4)
     assert t["psa10"]["now"] is None
+
+
+def test_sitemap_sets():
+    xml = ('<url><loc>https://www.pricecharting.com/console/pokemon-base-set</loc></url>'
+           '<url><loc>https://www.pricecharting.com/console/pokemon-base-set?sort=name</loc></url>'
+           '<url><loc>https://www.pricecharting.com/console/pokemon-japanese-leaders%27-stadium</loc></url>'
+           '<url><loc>https://www.pricecharting.com/game/pokemon-base-set/charizard-4</loc></url>')
+    assert pc.parse_sitemap_sets(xml) == ["pokemon-base-set", "pokemon-japanese-leaders'-stadium"]

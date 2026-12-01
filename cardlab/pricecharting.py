@@ -212,3 +212,9 @@ def fetch_set(f: Fetcher, set_slug: str) -> list[dict]:
 def fetch_set_list(f: Fetcher, category: str, prefix: str = "") -> list[str]:
     page = f.get(f"/category/{category}")
     return parse_set_list(page or "", prefix)
+
+
+def parse_sitemap_sets(xml: str) -> list[str]:
+    """Every /console/<set> slug in the sitemap (category pages stop at 300 sets)."""
+    found = re.findall(r"<loc>https?://www\.pricecharting\.com/console/([^<?#]+)</loc>", xml)
+    return sorted({html.unescape(urllib.parse.unquote(s)) for s in found})
