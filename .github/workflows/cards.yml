@@ -1,0 +1,52 @@
+name: Card prices & gem rates
+
+# Free weekly refresh of raw / PSA 9 / PSA 10 prices and graded populations from
+# PriceCharting's public pages. Each run refreshes the stalest sets for up to
+# `max_minutes`, then rebuilds docs/cards/data for the Gem Gap Finder page.
+on:
+  schedule:
+    - cron: "17 7 * * *"   # daily; each set is refreshed about once a week
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Minutes of scraping this run (GitHub's job limit is 360)"
+        default: "300"
+      only:
+        description: "Category keys from config/cards.json, space separated (blank = all)"
+        default: ""
+      detail:
+        description: "Also refresh the Japanese vintage trend report"
+        type: boolean
+        default: true
+
+concurrency:
+  group: cards
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Scrape sets
+        run: |
+          python -m cardlab.scrape --max-minutes "${{ inputs.max_minutes || 300 }}" \
+            ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+      - name: Japanese vintage trends
+        if: github.event_name == 'schedule' || inputs.detail
+        run: python -m cardlab.detail --group jp-vintage --max-minutes 40
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/commit_and_push.sh "cards: refresh $(date -u +%F)" results/cards docs/cards/data

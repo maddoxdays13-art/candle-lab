@@ -1,0 +1,77 @@
+"""Card scraper parsing tests (no network)."""
+from cardlab import detail, pricecharting as pc
+
+PRICE_ROW = """
+<tr id="product-630417" data-product="630417">
+  <td class="image"><a href="x"><img class="photo" loading="lazy" src="https://storage.googleapis.com/images.pricecharting.com/abc123/60.jpg" /></a></td>
+  <td class="title" title="630417"><a href="/game/pokemon-base-set/charizard-4">Charizard #4</a></td>
+  <td class="price numeric used_price"><span class="js-price">$353.12</span></td>
+  <td class="price numeric cib_price"><span class="js-price">$2,460.35</span></td>
+  <td class="price numeric new_price"><span class="js-price"></span></td>
+</tr>
+<form method="POST" action="" class="next_page js-next-page">
+  <input type="hidden" name="sort" value="popularity" />
+  <input type="hidden" name="cursor" value="150" />
+</form>
+"""
+
+POP_ROW = """
+<tr id="product-630417" data-product="630417">
+  <td class="title" title="630417"><a href="/pop/item/pokemon-base-set/charizard-4">Charizard #4</a></td>
+  <td class="pop-value" style="--val:0.1">17,851</td>
+  <td class="pop-value" style="--val:0.1">16,981</td>
+  <td class="pop-value" style="--val:0.1">15,932</td>
+  <td class="pop-value" style="--val:0.1">8,457</td>
+  <td class="pop-value" style="--val:0.1">490</td>
+  <td class="pop-value" style="--val:0.1">99,255</td>
+</tr>
+"""
+
+
+def test_money():
+    assert pc.money("$1,234.50") == 1234.5
+    assert pc.money("") is None and pc.money("-") is None and pc.money(None) is None
+
+
+def test_price_rows():
+    rows = pc.parse_price_rows(PRICE_ROW)
+    assert rows == {630417: {"slug": "charizard-4", "name": "Charizard #4", "img": "abc123",
+                             "raw": 353.12, "psa9": 2460.35, "psa10": None}}
+
+
+def test_next_form():
+    assert pc.next_form(PRICE_ROW) == {"sort": "popularity", "cursor": "150"}
+    assert pc.next_form("<html></html>") is None
+
+
+def test_pop_rows():
+    rows = pc.parse_pop_rows(POP_ROW)
+    assert rows[630417]["pop"] == [17851, 16981, 15932, 8457, 490, 99255]
+
+
+def test_set_list_skips_menu():
+    page = ('<a href="/console/nes">NES</a><div class="home-box all">'
+            '<a href="/console/pokemon-base-set">x</a><a href="/console/pokemon-japanese-leaders%27-stadium">y</a>'
+            '<a href="/console/pokemon-base-set">dup</a></div>')
+    assert pc.parse_set_list(page) == ["pokemon-base-set", "pokemon-japanese-leaders'-stadium"]
+
+
+def test_card_page_and_trends():
+    month = 30.44 * 86400 * 1000
+    pts = [[int(i * month), 1000 + i * 100] for i in range(40)]
+    page = ('VGPC.pop_data = {"cgc":[0,0,0,0,0,0,0,0,0,1],"psa":[1,1,1,1,1,1,1,1,2,10]};\n'
+            'VGPC.chart_data = {"used":' + str(pts).replace(" ", "") + '};')
+    info = pc.parse_card_page(page)
+    assert info["pop"]["psa"][9] == 10
+    t = detail.trends(info["history"])
+    assert t["raw"]["now"] == 49.0
+    assert t["raw"]["y1"] == round(4900 / 3700 - 1, 4)
+    assert t["psa10"]["now"] is None
+
+
+def test_sitemap_sets():
+    xml = ('<url><loc>https://www.pricecharting.com/console/pokemon-base-set</loc></url>'
+           '<url><loc>https://www.pricecharting.com/console/pokemon-base-set?sort=name</loc></url>'
+           '<url><loc>https://www.pricecharting.com/console/pokemon-japanese-leaders%27-stadium</loc></url>'
+           '<url><loc>https://www.pricecharting.com/game/pokemon-base-set/charizard-4</loc></url>')
+    assert pc.parse_sitemap_sets(xml) == ["pokemon-base-set", "pokemon-japanese-leaders'-stadium"]

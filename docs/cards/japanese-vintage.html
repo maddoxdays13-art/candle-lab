@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Japanese Vintage Trends</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a market report for a collector deciding what to buy and grade
+   IDEA the same slab-label look as Gem Gap Finder, as its companion report
+   PICTURE per-set bars of the median 1-year PSA 10 / PSA 9 / raw change, with gem rate beside
+   COLOUR white ground, ink, slab red for PSA 10, graphite for PSA 9, grey for raw, green/red for change
+   TYPE Archivo + Inter
+   LAYOUT finding + key figures across the top, set chart full width, movers table below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101113);--ink:light-dark(#121315,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e5e8,#2a2d32);--panel:light-dark(#f6f6f7,#17191c);--red:light-dark(#c8102e,#ff4d63);--g9:light-dark(#4a4f57,#b8bec7);--rawc:light-dark(#b9bdc4,#5c6169);--green:light-dark(#0f7a3d,#3ed17c);--neg:light-dark(#9b2335,#ff7a8a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.flip{background:var(--red);color:#fff}
+.flip .band{padding-block:18px 16px}
+.flip a{color:#fff;font-size:14px}
+h1{font:800 clamp(28px,4vw,42px)/1.08 Archivo,sans-serif;letter-spacing:-.02em;margin:6px 0 0;max-width:24ch}
+h2{font:700 20px/1.2 Archivo,sans-serif;margin:30px 0 4px}
+.lede{max-width:70ch;margin:8px 0 0;opacity:.95}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:4px}
+.kpi{border-top:3px solid var(--ink);padding-top:8px}
+.kpi b{display:block;font:800 30px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sets{display:grid;grid-template-columns:minmax(9em,15em) 1fr max-content;gap:0 14px;align-items:center}
+.sets .h{color:var(--mute);font-size:12.5px;font-weight:600;border-bottom:1.5px solid var(--ink);padding:4px 0}
+.sets .n{padding:8px 0;border-bottom:1px solid var(--rule);font-weight:600;font-size:14px}
+.sets .n small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+.sets .bars{padding:6px 0;border-bottom:1px solid var(--rule);position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.sets .gem{padding:8px 0;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.bar{position:relative;height:9px}
+.bar::before{content:"";position:absolute;left:var(--zero);top:-3px;bottom:-3px;border-left:1px solid var(--mute)}
+.bar span{position:absolute;top:0;height:9px;border-radius:2px}
+.bar em{position:absolute;top:-4px;font:500 11.5px Inter,sans-serif;font-style:normal;color:var(--mute);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:600 12.5px Inter,sans-serif;color:var(--mute);text-align:right;padding:8px;border-bottom:1.5px solid var(--ink);white-space:nowrap;cursor:pointer}
+th.l,td.l{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.l{white-space:normal;min-width:200px}
+td.l a{color:var(--ink);font-weight:600;text-decoration:none}
+td.l div{color:var(--mute);font-size:12.5px}
+.up{color:var(--green);font-weight:600}.dn{color:var(--neg);font-weight:600}
+svg.sp{width:90px;height:26px;vertical-align:middle}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0}
+.controls label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.controls select,.controls input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:6px 8px;min-height:40px}
+.note{color:var(--mute);font-size:13px;max-width:80ch}
+@media(max-width:600px){.sets{grid-template-columns:minmax(0,1fr) max-content;grid-auto-flow:row dense}.sets .bars{grid-column:1/-1;border-bottom:1px solid var(--rule);padding-bottom:10px}.sets .n,.sets .gem{border-bottom:0}.sets .h.b{display:none}table{font-size:13px}th,td{padding:6px 4px}svg.sp{width:60px}}
+</style>
+
+<header class="flip"><div class="band">
+  <a href="index.html">← Gem Gap Finder</a>
+  <h1 id="title">Japanese vintage Pokémon: prices and gem rates</h1>
+  <p class="lede" id="lede">Loading…</p>
+</div></header>
+
+<main class="band">
+  <div class="kpis" id="kpis"></div>
+
+  <h2>By set: median price change over 1 year</h2>
+  <div class="legend"><span><i style="background:var(--red)"></i>PSA 10</span><span><i style="background:var(--g9)"></i>PSA 9</span><span><i style="background:var(--rawc)"></i>Raw</span><span>Right column: PSA-only gem rate (PSA 10 ÷ all graded) and 9 rate</span></div>
+  <div class="sets" id="sets"></div>
+
+  <h2>Every card</h2>
+  <div class="controls">
+    <label>Set<select id="fset"><option value="">All sets</option></select></label>
+    <label>Search<input id="fq" type="search" placeholder="charizard, holo…"></label>
+    <label>Min graded<input id="fpop" type="number" value="20" min="0" step="10"></label>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th class="l" data-k="name">Card</th><th data-k="raw">Raw</th><th data-k="psa9">PSA 9</th><th data-k="psa10">PSA 10</th>
+      <th data-k="gem">Gem %</th><th data-k="nine">9 rate</th><th data-k="psa_total">PSA graded</th>
+      <th data-k="t10">PSA 10 1y</th><th data-k="t9">PSA 9 1y</th><th data-k="tr">Raw 1y</th><th data-k="t10_3">PSA 10 3y</th><th data-k="off">Off high</th><th>3y PSA 10</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="note">Source: PriceCharting public card pages (eBay-sold based prices, monthly history) and their copy of the PSA population report, PSA-only. Cards with PSA 10 under $100 are left out. Gem rates from pop reports run high, because people only grade copies that look clean.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = v => v == null ? '–' : '$' + (v >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(v >= 100 ? 0 : 2));
+const pc = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(0) + '%';
+const cls = v => v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '';
+const median = a => { a = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const nice = s => s.replace('pokemon-japanese-', '').split('-').map(w => w === 'vs' || w === 'cd' ? w.toUpperCase() : ['and', 'to', 'of', 'the', 'from'].includes(w) ? w : w[0].toUpperCase() + w.slice(1)).join(' ');
+let cards = [], sortK = 't10', dir = -1;
+
+fetch('data/jp-vintage.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  cards = d.cards.map(c => ({...c, setName: nice(c.set), t10: c.trend?.psa10?.y1 ?? null, t9: c.trend?.psa9?.y1 ?? null,
+                            tr: c.trend?.raw?.y1 ?? null, t10_3: c.trend?.psa10?.y3 ?? null, off: offPeak(c.trend?.psa10?.spark)}));
+  summary(d); sets(); fill(); table();
+}).catch(() => { $('lede').textContent = 'No report data yet. It is built by the weekly card job.'; });
+
+function offPeak(a) {
+  const v = (a || []).slice(-12).filter(Boolean);
+  return v.length > 2 ? v[v.length - 1] / Math.max(...v) - 1 : null;
+}
+
+function summary(d) {
+  const g = cards.filter(c => c.psa_total >= 20);
+  const m10 = median(cards.map(c => c.t10)), m9 = median(cards.map(c => c.t9)), mr = median(cards.map(c => c.tr));
+  const m3 = median(cards.map(c => c.t10_3)), off = median(cards.map(c => c.off)), gem = median(g.map(c => c.gem)), nine = median(g.map(c => c.nine));
+  const up = cards.filter(c => c.t10 != null), upShare = up.filter(c => c.t10 > 0).length / (up.length || 1);
+  const dirWord = m10 == null ? 'Not enough history' : m10 > 0.05 ? 'Trending up' : m10 < -0.05 ? 'Trending down' : 'Flat';
+  $('title').textContent = `Japanese vintage Pokémon: ${dirWord.toLowerCase()}${m10 != null ? `, PSA 10s ${pc(m10)} in a year` : ''}`;
+  $('lede').textContent = `${cards.length} cards from ${new Set(cards.map(c => c.set)).size} sets (1996–2003). ` +
+    `The median card's PSA 10 price changed ${pc(m10)} over 12 months, and ${Math.round(upShare * 100)}% of cards went up. ` +
+    `From their 12-month highs, the median PSA 10 is now ${pc(off)}. A typical card gems ${gem == null ? '–' : Math.round(gem * 100) + '%'} of the time and lands a 9 ${nine == null ? '–' : Math.round(nine * 100) + '%'} of the time. Data ${d.built_at.slice(0, 10)}.`;
+  $('kpis').innerHTML = [
+    [pc(m10), 'median PSA 10 change, 1 year'], [pc(m9), 'median PSA 9 change, 1 year'], [pc(mr), 'median raw change, 1 year'],
+    [pc(m3), 'median PSA 10 change, 3 years'], [pc(off), 'median PSA 10 vs its 12-month high'], [gem == null ? '–' : Math.round(gem * 100) + '%', 'median PSA gem rate'],
+    [nine == null ? '–' : Math.round(nine * 100) + '%', 'median PSA 9 rate']
+  ].map(([v, l]) => `<div class="kpi"><b class="${v.startsWith('+') ? 'up' : v.startsWith('−') ? 'dn' : ''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+
+function sets() {
+  const by = {};
+  cards.forEach(c => (by[c.set] ??= []).push(c));
+  const rows = Object.entries(by).map(([s, cs]) => ({ s, n: cs.length, name: nice(s),
+    t10: median(cs.map(c => c.t10)), t9: median(cs.map(c => c.t9)), tr: median(cs.map(c => c.tr)),
+    gem: median(cs.filter(c => c.psa_total >= 20).map(c => c.gem)), nine: median(cs.filter(c => c.psa_total >= 20).map(c => c.nine)) }))
+    .filter(r => r.n >= 3).sort((a, b) => (b.t10 ?? -9) - (a.t10 ?? -9));
+  const vals = rows.flatMap(r => [r.t10, r.t9, r.tr]).filter(v => v != null);
+  const lo = Math.min(0, ...vals), hi = Math.max(0.1, ...vals), span = (hi - lo) * 1.15, x = v => (v - lo) / span * 100;
+  const bar = (v, color) => v == null ? '<div class="bar"></div>' :
+    `<div class="bar" style="--zero:${x(0)}%"><span style="left:${Math.min(x(0), x(v))}%;width:${Math.abs(x(v) - x(0))}%;background:${color}"></span>` +
+    `<em style="${v >= 0 ? `left:calc(${x(v)}% + 4px)` : `right:calc(${100 - x(v)}% + 4px)`}">${pc(v)}</em></div>`;
+  $('sets').innerHTML = '<div class="h">Set</div><div class="h b">1-year change (median card)</div><div class="h" style="text-align:right">Gem / 9 rate</div>' +
+    rows.map(r => `<div class="n">${esc(r.name)}<small>${r.n} cards</small></div>
+      <div class="bars">${bar(r.t10, 'var(--red)')}${bar(r.t9, 'var(--g9)')}${bar(r.tr, 'var(--rawc)')}</div>
+      <div class="gem">${r.gem == null ? '–' : Math.round(r.gem * 100) + '%'} / ${r.nine == null ? '–' : Math.round(r.nine * 100) + '%'}</div>`).join('');
+}
+
+function fill() {
+  [...new Set(cards.map(c => c.set))].sort().forEach(s => $('fset').insertAdjacentHTML('beforeend', `<option value="${esc(s)}">${esc(nice(s))}</option>`));
+  ['fset', 'fq', 'fpop'].forEach(id => $(id).addEventListener('input', table));
+  document.querySelector('thead').onclick = e => { const k = e.target.closest('th')?.dataset.k; if (!k) return; dir = k === sortK ? -dir : -1; sortK = k; table(); };
+}
+
+function spark(a) {
+  const v = (a || []).map((y, i) => [i, y]).filter(p => p[1]);
+  if (v.length < 3) return '';
+  const ys = v.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), n = a.length - 1 || 1;
+  const pts = v.map(([i, y]) => `${(i / n * 88 + 1).toFixed(1)},${(24 - (y - lo) / ((hi - lo) || 1) * 22).toFixed(1)}`).join(' ');
+  const col = ys[ys.length - 1] >= ys[0] ? 'var(--green)' : 'var(--neg)';
+  return `<svg class="sp" viewBox="0 0 90 26" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function table() {
+  const s = $('fset').value, q = $('fq').value.toLowerCase().trim(), mp = parseFloat($('fpop').value) || 0;
+  const v = cards.filter(c => (!s || c.set === s) && (!q || (c.name + ' ' + c.setName).toLowerCase().includes(q)) && (c.psa_total || 0) >= mp);
+  v.sort((a, b) => sortK === 'name' ? dir * -a.name.localeCompare(b.name) : dir * ((a[sortK] ?? -1e9) - (b[sortK] ?? -1e9)));
+  $('rows').innerHTML = v.slice(0, 300).map(c => `<tr>
+    <td class="l"><a href="https://www.pricecharting.com/game/${esc(c.set)}/${esc(c.slug)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
+    <td>${usd(c.raw)}</td><td>${usd(c.psa9)}</td><td>${usd(c.psa10)}</td>
+    <td>${c.gem == null ? '–' : (c.gem * 100).toFixed(0) + '%'}</td><td>${c.nine == null ? '–' : (c.nine * 100).toFixed(0) + '%'}</td>
+    <td>${(c.psa_total || 0).toLocaleString()}</td>
+    <td class="${cls(c.t10)}">${pc(c.t10)}</td><td class="${cls(c.t9)}">${pc(c.t9)}</td><td class="${cls(c.tr)}">${pc(c.tr)}</td>
+    <td class="${cls(c.t10_3)}">${pc(c.t10_3)}</td><td class="${cls(c.off)}">${pc(c.off)}</td><td>${spark(c.trend?.psa10?.spark)}</td></tr>`).join('') ||
+    '<tr><td colspan="13" style="text-align:center;color:var(--mute);padding:30px">No cards match.</td></tr>';
+}
+}
+</script>
