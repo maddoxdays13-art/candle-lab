@@ -145,7 +145,7 @@ def build(cfg: dict) -> None:
                     continue  # nothing useful
                 rows.append([card["id"], si, card["name"], card["slug"], card.get("img"),
                              card.get("raw"), card.get("psa9"), card.get("psa10"), *pop,
-                             *sales_cols(sales.get(str(card["id"])))])
+                             *sales_cols(sales.get(str(card["id"])), card.get("psa9"), card.get("psa10"))])
         if not rows:
             continue
         write_json(SITE_DATA / f"{key}.json", {"sets": sets, "rows": rows}, compact=True)
@@ -161,11 +161,14 @@ def build(cfg: dict) -> None:
     print(f"built sets: {len(set_rows)} sets")
 
 
-def sales_cols(r: dict | None) -> list:
+def sales_cols(r: dict | None, psa9=None, psa10=None) -> list:
     if not r:
         return [None] * 6
     n = lambda k: -r[f"n_{k}"] if r.get(f"cap_{k}") else r[f"n_{k}"]
-    return [r.get("p8"), n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10]]
+    p8 = r.get("p8")
+    if p8 and ((psa9 and p8 > psa9 * 1.2) or (psa10 and p8 > psa10)):
+        p8 = None  # PSA 8 sales of another printing with the same number
+    return [p8, n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10]]
 
 
 def set_summary(key: str, label: str, sets: list, rows: list, keep: int = 8) -> list:
