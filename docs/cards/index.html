@@ -97,8 +97,9 @@ details p,details li{max-width:75ch;color:var(--mute)}
     <label>Language<select id="lang"><option value="">All</option><option value="jp">Japanese</option><option value="en">English / other</option></select></label>
     <label>Min gem rate %<input id="gem" type="number" min="0" max="100" step="1" value="40"></label>
     <label>Min graded (sample)<input id="pop" type="number" min="0" step="10" value="100"></label>
-    <label>Max raw price $<input id="maxraw" type="number" min="0" step="10" placeholder="any"></label>
+    <label>Max NM buy $<input id="maxraw" type="number" min="0" step="10" placeholder="any"></label>
     <label>Min PSA 10 price $<input id="min10" type="number" min="0" step="10" value="50"></label>
+    <label>NM price = raw ×<input id="nm" type="number" min="1" max="10" step="0.1" value="2.5"></label>
     <label>Grading fee $<input id="fee" type="number" min="0" step="1" value="85"></label>
     <label>Selling fees %<input id="sell" type="number" min="0" max="50" step="0.5" value="13"></label>
     <label>Rank by<select id="sort">
@@ -130,10 +131,10 @@ details p,details li{max-width:75ch;color:var(--mute)}
 
   <div class="scroll"><table class="stack" id="tbl">
     <thead><tr>
-      <th class="l" data-k="name">Card</th><th data-k="raw">Raw</th><th data-k="p9">PSA 9</th><th data-k="p10">PSA 10</th>
+      <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg</th><th data-k="buy">NM buy</th><th data-k="p9">PSA 9</th><th data-k="p10">PSA 10</th>
       <th data-k="gap">10 gap</th><th data-k="gemr">Gem %</th><th data-k="nine">9 rate</th><th data-k="total">Graded</th>
       <th data-k="ev">Exp. profit</th><th data-k="roi">ROI</th></tr></thead>
-    <tbody id="rows"><tr><td class="empty" colspan="10">Loading card data…</td></tr></tbody>
+    <tbody id="rows"><tr><td class="empty" colspan="11">Loading card data…</td></tr></tbody>
   </table></div>
   <button class="more" id="more" hidden>Show 100 more</button>
 
@@ -141,7 +142,8 @@ details p,details li{max-width:75ch;color:var(--mute)}
     <summary>How the numbers work</summary>
     <ul>
       <li><b>Gem rate</b> = PSA 10s ÷ all graded copies (PSA and CGC combined, grades 1–10). <b>9 rate</b> is the same for 9s.</li>
-      <li><b>Expected profit</b> per raw copy you buy and grade = gem rate × PSA 10 + 9 rate × PSA 9 + (everything else) × raw price, minus selling fees on that sale, minus what you paid raw, minus the grading fee.</li>
+      <li><b>NM buy</b> = raw price × your multiplier. PriceCharting’s raw price averages every ungraded sale, played copies included, and a clean copy worth grading costs more (about the PSA 7 price, often 1.5–3× raw). Check real NM listings and adjust.</li>
+      <li><b>Expected profit</b> per copy you buy and grade = gem rate × PSA 10 + 9 rate × PSA 9 + (everything else) × NM buy price, minus selling fees on that sale, minus the NM buy price, minus the grading fee. Cards with no PSA 9 sales (n/a) count a 9 at the NM price.</li>
       <li><b>10 gap</b> is simply PSA 10 − raw. Big gaps on cards that rarely gem are traps; expected profit accounts for that.</li>
       <li>Pop reports overstate real gem odds: people only submit copies that look clean. Treat these as an upper bound, and require a decent sample (“Min graded”).</li>
       <li>Prices and populations come from PriceCharting’s public pages, refreshed weekly by a free GitHub Actions job. Some variant pops are mapped imperfectly, so check the card’s page before buying.</li>
@@ -162,7 +164,7 @@ const cache = {};
 
 const store = { get(k){ try { return localStorage.getItem('ggf.' + k); } catch { return null; } },
                 set(k, v){ try { localStorage.setItem('ggf.' + k, v); } catch {} } };
-const fields = ['q','lang','gem','pop','maxraw','min10','fee','sell','sort'];
+const fields = ['q','lang','gem','pop','maxraw','nm','min10','fee','sell','sort'];
 fields.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
 { const v = store.get('odd'); if (v != null) $('odd').checked = v === '1'; }
 sortKey = $('sort').value;
@@ -258,7 +260,7 @@ const allKeys = () => [...index.categories.map(c => c.key), ...VIRTUAL.map(v => 
 async function boot() {
   try {
     index = await (await fetch('data/index.json', {cache: 'no-cache'})).json();
-  } catch { $('rows').innerHTML = '<tr><td class="empty" colspan="10">No data yet. The scraper has not published any cards.</td></tr>'; return; }
+  } catch { $('rows').innerHTML = '<tr><td class="empty" colspan="11">No data yet. The scraper has not published any cards.</td></tr>'; return; }
   await loadSports();
   const btn = (k, label, count) => `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(label)} <small>${esc(count)}</small></button>`;
   const [poke, ...rest] = index.categories;
@@ -293,7 +295,7 @@ async function load(key) {
   [...$('tabs').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key));
   $('sp').hidden = key !== 'sports' && key !== 'both';
   $('sp').open = key === 'sports';
-  $('rows').innerHTML = '<tr><td class="empty" colspan="10">Loading…</td></tr>';
+  $('rows').innerHTML = '<tr><td class="empty" colspan="11">Loading…</td></tr>';
   const pk = key === 'both' ? 'pokemon' : key;
   if (key !== 'sports') await ensure(pk);
   if (key === 'sports' || key === 'both') setCards(); else cards = cache[key];
@@ -310,20 +312,21 @@ function apply() {
   const hideOdd = $('odd').checked;
   const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const lang = $('lang').value, gem = (num('gem') ?? 0) / 100, minPop = num('pop') ?? 0;
-  const maxRaw = num('maxraw'), min10 = num('min10') ?? 0, fee = num('fee') ?? 0, sell = (num('sell') ?? 0) / 100;
+  const maxRaw = num('maxraw'), min10 = num('min10') ?? 0, fee = num('fee') ?? 0, sell = (num('sell') ?? 0) / 100, nm = Math.max(1, num('nm') ?? 1);
   view = [];
   for (const c of cards) {
     if (!c.raw || !c.p10 || c.total < Math.max(1, minPop)) continue;
-    if (c.p10 < min10 || (maxRaw != null && c.raw > maxRaw)) continue;
+    const buy = c.sport ? c.raw : c.raw * nm;
+    if (c.p10 < min10 || (maxRaw != null && buy > maxRaw)) continue;
     if (lang && (lang === 'jp') !== c.jp) continue;
     if (hideOdd && (c.p10 > c.raw * 60 || (c.p9 && (c.p9 < c.raw * 0.9 || c.p9 > c.p10 * 1.05 || c.p10 > c.p9 * 8)))) continue;
     const gemr = c.g10 / c.total;
     if (gemr < gem) continue;
     if (q.length && !q.every(w => c.hay.includes(w))) continue;
     const nine = c.g9 / c.total, rest = Math.max(0, 1 - gemr - nine);
-    const sale = gemr * c.p10 + nine * (c.p9 ?? c.raw) + rest * c.raw;
-    const ev = sale * (1 - sell) - c.raw - fee;
-    view.push(Object.assign(c, { gemr, nine, gap: c.p10 - c.raw, ev, roi: ev / (c.raw + fee) }));
+    const sale = gemr * c.p10 + nine * (c.p9 ?? buy) + rest * buy;
+    const ev = sale * (1 - sell) - buy - fee;
+    view.push(Object.assign(c, { buy, gemr, nine, gap: c.p10 - buy, ev, roi: ev / (buy + fee) }));
   }
   sortView(); shown = 100; render(); draw();
 }
@@ -345,11 +348,11 @@ function render() {
     <div><span>Data from ${esc($('sum').dataset.updated || '–')}</span></div>`;
   if (!view.length) {
     const msg = cat === 'sports' && !sports.some(filled) ? 'No sports cards filled in yet. Add raw, PSA 10 and total graded for a card in your list above.' : 'No cards match. Lower the gem rate or sample size.';
-    $('rows').innerHTML = `<tr><td class="empty" colspan="10">${msg}</td></tr>`; $('more').hidden = true; return; }
+    $('rows').innerHTML = `<tr><td class="empty" colspan="11">${msg}</td></tr>`; $('more').hidden = true; return; }
   $('rows').innerHTML = view.slice(0, shown).map(c => `<tr id="c${c.id}" class="${c.id === hiId ? 'hi' : ''}">
     <td class="l card">${c.img ? `<img class="thumb" loading="lazy" alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/60.jpg" onerror="this.remove()">` : ''}
       <a href="${esc(c.url || `https://www.pricecharting.com/game/${c.set}/${c.slug}`)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
-    <td data-l="Raw">${usd(c.raw)}</td><td data-l="PSA 9">${usd(c.p9)}</td><td data-l="PSA 10">${usd(c.p10)}</td>
+    <td data-l="Raw avg">${usd(c.raw)}</td><td data-l="NM buy"><b>${usd(c.buy)}</b></td><td data-l="PSA 9">${c.p9 ? usd(c.p9) : '<span title="No PSA 9 sales on PriceCharting; profit counts a 9 at the NM price">n/a</span>'}</td><td data-l="PSA 10">${usd(c.p10)}</td>
     <td data-l="10 gap">${sgn(c.gap)}</td>
     <td data-l="Gem %"><span class="gem" style="background:${gemBg(c.gemr)}">${pct(c.gemr)}</span></td>
     <td data-l="9 rate">${pct(c.nine)}</td><td data-l="Graded">${c.total.toLocaleString()}</td>
@@ -412,7 +415,7 @@ cv.addEventListener('pointermove', e => {
   const [p, x, y] = nearest(e);
   if (!p) { tip.style.display = 'none'; return; }
   const c = p[2]; tip.style.display = 'block';
-  tip.textContent = `${c.name} · ${c.setName} — raw ${usd(c.raw)}, PSA 10 ${usd(c.p10)}, gem ${pct(c.gemr)} of ${c.total.toLocaleString()}, exp. ${sgn(c.ev)}`;
+  tip.textContent = `${c.name} · ${c.setName} — NM buy ${usd(c.buy)}, PSA 10 ${usd(c.p10)}, gem ${pct(c.gemr)} of ${c.total.toLocaleString()}, exp. ${sgn(c.ev)}`;
   tip.style.left = Math.min(x + 12, fig.clientWidth - 270) + 'px'; tip.style.top = Math.max(0, y - 40) + 'px';
 });
 cv.addEventListener('pointerleave', () => tip.style.display = 'none');
