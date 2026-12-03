@@ -1,0 +1,197 @@
+"""Sales in the past 12 months and PSA 8 prices, from each card's own PriceCharting page.
+
+    python -m cardlab.sales --max-minutes 120          # stalest cards first
+    python -m cardlab.sales --only pokemon --max-minutes 30
+
+A card page lists its sold listings per grade with the sale date, newest first, capped
+at 30 per grade (60 ungraded). Counting the rows dated in the last 365 days gives an
+exact count when the list reaches back past a year, and a lower bound ("30+") when it
+is capped inside the year. PSA 8 / PSA 9 rows are told apart from BGS/CGC/SGC by
+the listing title. Only cards worth looking at are fetched (see `wanted`).
+
+Saved: results/cards/sales/<category>.json  {card_id: record}
+Merged into docs/cards/data/<category>.json by cardlab.scrape's build step.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import statistics
+import time
+from datetime import date, timedelta
+
+from . import pricecharting as pc
+from .scrape import CONFIG, ROOT, SETS_DIR, age_days, load_json, now, safe_name, write_json
+
+SALES_DIR = ROOT / "results" / "cards" / "sales"
+
+# PriceCharting section names on a card page.
+SECTIONS = {"used": "raw", "new": "g8", "graded": "g9", "manual-only": "p10"}
+_SEC = re.compile(r'<div class="completed-auctions-([a-z-]+)"')
+_ROW = re.compile(r'<td class="date">(\d{4}-\d\d-\d\d)</td>(.*?)</tr>', re.S)
+_TITLE = re.compile(r'class="js-ebay-completed-sale"[^>]*>(.*?)</a>|<td class="title">(.*?)</td>', re.S)
+_PRICE = re.compile(r'<span class="js-price"[^>]*>\$([\d,]+\.?\d*)</span>')
+_PSA = {"g8": re.compile(r"\bPSA\s*8(?![.\d])", re.I), "g9": re.compile(r"\bPSA\s*9(?![.\d])", re.I)}
+
+
+def parse_sales(page: str) -> dict[str, list[tuple[str, str, float | None]]]:
+    """{section: [(date, title, price), ...]} for ungraded, grade 8, grade 9 and PSA 10."""
+    marks = [(m.group(1), m.start()) for m in _SEC.finditer(page)]
+    out: dict[str, list] = {}
+    for i, (name, start) in enumerate(marks):
+        if name not in SECTIONS:
+            continue
+        end = marks[i + 1][1] if i + 1 < len(marks) else len(page)
+        rows = []
+        for d, body in _ROW.findall(page[start:end]):
+            t = _TITLE.search(body)
+            title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", (t.group(1) or t.group(2)) if t else ""))).strip()
+            p = _PRICE.search(body)
+            rows.append((d, title, float(p.group(1).replace(",", "")) if p else None))
+        out[SECTIONS[name]] = rows
+    return out
+
+
+_CODE = re.compile(r"\b(SVP|SV-P|SM-P|XY-P|BW-P|DP-P|DPt-P|L-P|PCG-P|ADV-P|S-P|SWSH|SM|XY|BW)\b", re.I)
+
+
+def card_number(name: str) -> tuple[str | None, str | None]:
+    """('108', 'BW-P') from 'Pikachu [Holo] #108/BW-P'; ('OP01-016', None) from '... OP01-016'."""
+    m = re.search(r"#\s*([A-Za-z]*\d+[A-Za-z]?)(?:/([A-Za-z0-9-]+))?", name)
+    if m:
+        num = m.group(1)
+        code = m.group(2) if m.group(2) and not m.group(2).isdigit() else None
+        return num, code
+    m = re.search(r"\b([A-Z]{1,5}\d{1,3}-\d{2,3})\b", name)
+    return (m.group(1), None) if m else (None, None)
+
+
+def matches(title: str, num: str | None, code: str | None) -> bool:
+    """The listing names this card's number and no other promo code."""
+    t = title.replace("[eBay]", "")
+    if num:
+        core = num.lstrip("0") if num.isdigit() else num
+        if num.isdigit():
+            # Card numbers the title names ("#067", "67/82", "108/BW-P"). A title that names
+            # none can't contradict us; the price check below still applies to it.
+            named = {(a or b).lstrip("0") for a, b in re.findall(r"#\s*(\d+)|(?<![\d.])(\d+)\s*/\s*[A-Za-z0-9-]+", t)}
+            if named and core not in named:
+                return False
+        elif not re.search(rf"(?i){re.escape(core)}", t):
+            return False
+    if code:
+        others = {c.upper().replace("SV-P", "SVP") for c in _CODE.findall(t)}
+        mine = code.upper().replace("SV-P", "SVP")
+        if others and mine not in others and not any(o in mine or mine in o for o in others):
+            return False
+    return True
+
+
+def clean(rows: list, spread: float) -> list:
+    """Drop sales far from the median (a mismatched card, a lot, a damaged copy)."""
+    prices = [r[2] for r in rows if r[2]]
+    if len(prices) < 3:
+        return rows
+    med = statistics.median(prices)
+    return [r for r in rows if r[2] and med / spread <= r[2] <= med * spread]
+
+
+def summarize(sales: dict, name: str = "", today: date | None = None) -> dict:
+    """Counts for the last 365 days per grade (with a capped flag) and the PSA 8 price.
+
+    Rows must name the card's number (and no other promo code) and sit within a sane
+    range of that grade's median price. n_* is the count; cap_* is True when the site's
+    list stops inside the year, so the true count is at least n_*. p8 is the median of
+    up to the 5 latest PSA 8 sales in the last year.
+    """
+    cutoff = ((today or date.today()) - timedelta(days=365)).isoformat()
+    num, code = card_number(name)
+    rec: dict = {}
+    for key in ("raw", "g8", "g9", "p10"):
+        rows = sales.get(key, [])
+        listed_cap = len(rows) >= 30 and min((r[0] for r in rows), default="9999") >= cutoff
+        if key in _PSA:
+            rows = [r for r in rows if _PSA[key].search(r[1])]
+        rows = clean([r for r in rows if matches(r[1], num, code)], 4 if key == "raw" else 2.5)
+        recent = [r for r in rows if r[0] >= cutoff]
+        rec[f"n_{key}"] = len(recent)
+        rec[f"cap_{key}"] = bool(listed_cap)
+        if key == "g8":
+            prices = [r[2] for r in sorted(recent, reverse=True)[:5] if r[2]]
+            rec["p8"] = round(statistics.median(prices), 2) if prices else None
+    return rec
+
+
+def wanted(cfg: dict, only: list[str] | None, min_graded: int, min_gem: float, min_p10: float):
+    """(category, set, card) for every card worth a page fetch: enough graded, a decent
+    gem rate and a PSA 10 price worth grading for."""
+    for key in cfg["categories"]:
+        if only and key not in only:
+            continue
+        folder = SETS_DIR / key
+        if not folder.exists():
+            continue
+        for fp in sorted(folder.glob("*.json")):
+            if fp.name.startswith("_"):
+                continue
+            d = load_json(fp) or {}
+            for c in d.get("cards", []):
+                pop = c.get("pop") or [0] * 6
+                if pop[5] >= min_graded and pop[4] / pop[5] >= min_gem and (c.get("psa10") or 0) >= min_p10 and c.get("slug"):
+                    yield key, d["set"], c
+
+
+def run(cfg, only, max_minutes, refresh_days, min_graded, min_gem, min_p10):
+    f = pc.Fetcher(delay=cfg.get("delay_seconds", 1.5))
+    deadline = time.monotonic() + max_minutes * 60
+    store = {}
+    todo = []
+    for key, s, c in wanted(cfg, only, min_graded, min_gem, min_p10):
+        if key not in store:
+            store[key] = load_json(SALES_DIR / f"{key}.json", {}) or {}
+        old = store[key].get(str(c["id"]), {})
+        todo.append((age_days(old.get("at")), key, s, c))
+    # Stalest first; among equals, the cards most likely to matter (gem rate x PSA 10 price).
+    todo.sort(key=lambda t: (-min(t[0], 1e6), -(t[3]["pop"][4] / t[3]["pop"][5]) * (t[3].get("psa10") or 0)))
+    print(f"{len(todo)} cards qualify; {sum(1 for t in todo if t[0] >= refresh_days)} due")
+    done = 0
+    try:
+        for age, key, s, c in todo:
+            if age < refresh_days or time.monotonic() > deadline:
+                break
+            try:
+                page = f.get(f"/game/{pc.urllib.parse.quote(s, safe='-&')}/{pc.urllib.parse.quote(c['slug'], safe='-&')}")
+            except Exception as e:
+                print(f"[{key}] {c['name']}: failed ({e})")
+                continue
+            if not page:
+                continue
+            store[key][str(c["id"])] = {"at": now(), **summarize(parse_sales(page), c.get("name") or "")}
+            done += 1
+            if done % 100 == 0:
+                print(f"{done} cards ({f.requests} requests)", flush=True)
+                for k, v in store.items():
+                    write_json(SALES_DIR / f"{k}.json", v, compact=True)
+    finally:
+        for k, v in store.items():
+            write_json(SALES_DIR / f"{k}.json", v, compact=True)
+    print(f"Updated sales for {done} cards.")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--max-minutes", type=float, default=120)
+    ap.add_argument("--refresh-days", type=float, default=14)
+    ap.add_argument("--min-graded", type=int, default=50)
+    ap.add_argument("--min-gem", type=float, default=0.3)
+    ap.add_argument("--min-psa10", type=float, default=50)
+    a = ap.parse_args(argv)
+    cfg = json.loads(CONFIG.read_text())
+    run(cfg, a.only, a.max_minutes, a.refresh_days, a.min_graded, a.min_gem, a.min_psa10)
+
+
+if __name__ == "__main__":
+    main()

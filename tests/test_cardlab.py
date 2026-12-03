@@ -75,3 +75,26 @@ def test_sitemap_sets():
            '<url><loc>https://www.pricecharting.com/console/pokemon-japanese-leaders%27-stadium</loc></url>'
            '<url><loc>https://www.pricecharting.com/game/pokemon-base-set/charizard-4</loc></url>')
     assert pc.parse_sitemap_sets(xml) == ["pokemon-base-set", "pokemon-japanese-leaders'-stadium"]
+
+
+def test_sales_counts_filter_wrong_cards():
+    from datetime import date
+    from cardlab.sales import parse_sales, summarize
+
+    def row(d, title, price):
+        return (f'<tr id="ebay-1"><td class="date">{d}</td><td class="title">'
+                f'<a class="js-ebay-completed-sale" href="#">{title}</a> [eBay]</td>'
+                f'<td class="numeric"><span class="js-price" >${price}</span></td></tr>')
+    page = ('<div class="completed-auctions-manual-only"><table>'
+            + row("2026-11-01", "Pikachu 108/BW-P PSA 10", "4,000.00")
+            + row("2026-10-01", "Pikachu #108 PSA 10", "4,200.00")
+            + row("2026-09-01", "Pikachu 163/BW-P PSA 10", "900.00")      # wrong card
+            + row("2026-08-01", "Pikachu SM-P #108 PSA 10", "340.00")     # wrong card, odd price
+            + row("2025-01-01", "Pikachu 108/BW-P PSA 10", "3,900.00")    # older than a year
+            + '</table></div><div class="completed-auctions-new"><table>'
+            + row("2026-07-01", "Pikachu 108/BW-P PSA 8", "450.00")
+            + row("2026-06-01", "Pikachu 108/BW-P BGS 8", "300.00")       # not PSA
+            + '</table></div>')
+    rec = summarize(parse_sales(page), "Pikachu [Holo] #108/BW-P", date(2026, 12, 3))
+    assert rec["n_p10"] == 2 and rec["cap_p10"] is False
+    assert rec["n_g8"] == 1 and rec["p8"] == 450.0
