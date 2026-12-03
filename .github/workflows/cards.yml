@@ -10,7 +10,7 @@ on:
     inputs:
       max_minutes:
         description: "Minutes of scraping this run (GitHub's job limit is 360)"
-        default: "300"
+        default: "200"
       only:
         description: "Category keys from config/cards.json, space separated (blank = all)"
         default: ""
@@ -39,8 +39,12 @@ jobs:
         with: { python-version: "3.11" }
       - name: Scrape sets
         run: |
-          python -m cardlab.scrape --max-minutes "${{ inputs.max_minutes || 300 }}" \
+          python -m cardlab.scrape --max-minutes "${{ inputs.max_minutes || 200 }}" \
             ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+      - name: Sales in the last 12 months and PSA 8 prices
+        run: python -m cardlab.sales --max-minutes 100 ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+      - name: Rebuild site data with sales
+        run: python -m cardlab.scrape --build-only
       - name: Japanese vintage trends
         if: github.event_name == 'schedule' || inputs.detail
         run: python -m cardlab.detail --group jp-vintage --max-minutes 40

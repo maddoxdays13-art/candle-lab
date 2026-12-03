@@ -119,13 +119,17 @@ def pretty_set(slug: str, prefix: str) -> str:
 def build(cfg: dict) -> None:
     """Compact per-category files: column names once, then one array per card."""
     cols = ["id", "set", "name", "slug", "img", "raw", "psa9", "psa10",
-            "g6", "g7", "g8", "g9", "g10", "total"]
+            "g6", "g7", "g8", "g9", "g10", "total",
+            # From cardlab.sales (null until a card's page has been read). Sale counts are
+            # for the past 12 months; a negative count -n means "n or more" (list capped).
+            "psa8", "s_raw", "s8", "s9", "s10", "s_at"]
     index = {"built_at": now(), "columns": cols, "categories": []}
     set_rows: list = []
     for key, c in cfg["categories"].items():
         folder = SETS_DIR / key
         files = sorted(folder.glob("*.json")) if folder.exists() else []
         sets, rows, oldest = [], [], None
+        sales = load_json(ROOT / "results" / "cards" / "sales" / f"{key}.json", {}) or {}
         for fp in files:
             if fp.name.startswith("_"):
                 continue
@@ -140,7 +144,8 @@ def build(cfg: dict) -> None:
                 if not (card.get("raw") or card.get("psa10")) and not pop[5]:
                     continue  # nothing useful
                 rows.append([card["id"], si, card["name"], card["slug"], card.get("img"),
-                             card.get("raw"), card.get("psa9"), card.get("psa10"), *pop])
+                             card.get("raw"), card.get("psa9"), card.get("psa10"), *pop,
+                             *sales_cols(sales.get(str(card["id"])))])
         if not rows:
             continue
         write_json(SITE_DATA / f"{key}.json", {"sets": sets, "rows": rows}, compact=True)
@@ -154,6 +159,13 @@ def build(cfg: dict) -> None:
         set_rows.append({**s, "category": "sports", "label": "Sports", "source": extra.get("source")})
     write_json(SITE_DATA / "sets.json", {"built_at": now(), "sets": set_rows}, compact=True)
     print(f"built sets: {len(set_rows)} sets")
+
+
+def sales_cols(r: dict | None) -> list:
+    if not r:
+        return [None] * 6
+    n = lambda k: -r[f"n_{k}"] if r.get(f"cap_{k}") else r[f"n_{k}"]
+    return [r.get("p8"), n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10]]
 
 
 def set_summary(key: str, label: str, sets: list, rows: list, keep: int = 8) -> list:
