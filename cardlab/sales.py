@@ -73,8 +73,13 @@ def matches(title: str, num: str | None, code: str | None) -> bool:
     t = title.replace("[eBay]", "")
     if num:
         core = num.lstrip("0") if num.isdigit() else num
-        pat = rf"(?<![\dA-Za-z])0*{re.escape(core)}(?![\d])" if num.isdigit() else rf"(?i){re.escape(core)}"
-        if not re.search(pat, t):
+        if num.isdigit():
+            # Card numbers the title names ("#067", "67/82", "108/BW-P"). A title that names
+            # none can't contradict us; the price check below still applies to it.
+            named = {(a or b).lstrip("0") for a, b in re.findall(r"#\s*(\d+)|(?<![\d.])(\d+)\s*/\s*[A-Za-z0-9-]+", t)}
+            if named and core not in named:
+                return False
+        elif not re.search(rf"(?i){re.escape(core)}", t):
             return False
     if code:
         others = {c.upper().replace("SV-P", "SVP") for c in _CODE.findall(t)}
