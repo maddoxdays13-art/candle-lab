@@ -29,6 +29,10 @@ h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em
 .tabs small{opacity:.75;font-weight:500}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
 .controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.controls label.check{flex-direction:row;align-items:center;gap:8px;grid-column:1/-1;color:var(--ink)}
+.controls label.check small{color:var(--mute);font-weight:400}
+.controls label.check input{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--accent,#c8102e)}
+.controls label.check span{display:block}
 .controls input,.controls select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 9px;min-height:40px;width:100%}
 .controls .wide{grid-column:span 2}
 .summary{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:16px 0 6px}
@@ -92,14 +96,15 @@ details p,details li{max-width:75ch;color:var(--mute)}
     <label class="wide">Search card or set<input id="q" type="search" placeholder="charizard, neo genesis, japanese…"></label>
     <label>Language<select id="lang"><option value="">All</option><option value="jp">Japanese</option><option value="en">English / other</option></select></label>
     <label>Min gem rate %<input id="gem" type="number" min="0" max="100" step="1" value="40"></label>
-    <label>Min graded (sample)<input id="pop" type="number" min="0" step="10" value="50"></label>
+    <label>Min graded (sample)<input id="pop" type="number" min="0" step="10" value="100"></label>
     <label>Max raw price $<input id="maxraw" type="number" min="0" step="10" placeholder="any"></label>
     <label>Min PSA 10 price $<input id="min10" type="number" min="0" step="10" value="50"></label>
-    <label>Grading fee $<input id="fee" type="number" min="0" step="1" value="25"></label>
+    <label>Grading fee $<input id="fee" type="number" min="0" step="1" value="85"></label>
     <label>Selling fees %<input id="sell" type="number" min="0" max="50" step="0.5" value="13"></label>
     <label>Rank by<select id="sort">
       <option value="ev">Expected profit</option><option value="gap">Raw → PSA 10 gap</option>
       <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option></select></label>
+    <label class="check"><input id="odd" type="checkbox" checked><span>Hide odd prices <small>(PSA 9 below raw or above PSA 10, PSA 10 over 60× raw or 8× PSA 9: usually a bad or one-off sale)</small></span></label>
   </form>
 
   <details id="sp" open hidden>
@@ -159,6 +164,7 @@ const store = { get(k){ try { return localStorage.getItem('ggf.' + k); } catch {
                 set(k, v){ try { localStorage.setItem('ggf.' + k, v); } catch {} } };
 const fields = ['q','lang','gem','pop','maxraw','min10','fee','sell','sort'];
 fields.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
+{ const v = store.get('odd'); if (v != null) $('odd').checked = v === '1'; }
 sortKey = $('sort').value;
 
 // ---- Sports: a hand-entered list, kept in this browser ----
@@ -300,7 +306,8 @@ async function load(key) {
 function num(id) { const v = parseFloat($(id).value); return isNaN(v) ? null : v; }
 
 function apply() {
-  fields.forEach(k => store.set(k, $(k).value));
+  fields.forEach(k => store.set(k, $(k).value)); store.set('odd', $('odd').checked ? '1' : '0');
+  const hideOdd = $('odd').checked;
   const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const lang = $('lang').value, gem = (num('gem') ?? 0) / 100, minPop = num('pop') ?? 0;
   const maxRaw = num('maxraw'), min10 = num('min10') ?? 0, fee = num('fee') ?? 0, sell = (num('sell') ?? 0) / 100;
@@ -309,6 +316,7 @@ function apply() {
     if (!c.raw || !c.p10 || c.total < Math.max(1, minPop)) continue;
     if (c.p10 < min10 || (maxRaw != null && c.raw > maxRaw)) continue;
     if (lang && (lang === 'jp') !== c.jp) continue;
+    if (hideOdd && (c.p10 > c.raw * 60 || (c.p9 && (c.p9 < c.raw * 0.9 || c.p9 > c.p10 * 1.05 || c.p10 > c.p9 * 8)))) continue;
     const gemr = c.g10 / c.total;
     if (gemr < gem) continue;
     if (q.length && !q.every(w => c.hay.includes(w))) continue;
