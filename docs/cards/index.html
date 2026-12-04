@@ -40,6 +40,9 @@ h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em
 .summary span{color:var(--mute);font-size:13px}
 .fig{position:relative;height:clamp(300px,42vw,440px);border:1px solid var(--rule);border-radius:10px;margin-top:8px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.info{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:4px;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:var(--mute);font:italic 700 10px/1 Georgia,serif;cursor:help;vertical-align:1px}
+.info:hover,.info:focus-visible{color:var(--red)}
+#itip{position:fixed;z-index:9;max-width:min(280px,calc(100vw - 32px));background:var(--ink);color:var(--bg);font:400 13px/1.4 Inter,sans-serif;text-align:left;white-space:normal;padding:8px 10px;border-radius:7px;box-shadow:0 4px 16px #0003}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;max-width:260px;display:none;z-index:2}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}
 .scroll{overflow-x:auto;margin-top:14px}
@@ -84,7 +87,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
 .edbar button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #bk{margin-top:10px}
 #bk textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:8px}
-@media(max-width:600px){.controls .wide{grid-column:auto}.ed thead{display:none}.ed tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--rule)}.ed td{border:0;padding:0;display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:12px}.ed td::before{content:attr(data-l)}.ed td.nm{grid-column:1/-1;min-width:0}.ed td.nm::before{content:none}.ed input{width:100%}.ed tr.done td:first-child{box-shadow:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.card{grid-column:1/-1;display:block}.stack td.card::before{content:none}}
+@media(max-width:600px){.controls .wide{grid-column:auto}.ed thead{display:none}.ed tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--rule)}.ed td{border:0;padding:0;display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:12px}.ed td::before{content:attr(data-l)}.ed td.nm{grid-column:1/-1;min-width:0}.ed td.nm::before{content:none}.ed input{width:100%}.ed tr.done td:first-child{box-shadow:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.card{grid-column:1/-1;display:block}.stack td.card::before{content:none}.stack td.sold{grid-column:1/-1;display:block;min-width:0;text-align:left}.stack td.sold::before{display:block}.stack td.sold div{white-space:normal}}
 </style>
 
 <header class="flip"><div class="band">
@@ -134,9 +137,9 @@ details p,details li{max-width:75ch;color:var(--mute)}
 
   <div class="scroll"><table class="stack" id="tbl">
     <thead><tr>
-      <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg</th><th data-k="buy">NM buy</th><th data-k="p8">PSA 8</th><th data-k="p9">PSA 9</th><th data-k="p10">PSA 10</th>
-      <th data-k="gap">10 gap</th><th data-k="gemr">Gem %</th><th data-k="nine">9 rate</th><th data-k="total">Graded</th><th data-k="sold">Sold 12 mo</th>
-      <th data-k="ev">Exp. profit</th><th data-k="roi">ROI</th></tr></thead>
+      <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg<button type="button" class="info" aria-label="What is Raw avg?" data-tip="Average ungraded sale price on PriceCharting, any condition.">i</button></th><th data-k="buy">NM buy<button type="button" class="info" aria-label="What is NM buy?" data-tip="What a Near Mint copy should cost you: raw average × the NM multiplier you set.">i</button></th><th data-k="p8">PSA 8<button type="button" class="info" aria-label="What is PSA 8?" data-tip="Median of the latest PSA 8 sales in the past 12 months.">i</button></th><th data-k="p9">PSA 9<button type="button" class="info" aria-label="What is PSA 9?" data-tip="Recent Grade 9 sale price on PriceCharting.">i</button></th><th data-k="p10">PSA 10<button type="button" class="info" aria-label="What is PSA 10?" data-tip="Recent PSA 10 sale price on PriceCharting.">i</button></th>
+      <th data-k="gap">10 gap<button type="button" class="info" aria-label="What is 10 gap?" data-tip="PSA 10 price minus your NM buy price.">i</button></th><th data-k="gemr">Gem %<button type="button" class="info" aria-label="What is Gem %?" data-tip="Share of all graded copies that got a 10. An upper bound: people mostly submit their best copies.">i</button></th><th data-k="nine">9 rate<button type="button" class="info" aria-label="What is 9 rate?" data-tip="Share of all graded copies that got a 9.">i</button></th><th data-k="total">Graded<button type="button" class="info" aria-label="What is Graded?" data-tip="Total copies graded (PSA + CGC).">i</button></th><th data-k="sold">Sold 12 mo<button type="button" class="info" aria-label="What is Sold 12 mo?" data-tip="Sales in the past 12 months, mostly eBay. 30+ means at least 30. % of pop / yr = PSA 10 sales ÷ PSA 10 population: 10%+ is strong demand, under 3% is slow.">i</button></th>
+      <th data-k="ev">Exp. profit<button type="button" class="info" aria-label="What is Exp. profit?" data-tip="Average profit per card after grading fee and selling fees, using the gem rate, 9 rate and sale prices.">i</button></th><th data-k="roi">ROI<button type="button" class="info" aria-label="What is ROI?" data-tip="Expected profit ÷ (NM buy + grading fee).">i</button></th></tr></thead>
     <tbody id="rows"><tr><td class="empty" colspan="13">Loading card data…</td></tr></tbody>
   </table></div>
   <button class="more" id="more" hidden>Show 100 more</button>
@@ -347,7 +350,7 @@ function sortView() {
 const cnt = n => n == null ? '–' : n < 0 ? `${-n}+` : String(n);
 function soldCell(c) {
   if (!c.s) return '<span class="mute" title="This card\'s sales haven\'t been counted yet">not counted yet</span>';
-  return `<b>${cnt(c.s[10])}</b> PSA 10<div>9: ${cnt(c.s[9])} · 8: ${cnt(c.s[8])} · raw: ${cnt(c.s.raw)}</div>${c.turn != null ? `<div title="PSA 10 sales in the last year ÷ PSA 10 population">${c.s[10] < 0 ? '≥' : ''}${pct(c.turn)} of pop / yr</div>` : ''}`;
+  return `<b>${cnt(c.s[10])}</b> PSA 10<div>9: ${cnt(c.s[9])} · 8: ${cnt(c.s[8])} · raw: ${cnt(c.s.raw)}</div>${c.turn != null ? `<div title="PSA 10 sales in the last year ÷ PSA 10 population">${c.s[10] < 0 ? '≥' : ''}${pct(c.turn)} of pop / yr<button type="button" class="info" aria-label="What is % of pop per year?" data-tip="PSA 10 sales in the past year ÷ how many PSA 10s exist. About 10%+ means real demand and your copy should sell; under about 3% means most owners hold and buyers are scarce. ≥ means the sales count hit the 30-sale limit, so it's higher.">i</button></div>` : ''}`;
 }
 
 function gemBg(g) { return `color-mix(in srgb, var(--green) ${Math.round(Math.min(1, g / 0.7) * 38)}%, transparent)`; }
@@ -453,6 +456,21 @@ document.querySelector('thead').addEventListener('click', e => {
   sortView(); render();
 });
 $('more').onclick = () => { shown += 100; render(); };
+const itip = document.createElement('div'); itip.id = 'itip'; itip.hidden = true; itip.setAttribute('role', 'tooltip'); document.body.append(itip);
+function showTip(b) {
+  itip.textContent = b.dataset.tip; itip.hidden = false;
+  const r = b.getBoundingClientRect(), w = itip.offsetWidth, h = itip.offsetHeight;
+  itip.style.left = Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2)) + 'px';
+  itip.style.top = (r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6) + 'px';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.info');
+  if (b) { e.stopPropagation(); e.preventDefault(); showTip(b); itip._b = b; }
+  else itip.hidden = true;
+}, true);
+document.addEventListener('mouseover', e => { const b = e.target.closest('.info'); if (b) { showTip(b); itip._b = b; } });
+document.addEventListener('mouseout', e => { if (e.target.closest('.info') && matchMedia('(hover:hover)').matches) itip.hidden = true; });
+addEventListener('scroll', () => { itip.hidden = true; }, { passive: true });
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== cat && index) load(k); });
 boot();
 }
