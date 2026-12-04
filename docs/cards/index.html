@@ -265,7 +265,7 @@ $('bkLoad').onclick = () => {
 };
 
 const VIRTUAL = [{ key: 'sports', label: 'Sports' }, { key: 'both', label: 'Pokémon + Sports' }];
-const allKeys = () => [...index.categories.map(c => c.key), ...VIRTUAL.map(v => v.key)];
+const allKeys = () => [...index.categories.map(c => c.key), ...VIRTUAL.map(v => v.key), ...(index.all ? ['all'] : [])];
 
 async function boot() {
   try {
@@ -274,7 +274,8 @@ async function boot() {
   await loadSports();
   const btn = (k, label, count) => `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(label)} <small>${esc(count)}</small></button>`;
   const [poke, ...rest] = index.categories;
-  $('tabs').innerHTML = btn(poke.key, poke.label, poke.cards.toLocaleString()) + VIRTUAL.map(v => btn(v.key, v.label, '')).join('') +
+  $('tabs').innerHTML = (index.all ? btn('all', 'All cards', index.all.cards.toLocaleString()).replace('<button', `<button title="Every category in one list: cards with prices and at least ${index.all.min_graded} graded copies"`) : '') +
+    btn(poke.key, poke.label, poke.cards.toLocaleString()) + VIRTUAL.map(v => btn(v.key, v.label, '')).join('') +
     '<span class="sep" aria-hidden="true"></span>' + rest.map(c => btn(c.key, c.label, c.cards.toLocaleString())).join('');
   renderSports();
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) load(b.dataset.k); };
@@ -288,11 +289,11 @@ async function ensure(key) {
   const c = index.columns, ix = Object.fromEntries(c.map((n, i) => [n, i]));
   cache[key] = d.rows.map(r => {
     const s = d.sets[r[ix.set]], total = r[ix.total];
-    return { id: r[ix.id], set: s[0], setName: s[1], name: r[ix.name], slug: r[ix.slug], img: r[ix.img],
+    return { id: r[ix.id], set: s[0], setName: s[2] ? `${s[2]} · ${s[1]}` : s[1], name: r[ix.name], slug: r[ix.slug], img: r[ix.img],
              raw: r[ix.raw], p8: r[ix.psa8] ?? null, p9: r[ix.psa9], p10: r[ix.psa10], g8: r[ix.g8] ?? 0, g9: r[ix.g9], g10: r[ix.g10], total,
              s: r[ix.s10] == null ? null : { raw: r[ix.s_raw], 8: r[ix.s8], 9: r[ix.s9], 10: r[ix.s10], at: r[ix.s_at] },
              sold: r[ix.s10] == null ? null : Math.abs(r[ix.s10]),
-             jp: s[0].includes('japanese'), hay: (r[ix.name] + ' ' + s[1]).toLowerCase() };
+             jp: s[0].includes('japanese'), hay: (r[ix.name] + ' ' + s[1] + ' ' + (s[2] || '')).toLowerCase() };
   });
 }
 
@@ -311,7 +312,7 @@ async function load(key) {
   const pk = key === 'both' ? 'pokemon' : key;
   if (key !== 'sports') await ensure(pk);
   if (key === 'sports' || key === 'both') setCards(); else cards = cache[key];
-  const meta = index.categories.find(c => c.key === pk);
+  const meta = pk === 'all' ? { oldest: index.categories.map(c => c.oldest).filter(Boolean).sort()[0] } : index.categories.find(c => c.key === pk);
   $('sum').dataset.updated = key === 'sports' ? 'your entries' :
     (meta?.oldest ? meta.oldest.slice(0, 10) : '') + (key === 'both' ? ' + your sports entries' : '');
   apply();

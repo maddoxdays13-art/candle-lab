@@ -116,6 +116,9 @@ def pretty_set(slug: str, prefix: str) -> str:
                     for w in s.replace("-", " ").split()) or slug
 
 
+ALL_MIN_GRADED = 25
+
+
 def build(cfg: dict) -> None:
     """Compact per-category files: column names once, then one array per card."""
     cols = ["id", "set", "name", "slug", "img", "raw", "psa9", "psa10",
@@ -125,6 +128,10 @@ def build(cfg: dict) -> None:
             "psa8", "s_raw", "s8", "s9", "s10", "s_at"]
     index = {"built_at": now(), "columns": cols, "categories": []}
     set_rows: list = []
+    # "All cards": every category's cards that have prices and enough graded copies to
+    # judge, in one file small enough for a phone (the full set is ~95 MB).
+    all_sets: list = []
+    all_rows: list = []
     for key, c in cfg["categories"].items():
         folder = SETS_DIR / key
         files = sorted(folder.glob("*.json")) if folder.exists() else []
@@ -153,6 +160,13 @@ def build(cfg: dict) -> None:
                                     "sets": len(sets), "oldest": oldest})
         print(f"built {key}: {len(rows)} cards in {len(sets)} sets")
         set_rows.extend(set_summary(key, c["label"], sets, rows))
+        base = len(all_sets)
+        all_sets.extend([*s, c["label"]] for s in sets)
+        all_rows.extend([r[0], r[1] + base, *r[2:]] for r in rows
+                        if r[5] and r[7] and (r[13] or 0) >= ALL_MIN_GRADED)
+    write_json(SITE_DATA / "all.json", {"sets": all_sets, "rows": all_rows}, compact=True)
+    index["all"] = {"cards": len(all_rows), "min_graded": ALL_MIN_GRADED}
+    print(f"built all: {len(all_rows)} cards")
     write_json(SITE_DATA / "index.json", index)
     extra = load_json(CONFIG.parent / "sports_sets.json", {}) or {}
     for s in extra.get("sets", []):
