@@ -107,7 +107,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
     <label>Selling fees %<input id="sell" type="number" min="0" max="50" step="0.5" value="13"></label>
     <label>Rank by<select id="sort">
       <option value="ev">Expected profit</option><option value="gap">Raw → PSA 10 gap</option>
-      <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option><option value="sold">PSA 10 sales / yr</option></select></label>
+      <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option><option value="sold">PSA 10 sales / yr</option><option value="turn">PSA 10 sales ÷ pop</option></select></label>
     <label class="check"><input id="odd" type="checkbox" checked><span>Hide odd prices <small>(PSA 9 below raw or above PSA 10, PSA 10 over 60× raw or 8× PSA 9: usually a bad or one-off sale)</small></span></label>
   </form>
 
@@ -147,7 +147,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <li><b>Gem rate</b> = PSA 10s ÷ all graded copies (PSA and CGC combined, grades 1–10). <b>9 rate</b> is the same for 9s.</li>
       <li><b>NM buy</b> = raw price × your multiplier. PriceCharting’s raw price averages every ungraded sale, played copies included, and a clean copy worth grading costs more (about the PSA 7 price, often 1.5–3× raw). Check real NM listings and adjust.</li>
       <li><b>Expected profit</b> per copy you buy and grade = gem rate × PSA 10 + 9 rate × PSA 9 + 8 rate × PSA 8 (once counted) + (everything else) × NM buy price, minus selling fees on that sale, minus the NM buy price, minus the grading fee. Cards with no PSA 9 sales (n/a) count a 9 at the NM price.</li>
-      <li><b>Sold 12 mo</b> counts sales from the last 12 months on the card’s PriceCharting page (mostly eBay): PSA 10, PSA 9, PSA 8 and ungraded. A listing only counts if its title has the card’s number and its price is close to that grade’s usual price, which drops wrong cards, lots and damaged copies. PriceCharting shows at most 30 sales per grade (60 ungraded), so “30+” means at least 30. PSA 8 price is the median of the latest PSA 8 sales. Cards are counted from the most promising down, refreshed every two weeks; “not counted yet” means it hasn’t been reached.</li>
+      <li><b>Sold 12 mo</b> counts sales from the last 12 months on the card’s PriceCharting page (mostly eBay): PSA 10, PSA 9, PSA 8 and ungraded. A listing only counts if its title has the card’s number and its price is close to that grade’s usual price, which drops wrong cards, lots and damaged copies. PriceCharting shows at most 30 sales per grade (60 ungraded), so “30+” means at least 30. “% of pop / yr” is PSA 10 sales in the year ÷ the PSA 10 population: about 10%+ means real demand, under about 3% means most owners are holding and buyers are scarce. The population here includes CGC 10s, so the true PSA figure is a bit higher. PSA 8 price is the median of the latest PSA 8 sales. Cards are counted from the most promising down, refreshed every two weeks; “not counted yet” means it hasn’t been reached.</li>
       <li><b>10 gap</b> is simply PSA 10 − raw. Big gaps on cards that rarely gem are traps; expected profit accounts for that.</li>
       <li>Pop reports overstate real gem odds: people only submit copies that look clean. Treat these as an upper bound, and require a decent sample (“Min graded”).</li>
       <li>Prices and populations come from PriceCharting’s public pages, refreshed weekly by a free GitHub Actions job. Some variant pops are mapped imperfectly, so check the card’s page before buying.</li>
@@ -333,7 +333,8 @@ function apply() {
     const nine = c.g9 / c.total, eight = c.p8 ? (c.g8 || 0) / c.total : 0, rest = Math.max(0, 1 - gemr - nine - eight);
     const sale = gemr * c.p10 + nine * (c.p9 ?? buy) + eight * c.p8 + rest * buy;
     const ev = sale * (1 - sell) - buy - fee;
-    view.push(Object.assign(c, { buy, gemr, nine, gap: c.p10 - buy, ev, roi: ev / (buy + fee) }));
+    const turn = c.sold != null && c.g10 ? c.sold / c.g10 : null;
+    view.push(Object.assign(c, { buy, gemr, nine, gap: c.p10 - buy, ev, roi: ev / (buy + fee), turn }));
   }
   sortView(); shown = 100; render(); draw();
 }
@@ -346,7 +347,7 @@ function sortView() {
 const cnt = n => n == null ? '–' : n < 0 ? `${-n}+` : String(n);
 function soldCell(c) {
   if (!c.s) return '<span class="mute" title="This card\'s sales haven\'t been counted yet">not counted yet</span>';
-  return `<b>${cnt(c.s[10])}</b> PSA 10<div>9: ${cnt(c.s[9])} · 8: ${cnt(c.s[8])} · raw: ${cnt(c.s.raw)}</div>`;
+  return `<b>${cnt(c.s[10])}</b> PSA 10<div>9: ${cnt(c.s[9])} · 8: ${cnt(c.s[8])} · raw: ${cnt(c.s.raw)}</div>${c.turn != null ? `<div title="PSA 10 sales in the last year ÷ PSA 10 population">${c.s[10] < 0 ? '≥' : ''}${pct(c.turn)} of pop / yr</div>` : ''}`;
 }
 
 function gemBg(g) { return `color-mix(in srgb, var(--green) ${Math.round(Math.min(1, g / 0.7) * 38)}%, transparent)`; }
