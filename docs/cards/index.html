@@ -40,6 +40,7 @@ h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em
 .summary span{color:var(--mute);font-size:13px}
 .fig{position:relative;height:clamp(300px,42vw,440px);border:1px solid var(--rule);border-radius:10px;margin-top:8px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ok9{color:var(--green);font-weight:700;margin-right:5px;cursor:help}
 .info{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:4px;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:var(--mute);font:italic 700 10px/1 Georgia,serif;cursor:help;vertical-align:1px}
 .info:hover,.info:focus-visible{color:var(--red)}
 #itip{position:fixed;z-index:9;max-width:min(280px,calc(100vw - 32px));background:var(--ink);color:var(--bg);font:400 13px/1.4 Inter,sans-serif;text-align:left;white-space:normal;padding:8px 10px;border-radius:7px;box-shadow:0 4px 16px #0003}
@@ -112,6 +113,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <option value="ev">Expected profit</option><option value="gap">Raw → PSA 10 gap</option>
       <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option><option value="sold">PSA 10 sales / yr</option><option value="turn">PSA 10 sales ÷ pop</option></select></label>
     <label class="check"><input id="odd" type="checkbox" checked><span>Hide odd prices <small>(PSA 9 below raw or above PSA 10, PSA 10 over 60× raw or 8× PSA 9: usually a bad or one-off sale)</small></span></label>
+    <label class="check"><input id="safe9" type="checkbox"><span>Only cards that still profit or break even as a PSA 9 <small>(PSA 9 price after selling fees covers the NM buy and grading fee; marked ✓ in the PSA 9 column)</small></span></label>
   </form>
 
   <details id="sp" open hidden>
@@ -137,7 +139,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
 
   <div class="scroll"><table class="stack" id="tbl">
     <thead><tr>
-      <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg<button type="button" class="info" aria-label="What is Raw avg?" data-tip="Average ungraded sale price on PriceCharting, any condition.">i</button></th><th data-k="buy">NM buy<button type="button" class="info" aria-label="What is NM buy?" data-tip="What a Near Mint copy should cost you: raw average × the NM multiplier you set.">i</button></th><th data-k="p8">PSA 8<button type="button" class="info" aria-label="What is PSA 8?" data-tip="Median of the latest PSA 8 sales in the past 12 months.">i</button></th><th data-k="p9">PSA 9<button type="button" class="info" aria-label="What is PSA 9?" data-tip="Recent Grade 9 sale price on PriceCharting.">i</button></th><th data-k="p10">PSA 10<button type="button" class="info" aria-label="What is PSA 10?" data-tip="Recent PSA 10 sale price on PriceCharting.">i</button></th>
+      <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg<button type="button" class="info" aria-label="What is Raw avg?" data-tip="Average ungraded sale price on PriceCharting, any condition.">i</button></th><th data-k="buy">NM buy<button type="button" class="info" aria-label="What is NM buy?" data-tip="What a Near Mint copy should cost you: raw average × the NM multiplier you set.">i</button></th><th data-k="p8">PSA 8<button type="button" class="info" aria-label="What is PSA 8?" data-tip="Median of the latest PSA 8 sales in the past 12 months.">i</button></th><th data-k="p9">PSA 9<button type="button" class="info" aria-label="What is PSA 9?" data-tip="Recent Grade 9 sale price on PriceCharting. ✓ means a PSA 9 still profits or breaks even after selling fees, the NM buy and the grading fee, so a 10 is pure upside.">i</button></th><th data-k="p10">PSA 10<button type="button" class="info" aria-label="What is PSA 10?" data-tip="Recent PSA 10 sale price on PriceCharting.">i</button></th>
       <th data-k="gap">10 gap<button type="button" class="info" aria-label="What is 10 gap?" data-tip="PSA 10 price minus your NM buy price.">i</button></th><th data-k="gemr">Gem %<button type="button" class="info" aria-label="What is Gem %?" data-tip="Share of all graded copies that got a 10. An upper bound: people mostly submit their best copies.">i</button></th><th data-k="nine">9 rate<button type="button" class="info" aria-label="What is 9 rate?" data-tip="Share of all graded copies that got a 9.">i</button></th><th data-k="total">Graded<button type="button" class="info" aria-label="What is Graded?" data-tip="Total copies graded (PSA + CGC).">i</button></th><th data-k="sold">Sold 12 mo<button type="button" class="info" aria-label="What is Sold 12 mo?" data-tip="Sales in the past 12 months, mostly eBay. 30+ means at least 30. % of pop / yr = PSA 10 sales ÷ PSA 10 population: 10%+ is strong demand, under 3% is slow.">i</button></th>
       <th data-k="ev">Exp. profit<button type="button" class="info" aria-label="What is Exp. profit?" data-tip="Average profit per card after grading fee and selling fees, using the gem rate, 9 rate and sale prices.">i</button></th><th data-k="roi">ROI<button type="button" class="info" aria-label="What is ROI?" data-tip="Expected profit ÷ (NM buy + grading fee).">i</button></th></tr></thead>
     <tbody id="rows"><tr><td class="empty" colspan="13">Loading card data…</td></tr></tbody>
@@ -174,6 +176,7 @@ const store = { get(k){ try { return localStorage.getItem('ggf.' + k); } catch {
 const fields = ['q','lang','gem','pop','maxraw','nm','minsold','min10','fee','sell','sort'];
 fields.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
 { const v = store.get('odd'); if (v != null) $('odd').checked = v === '1'; }
+{ const v = store.get('safe9'); if (v != null) $('safe9').checked = v === '1'; }
 sortKey = $('sort').value;
 
 // ---- Sports: a hand-entered list, kept in this browser ----
@@ -317,8 +320,8 @@ async function load(key) {
 function num(id) { const v = parseFloat($(id).value); return isNaN(v) ? null : v; }
 
 function apply() {
-  fields.forEach(k => store.set(k, $(k).value)); store.set('odd', $('odd').checked ? '1' : '0');
-  const hideOdd = $('odd').checked;
+  fields.forEach(k => store.set(k, $(k).value)); store.set('odd', $('odd').checked ? '1' : '0'); store.set('safe9', $('safe9').checked ? '1' : '0');
+  const hideOdd = $('odd').checked, onlySafe9 = $('safe9').checked;
   const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const lang = $('lang').value, gem = (num('gem') ?? 0) / 100, minPop = num('pop') ?? 0;
   const maxRaw = num('maxraw'), min10 = num('min10') ?? 0, fee = num('fee') ?? 0, sell = (num('sell') ?? 0) / 100, nm = Math.max(1, num('nm') ?? 1), minSold = num('minsold');
@@ -336,8 +339,10 @@ function apply() {
     const nine = c.g9 / c.total, eight = c.p8 ? (c.g8 || 0) / c.total : 0, rest = Math.max(0, 1 - gemr - nine - eight);
     const sale = gemr * c.p10 + nine * (c.p9 ?? buy) + eight * c.p8 + rest * buy;
     const ev = sale * (1 - sell) - buy - fee;
+    const ev9 = c.p9 ? c.p9 * (1 - sell) - buy - fee : null;
+    if (onlySafe9 && !(ev9 >= 0)) continue;
     const turn = c.sold != null && c.g10 ? c.sold / c.g10 : null;
-    view.push(Object.assign(c, { buy, gemr, nine, gap: c.p10 - buy, ev, roi: ev / (buy + fee), turn }));
+    view.push(Object.assign(c, { buy, gemr, nine, gap: c.p10 - buy, ev, roi: ev / (buy + fee), turn, ev9 }));
   }
   sortView(); shown = 100; render(); draw();
 }
@@ -369,7 +374,7 @@ function render() {
   $('rows').innerHTML = view.slice(0, shown).map(c => `<tr id="c${c.id}" class="${c.id === hiId ? 'hi' : ''}">
     <td class="l card">${c.img ? `<img class="thumb" loading="lazy" alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/60.jpg" onerror="this.remove()">` : ''}
       <a href="${esc(c.url || `https://www.pricecharting.com/game/${c.set}/${c.slug}`)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
-    <td data-l="Raw avg">${usd(c.raw)}</td><td data-l="NM buy"><b>${usd(c.buy)}</b></td><td data-l="PSA 8">${c.p8 ? usd(c.p8) : c.s ? '<span class="mute" title="No PSA 8 sales in the last 12 months">none</span>' : '<span class="mute">–</span>'}</td><td data-l="PSA 9">${c.p9 ? usd(c.p9) : '<span title="No PSA 9 sales on PriceCharting; profit counts a 9 at the NM price">n/a</span>'}</td><td data-l="PSA 10">${usd(c.p10)}</td>
+    <td data-l="Raw avg">${usd(c.raw)}</td><td data-l="NM buy"><b>${usd(c.buy)}</b></td><td data-l="PSA 8">${c.p8 ? usd(c.p8) : c.s ? '<span class="mute" title="No PSA 8 sales in the last 12 months">none</span>' : '<span class="mute">–</span>'}</td><td data-l="PSA 9">${c.ev9 >= 0 ? `<span class="ok9" title="A PSA 9 still ${c.ev9 >= 1 ? 'makes ' + usd(c.ev9) : 'breaks even'} after fees">✓</span>` : ''}${c.p9 ? usd(c.p9) : '<span title="No PSA 9 sales on PriceCharting; profit counts a 9 at the NM price">n/a</span>'}</td><td data-l="PSA 10">${usd(c.p10)}</td>
     <td data-l="10 gap">${sgn(c.gap)}</td>
     <td data-l="Gem %"><span class="gem" style="background:${gemBg(c.gemr)}">${pct(c.gemr)}</span></td>
     <td data-l="9 rate">${pct(c.nine)}</td><td data-l="Graded">${c.total.toLocaleString()}</td>
