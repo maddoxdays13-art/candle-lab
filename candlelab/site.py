@@ -304,6 +304,19 @@ def strict_backtest():
     return out
 
 
+def _pool_checks(checks):
+    """Pooled backtest-check record from per-coin _strict_stats results."""
+    checks = [c for c in checks if c and c.get("calls")]
+    if not checks:
+        return None
+    h, n = sum(c["hits"] for c in checks), sum(c["calls"] for c in checks)
+    lo, hi = wilson(h, n)
+    bets = {v: {"pnl": sum(c["bets"][v]["pnl"] for c in checks), "breakeven": checks[0]["bets"][v]["breakeven"]} for v in BET_VENUES}
+    for v in bets:
+        bets[v]["roi"] = bets[v]["pnl"] / (bets[v]["breakeven"] * n)
+    return {"check": {"calls": n, "hits": h, "hit_rate": h / n, "ci_low": lo, "ci_high": hi, "bets": bets}}
+
+
 def build_strict(df):
     """docs/data/strict.json: Strict signals on every Kalshi coin, scored live and at Kalshi's real prices."""
     from . import kalshi
@@ -343,7 +356,13 @@ def build_strict(df):
     bt = load_json(BACKTEST_DIR / "strict.json", {})
     cuts = strict_cfg()["min_move_pct"].get("15m", {})
     coins = {c: {**stats(sig[sig["coin"] == c]), "cutoff": cuts.get(c), "backtest": bt.get(c)} for c in STRICT_COINS}
-    coins["ALL"] = {**stats(sig), "backtest": bt.get("ALL")}
+    off = strict_cfg().get("disabled", {})
+    for c in off:
+        if c in coins:
+            coins[c]["disabled"] = off[c]
+    active = [c for c in STRICT_COINS if c not in off]
+    sig = sig[sig["coin"].isin(active)]   # totals, chart and list cover only coins still in use
+    coins["ALL"] = {**stats(sig), "backtest": _pool_checks([(bt.get(c) or {}).get("check") for c in active])}
     st = sig[sig["settled"]]
     cum = st[list(BET_VENUES)].cumsum()
     step = max(1, len(st) // 300)

@@ -67,6 +67,8 @@ def strict_signals(window_ts):
         if r.direction not in ("up", "down"):
             continue
         mv = abs(r.pred_close / r.last_close - 1) * 100
+        if r.coin in site.strict_cfg().get("disabled", {}):
+            continue   # turned off for not being profitable
         if site.strict_mask([site.DIR_NUM[r.direction]], [r.confidence], [site.DIR_NUM.get(r.mom, 0)], [mv], r.coin)[0]:
             out.append((r.coin, r.direction))
     return out

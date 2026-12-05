@@ -15,6 +15,7 @@ function renderStrict(d) {
   const be = K.breakeven?.[v], btBe = B?.bets?.[v]?.breakeven;
   const name = (c) => c.replace("-USD", "");
   const waiting = d.coin_list.filter((c) => d.coins[c].cutoff == null);
+  const removed = d.coin_list.filter((c) => d.coins[c].disabled);
   const rangeTxt = (x) => x?.calls ? `${pct(x.ci_low)} – ${pct(x.ci_high)}` : "–";
 
   let html = venueChips() + `
@@ -27,7 +28,7 @@ function renderStrict(d) {
     <div class="card"><div class="label">Live hit rate (Coinbase close)</div>
       <div class="big">${pct(A.live.hit_rate)}</div>
       <div class="sub">${num(A.live.hits)} of ${num(A.live.calls)} right · 95% range ${rangeTxt(A.live)}</div>
-      <div class="sub">${num(A.signals)} Strict signals so far across ${d.coin_list.length - waiting.length} coins</div></div>
+      <div class="sub">${num(A.signals)} Strict signals so far across ${d.coin_list.length - waiting.length - removed.length} active coins</div></div>
     <div class="card"><div class="label">Backtest check (data never used to tune it)</div>
       <div class="big">${pct(B?.hit_rate)}</div>
       <div class="sub">${num(B?.hits)} of ${num(B?.calls)} right · 95% range ${rangeTxt(B)}</div>
@@ -37,6 +38,8 @@ function renderStrict(d) {
   <p class="note"><b>How to judge it:</b> it's profitable only if the win rate beats the break-even line, which is the price you pay plus the fee.
     The real-price card is the honest one, because it uses the exact Kalshi price at the moment of each signal. Wait for the 95% range to sit entirely above break-even
     (the green "beyond luck" badge) before trusting it. With fewer than ~100 bets, a hot or cold streak can easily fool you.</p>
+  ${removed.length ? `<p class="note"><b>Removed for not being profitable</b> (no alerts or autopilot bets; their history stays in the table,
+    but they're left out of the totals and chart above): ${removed.map((c) => `<b>${name(c)}</b>: ${esc(d.coins[c].disabled.replace(/^Removed [\d-]+: /, ""))}`).join(" · ")}.</p>` : ""}
   ${waiting.length ? `<p class="note" style="color:var(--warn)">Warming up: ${waiting.map(name).join(", ")}. These coins need a finished backtest to set their Strict cutoff
     (same rule as BTC/ETH/SOL), so they won't fire signals until it's done (usually a few hours to a day).</p>` : ""}
 
@@ -50,11 +53,11 @@ function renderStrict(d) {
     ${[...d.coin_list, "ALL"].map((c) => {
       const x = d.coins[c], k = x.kalshi, bc = x.backtest?.check;
       const off = c !== "ALL" && x.cutoff == null;
-      return `<tr${c === "ALL" ? ' class="allrow"' : ""}><td style="text-align:left"><b>${c === "ALL" ? "All coins" : name(c)}</b></td>
+      return `<tr${c === "ALL" ? ' class="allrow"' : x.disabled ? ' style="opacity:.55"' : ""}><td style="text-align:left"><b>${c === "ALL" ? "All active coins" : name(c)}</b></td>
         <td>${num(x.signals)}</td><td>${x.live.calls ? `${pct(x.live.hit_rate)} <span class="muted">of ${num(x.live.calls)}</span>` : "–"}</td>
         <td>${num(k.bets)}</td><td>${pct(k.hit_rate)}</td><td>${k.avg_price == null ? "–" : Math.round(k.avg_price * 100) + "¢"}</td>
         <td>${pct(k.breakeven?.[v])}</td><td class="${cls(k.pnl?.[v])}">${k.bets ? money(k.pnl[v]) : "–"}</td>
-        <td>${off ? `<span class="muted">warming up</span>` : stVerdict(k.hit_rate, k.ci_low, k.ci_high, k.breakeven?.[v], k.bets)}</td>
+        <td>${x.disabled ? `<span class="verdict no" title="${esc(x.disabled)}">REMOVED</span>` : off ? `<span class="muted">warming up</span>` : stVerdict(k.hit_rate, k.ci_low, k.ci_high, k.breakeven?.[v], k.bets)}</td>
         <td>${bc?.calls ? `${pct(bc.hit_rate)} <span class="muted">of ${num(bc.calls)}</span>` : `<span class="muted">${x.backtest ? "running" : "–"}</span>`}</td>
         <td class="mono">${c === "ALL" ? "" : x.cutoff == null ? "–" : x.cutoff.toFixed(3) + "%"}</td></tr>`;
     }).join("")}

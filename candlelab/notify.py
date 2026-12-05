@@ -121,7 +121,7 @@ def send_strict_alerts(window_ts):
     for r in j.itertuples():
         mv = abs(r.pred_close / r.last_close - 1) * 100
         is_strict = site.strict_mask([site.DIR_NUM[r.direction]], [r.confidence], [site.DIR_NUM.get(r.mom, 0)], [mv], r.coin)[0]
-        if not is_strict or (r.coin, window_ts) in done:
+        if not is_strict or (r.coin, window_ts) in done or r.coin in site.strict_cfg().get("disabled", {}):
             continue
         left = int(window_ts + 900 - time.time())
         name, side = r.coin.replace("-USD", ""), r.direction.upper()
