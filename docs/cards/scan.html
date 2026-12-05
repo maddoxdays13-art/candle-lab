@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Condition Scanner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a bench tool for a card flipper
+   IDEA a grader's loupe: the card flattened square-on, every white nick lit up in red
+   PICTURE the straightened card photo with whitening painted on it, centering lines drawn
+   COLOUR same slab-label red, white field, near-black ink; condition chips NM→DMG green to red
+   TYPE Archivo (label lettering) + Inter
+   LAYOUT laptop: two photo slots side by side, result card under; phone: stacked, result first after analyse */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101113);--ink:light-dark(#121315,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e5e8,#2a2d32);--panel:light-dark(#f6f6f7,#17191c);--red:light-dark(#c8102e,#ff4d63);--green:light-dark(#0f7a3d,#3ed17c);
+  --c0:light-dark(#0f7a3d,#3ed17c);--c1:light-dark(#5b8a1a,#a5d84a);--c2:light-dark(#b07a00,#f2c14b);--c3:light-dark(#c2501b,#ff8a4d);--c4:light-dark(#9b2335,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.flip{background:#c8102e;color:#fff}
+.flip .band{padding-block:18px 16px}
+h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.flip p{margin:6px 0 0;opacity:.92;max-width:70ch}
+.flip a{color:#fff;font-weight:600}
+h2{font:700 20px/1.2 Archivo,sans-serif;margin:0 0 8px}
+.tips{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:13.5px;margin:0 0 14px;padding:0;list-style:none}
+.tips li::before{content:"✓ ";color:var(--green);font-weight:700}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.slot{border:1px solid var(--rule);border-radius:10px;padding:12px;background:var(--panel)}
+.slot h3{font:700 16px Archivo,sans-serif;margin:0 0 2px}
+.slot p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.btn{font:600 14px Inter,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:7px;padding:8px 14px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn input{display:none}
+.stage{position:relative;background:#0b0c0d;border-radius:8px;overflow:hidden;touch-action:none;aspect-ratio:3/4;display:grid;place-items:center;color:#9aa0a8;font-size:13px;text-align:center;padding:0}
+.stage canvas{display:block;width:100%;height:100%;object-fit:contain}
+.stage .hint{position:absolute;inset:auto 8px 8px;color:#fff;background:#000a;border-radius:6px;padding:4px 8px;font-size:12px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;margin:16px 0}
+.checks label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.checks select{font:15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:7px 9px;min-height:40px}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{color:var(--mute);font-size:13.5px}
+.result{margin-top:20px;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:16px;border-bottom:1px solid var(--rule)}
+.badge{font:800 44px/1 Archivo,sans-serif;letter-spacing:-.02em;padding:10px 18px;border-radius:10px;color:#fff}
+.verdict p{margin:0;max-width:60ch}
+.lv0{background:var(--c0)}.lv1{background:var(--c1)}.lv2{background:var(--c2)}.lv3{background:var(--c3)}.lv4{background:var(--c4)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:16px;padding:16px}
+.res figure{margin:0}
+.res figcaption{font-size:12.5px;color:var(--mute);margin-top:4px}
+.res canvas{width:100%;height:auto;border-radius:6px;background:#0b0c0d;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:12.5px}
+.chip{display:inline-block;font:700 12px Inter,sans-serif;color:#fff;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.about{max-width:78ch}
+.about li{margin:4px 0}
+@media(max-width:860px){.res{grid-template-columns:1fr 1fr}.res .tbl{grid-column:1/-1}}
+@media(max-width:600px){.slots{grid-template-columns:1fr}.badge{font-size:36px}}
+</style>
+
+<header class="flip"><div class="band">
+  <h1>Condition Scanner</h1>
+  <p>Photograph the front and back. It straightens the card, finds white wear on the edges and corners, measures centering, and estimates NM, LP, MP, HP or Damaged. Photos never leave your phone. <a href="./">← Gem Gap Finder</a></p>
+</div></header>
+
+<main class="band">
+  <ul class="tips">
+    <li>Card out of its sleeve</li><li>Dark, plain background (black cloth, mouse mat)</li><li>Even light, no glare or flash hot-spot</li><li>Shoot from straight above, card filling most of the frame</li>
+  </ul>
+
+  <div class="slots">
+    <section class="slot" data-side="back">
+      <h3>Back <small class="msg">(most important: whitening shows best on the blue border)</small></h3>
+      <p>Drag the four dots onto the card's corners if they're off.</p>
+      <div class="pick">
+        <label class="btn pri">Take photo<input type="file" accept="image/*" capture="environment" data-in="back"></label>
+        <label class="btn">Choose photo<input type="file" accept="image/*" data-in="back"></label>
+      </div>
+      <div class="stage" id="stage-back"><span>No photo yet</span></div>
+    </section>
+    <section class="slot" data-side="front">
+      <h3>Front <small class="msg">(centering; edge wear on yellow-border cards)</small></h3>
+      <p>Optional, but needed for centering.</p>
+      <div class="pick">
+        <label class="btn pri">Take photo<input type="file" accept="image/*" capture="environment" data-in="front"></label>
+        <label class="btn">Choose photo<input type="file" accept="image/*" data-in="front"></label>
+      </div>
+      <div class="stage" id="stage-front"><span>No photo yet</span></div>
+    </section>
+  </div>
+
+  <h2 style="margin-top:20px">What a photo can't see</h2>
+  <p class="note" style="margin:0 0 4px">Tilt the card under a light and check these by eye. Anything you pick here can only make the result worse, never better.</p>
+  <div class="checks">
+    <label>Creases or bends<select id="k-crease"><option value="0">None</option><option value="3">Light bend that doesn't break the surface</option><option value="4">Crease, fold or tear</option></select></label>
+    <label>Front surface scratches<select id="k-scratch"><option value="0">None</option><option value="1">A few light ones, only under light</option><option value="2">Several, or easy to see</option><option value="3">Heavy scuffing</option></select></label>
+    <label>Dents or indents<select id="k-dent"><option value="0">None</option><option value="1">One small one</option><option value="2">Several, or one deep</option></select></label>
+    <label>Other damage<select id="k-other"><option value="0">None</option><option value="4">Water damage, ink, writing, stain or a missing piece</option><option value="3">Peeling or a split edge layer</option></select></label>
+  </div>
+
+  <div class="go">
+    <button type="button" class="btn pri" id="run" disabled>Check condition</button>
+    <span class="msg" id="msg">Add at least the back photo.</span>
+  </div>
+
+  <section class="result" id="result" hidden>
+    <div class="verdict"><div class="badge" id="badge"></div><p id="say"></p></div>
+    <div class="res">
+      <figure><canvas id="out-back"></canvas><figcaption>Back, straightened. Red = whitening found; dashed = area checked.</figcaption></figure>
+      <figure><canvas id="out-front"></canvas><figcaption id="cap-front">Front, straightened. Lines = where the border ends.</figcaption></figure>
+      <div class="tbl"><table><thead><tr><th>Check</th><th>Found</th><th>Points to</th></tr></thead><tbody id="rows"></tbody></table>
+        <p class="note">An estimate from photos, not a grade. The thresholds follow the usual TCGplayer condition guide (NM: tiny specks at most; LP: light edge or corner wear; MP: obvious wear; HP: heavy wear everywhere) but haven't been checked against graded cards. Glare and a pale background can read as whitening, so look at the red marks.</p></div>
+    </div>
+  </section>
+
+  <section class="about" style="margin-top:28px">
+    <h2>How it decides</h2>
+    <ul>
+      <li><b>Straightening:</b> it finds the card against the background, fits a line to each edge and warps the photo into a flat 63 × 88 mm rectangle.</li>
+      <li><b>Whitening:</b> along a thin strip just inside each edge it counts pixels that are bright and colourless (white) where the border should be blue (back) or yellow (front). Corners are checked separately because that's where wear starts.</li>
+      <li><b>Centering:</b> on the front it walks in from each edge until the border colour ends, then compares left with right and top with bottom. PSA 10 asks for about 55/45 or better on the front.</li>
+      <li><b>Result:</b> the worst of the photo checks and your answers above. Silver-border and borderless fronts skip the front wear check; their backs still count.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const LV = ['NM', 'LP', 'MP', 'HP', 'Damaged'];
+const LONG = ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'];
+const W = 500, H = 698;                       // 63 x 88 mm
+const sides = { back: null, front: null };   // { img: canvas, quad: [[x,y]x4] }
+
+// ---------- loading ----------
+document.querySelectorAll('input[data-in]').forEach(inp => inp.addEventListener('change', async () => {
+  const f = inp.files[0]; inp.value = '';
+  if (!f) return;
+  try { await setPhoto(inp.dataset.in, await fileToCanvas(f)); }
+  catch { $('msg').textContent = 'Could not open that photo. Try a JPG or PNG.'; }
+}));
+
+async function fileToCanvas(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { bmp = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(file); }); }
+  const s = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+
+async function setPhoto(side, img) {
+  sides[side] = { img, quad: detect(img) };
+  drawStage(side);
+  $('run').disabled = !sides.back;
+  $('msg').textContent = sides.back ? 'Ready. Check the dots sit on the corners, then press Check condition.' : 'Add the back photo too.';
+}
+
+// ---------- finding the card ----------
+function detect(img) {
+  const s = Math.min(1, 480 / Math.max(img.width, img.height));
+  const w = Math.round(img.width * s), h = Math.round(img.height * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  // Background colour: median of a frame around the photo's edge.
+  const fr = [[], [], []], m = Math.max(2, Math.round(Math.min(w, h) * 0.03));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < m || y < m || x >= w - m || y >= h - m) {
+    const i = (y * w + x) * 4; fr[0].push(d[i]); fr[1].push(d[i + 1]); fr[2].push(d[i + 2]); }
+  const bg = fr.map(a => a.sort((p, q) => p - q)[a.length >> 1]);
+  const dist = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) dist[i] = Math.hypot(d[i * 4] - bg[0], d[i * 4 + 1] - bg[1], d[i * 4 + 2] - bg[2]);
+  const fallback = [[img.width * .12, img.height * .1], [img.width * .88, img.height * .1], [img.width * .88, img.height * .9], [img.width * .12, img.height * .9]];
+  for (const T of [55, 38, 75]) {
+    const mask = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) mask[i] = dist[i] > T ? 1 : 0;
+    const comp = largest(mask, w, h);
+    if (!comp || comp.n < w * h * 0.08) continue;
+    const q = quadFrom(comp.lab, comp.id, w, h);
+    if (q) return q.map(([x, y]) => [x / s, y / s]);
+  }
+  return fallback;
+}
+
+function largest(mask, w, h) {
+  const lab = new Int32Array(w * h); let best = null, id = 0; const st = [];
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i] || lab[i]) continue;
+    id++; let n = 0; st.push(i); lab[i] = id;
+    while (st.length) { const p = st.pop(); n++; const x = p % w, y = (p / w) | 0;
+      if (x > 0 && mask[p - 1] && !lab[p - 1]) { lab[p - 1] = id; st.push(p - 1); }
+      if (x < w - 1 && mask[p + 1] && !lab[p + 1]) { lab[p + 1] = id; st.push(p + 1); }
+      if (y > 0 && mask[p - w] && !lab[p - w]) { lab[p - w] = id; st.push(p - w); }
+      if (y < h - 1 && mask[p + w] && !lab[p + w]) { lab[p + w] = id; st.push(p + w); } }
+    if (!best || n > best.n) best = { id, n };
+  }
+  return best && { lab, id: best.id, n: best.n };
+}
+
+function quadFrom(lab, id, w, h) {
+  // Fill holes row by row (artwork inside the card can match the background colour).
+  const inC = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) { let a = -1, b = -1;
+    for (let x = 0; x < w; x++) if (lab[y * w + x] === id) { if (a < 0) a = x; b = x; }
+    if (a >= 0) for (let x = a; x <= b; x++) inC[y * w + x] = 1; }
+  const pts = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x;
+    if (inC[i] && (!inC[i - 1] || !inC[i + 1] || !inC[i - w] || !inC[i + w])) pts.push([x + .5, y + .5]); }
+  if (pts.length < 40) return null;
+  let tl, tr, br, bl;
+  for (const p of pts) { const a = p[0] + p[1], b = p[0] - p[1];
+    if (!tl || a < tl[0] + tl[1]) tl = p; if (!br || a > br[0] + br[1]) br = p;
+    if (!tr || b > tr[0] - tr[1]) tr = p; if (!bl || b < bl[0] - bl[1]) bl = p; }
+  const q = [tl, tr, br, bl];
+  // Fit a line to each edge's middle stretch, then intersect: sharp corners despite rounded card corners.
+  const lines = [];
+  for (let k = 0; k < 4; k++) {
+    const A = q[k], B = q[(k + 1) % 4], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    if (L < 20) return null;
+    const ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, sel = [];
+    for (const p of pts) { const t = (p[0] - A[0]) * ux + (p[1] - A[1]) * uy, dd = Math.abs((p[0] - A[0]) * uy - (p[1] - A[1]) * ux);
+      if (t > L * .15 && t < L * .85 && dd < L * .06) sel.push(p); }
+    if (sel.length < 8) return null;
+    lines.push(fitLine(sel));
+  }
+  // Boundary pixels sit half a pixel inside the true edge: push each line outward.
+  const mx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4 + .5, my = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4 + .5;
+  for (const L of lines) { let nx = -L.dy, ny = L.dx; if ((L.x - mx) * nx + (L.y - my) * ny < 0) { nx = -nx; ny = -ny; } L.x += nx * .5; L.y += ny * .5; }
+  const out = [];
+  for (let k = 0; k < 4; k++) { const p = cross(lines[(k + 3) % 4], lines[k]); if (!p) return null; out.push(p); }
+  const area = Math.abs(out.reduce((s, p, i) => { const n = out[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2;
+  return area > w * h * 0.06 ? out : null;
+}
+function fitLine(ps) {
+  let mx = 0, my = 0; for (const p of ps) { mx += p[0]; my += p[1]; } mx /= ps.length; my /= ps.length;
+  let sxx = 0, sxy = 0, syy = 0; for (const p of ps) { const dx = p[0] - mx, dy = p[1] - my; sxx += dx * dx; sxy += dx * dy; syy += dy * dy; }
+  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); return { x: mx, y: my, dx: Math.cos(th), dy: Math.sin(th) };
+}
+function cross(a, b) {
+  const den = a.dx * b.dy - a.dy * b.dx; if (Math.abs(den) < 1e-6) return null;
+  const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / den; return [a.x + t * a.dx, a.y + t * a.dy];
+}
+
+// ---------- corner handles ----------
+function drawStage(side) {
+  const st = $('stage-' + side), S = sides[side];
+  let cv = st.querySelector('canvas');
+  if (!cv) { st.innerHTML = '<canvas></canvas><span class="hint">Drag the dots onto the corners</span>'; cv = st.querySelector('canvas'); bindDrag(cv, side); }
+  cv.width = S.img.width; cv.height = S.img.height;
+  const g = cv.getContext('2d'); g.drawImage(S.img, 0, 0);
+  const r = Math.max(S.img.width, S.img.height) / 50;
+  g.lineWidth = r / 3; g.strokeStyle = '#ff4d63'; g.beginPath(); S.quad.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke();
+  S.quad.forEach(p => { g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fillStyle = '#ff4d63cc'; g.fill(); g.lineWidth = r / 4; g.strokeStyle = '#fff'; g.stroke(); });
+}
+function bindDrag(cv, side) {
+  let k = -1;
+  const pos = e => { const b = cv.getBoundingClientRect(), S = sides[side];
+    const sc = Math.min(b.width / S.img.width, b.height / S.img.height), ox = (b.width - S.img.width * sc) / 2, oy = (b.height - S.img.height * sc) / 2;
+    return [(e.clientX - b.left - ox) / sc, (e.clientY - b.top - oy) / sc, sc]; };
+  cv.addEventListener('pointerdown', e => { const [x, y, sc] = pos(e), q = sides[side].quad;
+    let bd = 1e9; q.forEach((p, i) => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; k = i; } });
+    if (bd * sc > 60) { k = -1; return; } cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cv.addEventListener('pointermove', e => { if (k < 0) return; const [x, y] = pos(e), S = sides[side];
+    S.quad[k] = [Math.max(0, Math.min(S.img.width, x)), Math.max(0, Math.min(S.img.height, y))]; drawStage(side); });
+  const up = () => { k = -1; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+// ---------- straightening ----------
+function homography(src, dst) { // maps dst -> src; points as [[x,y]x4]
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = dst[i], [u, v] = src[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; } }
+  return b.map((v, i) => v / A[i][i]);
+}
+function warp(S) {
+  const sg = S.img.getContext('2d', { willReadFrequently: true }), sw = S.img.width, sh = S.img.height, sd = sg.getImageData(0, 0, sw, sh).data;
+  // Portrait: if the selected quad is wider than tall, rotate the corner order.
+  let q = S.quad; const wTop = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), hLeft = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]);
+  if (wTop > hLeft) q = [q[3], q[0], q[1], q[2]];
+  const m = homography(q, [[0, 0], [W, 0], [W, H], [0, H]]);
+  const out = new ImageData(W, H), o = out.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const z = m[6] * (x + .5) + m[7] * (y + .5) + 1, u = (m[0] * (x + .5) + m[1] * (y + .5) + m[2]) / z - .5, v = (m[3] * (x + .5) + m[4] * (y + .5) + m[5]) / z - .5;
+    const x0 = Math.max(0, Math.min(sw - 2, Math.floor(u))), y0 = Math.max(0, Math.min(sh - 2, Math.floor(v))), fx = Math.min(1, Math.max(0, u - x0)), fy = Math.min(1, Math.max(0, v - y0));
+    const i = (y * W + x) * 4, a = (y0 * sw + x0) * 4, bq = a + 4, c = a + sw * 4, dq = c + 4;
+    for (let ch = 0; ch < 3; ch++) o[i + ch] = (sd[a + ch] * (1 - fx) + sd[bq + ch] * fx) * (1 - fy) + (sd[c + ch] * (1 - fx) + sd[dq + ch] * fx) * fy;
+    o[i + 3] = 255; }
+  return out;
+}
+
+// ---------- measuring ----------
+const R = Math.round(W * 0.05);          // corner radius of a real card
+const I0 = Math.max(1, Math.round(W * 0.002)), I1 = Math.round(W * 0.036), CB = Math.round(W * 0.09);
+function inCard(x, y) {                  // inside the rounded outline
+  const cx = x < R ? R : x > W - 1 - R ? W - 1 - R : x, cy = y < R ? R : y > H - 1 - R ? H - 1 - R : y;
+  return (cx === x && cy === y) || Math.hypot(x - cx, y - cy) <= R - 1;
+}
+function depth(x, y) { // distance in from the rounded outline
+  const cx = x < R ? R : x > W - 1 - R ? W - 1 - R : x, cy = y < R ? R : y > H - 1 - R ? H - 1 - R : y;
+  if (cx !== x || cy !== y) return R - Math.hypot(x - cx, y - cy);
+  return Math.min(x, y, W - 1 - x, H - 1 - y);
+}
+function hsv(o, i) { const r = o[i], g = o[i + 1], b = o[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); return [mx / 255, mx ? (mx - mn) / mx : 0]; }
+
+function wear(img) {
+  const o = img.data, white = new Uint8Array(W * H), band = new Uint8Array(W * H);
+  const sat = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inCard(x, y)) continue; const dp = depth(x, y); if (dp < I0 || dp > I1) continue;
+    const i = y * W + x; band[i] = 1; const [v, s] = hsv(o, i * 4); sat.push(s);
+    if (v > 0.62 && s < 0.26) white[i] = 1;
+  }
+  // A white line running along most of an edge is background or a corner dot slightly off, not wear: drop those rows.
+  const lined = new Set(), drop = [-1, -1, -1, -1];
+  for (let k = 0; k < 4; k++) for (let dp = I0; dp <= I1; dp++) {
+    let n = 0, wv = 0; const len = k % 2 ? H : W;
+    for (let t = CB; t < len - CB; t++) { const x = k === 1 ? W - 1 - dp : k === 3 ? dp : t, y = k === 0 ? dp : k === 2 ? H - 1 - dp : t; n++; wv += white[y * W + x]; }
+    if (n && wv / n > 0.5) { lined.add(k); drop[k] = dp; for (let t = 0; t < len; t++) { const x = k === 1 ? W - 1 - dp : k === 3 ? dp : t, y = k === 0 ? dp : k === 2 ? H - 1 - dp : t; white[y * W + x] = 0; band[y * W + x] = 0; } }
+  }
+  // The rounded corners next to a lined edge leak the same background: drop that depth there too.
+  if (lined.size) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!band[i]) continue;
+    const near = [y < CB ? 0 : -1, x >= W - CB ? 1 : -1, y >= H - CB ? 2 : -1, x < CB ? 3 : -1].filter(k => k >= 0);
+    if (near.length === 2 && depth(x, y) <= Math.max(...near.map(k => drop[k])) + 1) { band[i] = 0; white[i] = 0; } }
+  sat.sort((a, b) => a - b);
+  const medSat = sat[sat.length >> 1] || 0;
+  const corners = [[0, 0], [W - CB, 0], [W - CB, H - CB], [0, H - CB]].map(([x0, y0]) => { let n = 0, wv = 0;
+    for (let y = y0; y < y0 + CB; y++) for (let x = x0; x < x0 + CB; x++) { const i = y * W + x; if (band[i]) { n++; wv += white[i]; } }
+    return n ? wv / n : 0; });
+  const edges = [0, 0, 0, 0], en = [0, 0, 0, 0]; // top right bottom left, corners excluded
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!band[i]) continue;
+    const cx = x < CB || x >= W - CB, cy = y < CB || y >= H - CB; if (cx && cy) continue;
+    const k = y < CB ? 0 : x >= W - CB ? 1 : y >= H - CB ? 2 : 3; en[k]++; edges[k] += white[i]; }
+  const ep = edges.map((v, i) => en[i] ? v / en[i] : 0);
+  // Nicks: separate white specks of 3+ pixels.
+  const seen = new Uint8Array(W * H); let nicks = 0; const st = [];
+  for (let i = 0; i < W * H; i++) { if (!white[i] || seen[i]) continue; let n = 0; st.push(i); seen[i] = 1;
+    while (st.length) { const p = st.pop(); n++; for (const q of [p - 1, p + 1, p - W, p + W]) if (q >= 0 && q < W * H && white[q] && !seen[q]) { seen[q] = 1; st.push(q); } }
+    if (n >= 3) nicks++; }
+  const all = (edges.reduce((a, b) => a + b, 0)) / Math.max(1, en.reduce((a, b) => a + b, 0));
+  return { white, band, corners, ep, all, nicks, medSat, lined: [...lined] };
+}
+
+function centering(img) {
+  const o = img.data, res = [];
+  const px = (x, y) => { const i = (y * W + x) * 4; return [o[i], o[i + 1], o[i + 2]]; };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const maxD = Math.round(W * 0.16), d0 = Math.round(W * 0.014), d1 = Math.round(W * 0.026);
+  // side: 0 left, 1 right, 2 top, 3 bottom
+  for (let side = 0; side < 4; side++) {
+    const vals = [], horiz = side < 2, len = horiz ? H : W;
+    for (let k = 0; k < 40; k++) {
+      const t = Math.round(len * (0.2 + 0.6 * k / 39));
+      const at = dd => horiz ? px(side === 0 ? dd : W - 1 - dd, t) : px(t, side === 2 ? dd : H - 1 - dd);
+      const ref = [0, 1, 2].map(ch => { const a = []; for (let dd = d0; dd <= d1; dd++) a.push(at(dd)[ch]); a.sort((p, q) => p - q); return a[a.length >> 1]; });
+      let run = 0, found = null;
+      for (let dd = d1; dd < maxD; dd++) { if (dist(at(dd), ref) > 55) { if (++run >= 3) { found = dd - 2; break; } } else run = 0; }
+      if (found) vals.push(found);
+    }
+    if (vals.length < 12) return null;
+    vals.sort((a, b) => a - b); res.push(vals[vals.length >> 1]);
+  }
+  const [l, r, t, b] = res;
+  return { l, r, t, b, lr: Math.max(l, r) / (l + r), tb: Math.max(t, b) / (t + b) };
+}
+
+const lvEdge = p => p < 0.006 ? 0 : p < 0.025 ? 1 : p < 0.07 ? 2 : 3;
+const lvCorner = p => p < 0.05 ? 0 : p < 0.14 ? 1 : p < 0.32 ? 2 : 3;
+const chip = l => `<span class="chip lv${l}">${LV[l]}</span>`;
+const pc = v => (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%';
+
+function paint(cv, img, w, cen) {
+  cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.putImageData(img, 0, 0);
+  if (w) { const ov = g.getImageData(0, 0, W, H), d = ov.data;
+    for (let i = 0; i < W * H; i++) if (w.white[i]) { d[i * 4] = 255; d[i * 4 + 1] = 30; d[i * 4 + 2] = 60; }
+    g.putImageData(ov, 0, 0);
+    g.setLineDash([5, 4]); g.strokeStyle = '#ffffffaa'; g.lineWidth = 1.5;
+    g.beginPath(); g.roundRect(I1, I1, W - 2 * I1, H - 2 * I1, Math.max(0, R - I1)); g.stroke(); g.setLineDash([]); }
+  if (cen) { g.strokeStyle = '#00e0ff'; g.lineWidth = 2; g.beginPath();
+    g.moveTo(cen.l, 0); g.lineTo(cen.l, H); g.moveTo(W - 1 - cen.r, 0); g.lineTo(W - 1 - cen.r, H);
+    g.moveTo(0, cen.t); g.lineTo(W, cen.t); g.moveTo(0, H - 1 - cen.b); g.lineTo(W, H - 1 - cen.b); g.stroke(); }
+}
+
+function analyse() {
+  const rows = []; let worst = 0;
+  const add = (name, found, l, why) => { rows.push(`<tr><td>${name}</td><td>${found}</td><td>${l == null ? '<span class="msg">–</span>' : chip(l)}${why ? `<div class="msg">${why}</div>` : ''}</td></tr>`); if (l != null) worst = Math.max(worst, l); };
+  const bImg = warp(sides.back), bw = wear(bImg);
+  paint($('out-back'), bImg, bw);
+  if (bw.medSat < 0.3) add('Back border', 'not blue', null, 'This doesn’t look like a Pokémon card back, or the light is very warm. Check the dots sit on the corners.');
+  const ce = Math.max(...bw.corners), ee = Math.max(...bw.ep);
+  const SN = ['top', 'right', 'bottom', 'left'];
+  if (bw.lined.length) add('Back photo', `light line along the ${bw.lined.map(k => SN[k]).join(' and ')} edge`, null, 'Ignored: usually a pale background or a corner dot a little outside the card.');
+  add('Back corners', bw.corners.map(pc).join(' · '), lvCorner(ce), 'White share of each corner (TL · TR · BR · BL)');
+  add('Back edges', bw.ep.map(pc).join(' · '), lvEdge(ee), `Top · right · bottom · left. ${bw.nicks} separate white nick${bw.nicks === 1 ? '' : 's'}.`);
+  let fw = null, cen = null;
+  if (sides.front) {
+    const fImg = warp(sides.front); fw = wear(fImg); cen = centering(fImg);
+    const colored = fw.medSat >= 0.35;
+    paint($('out-front'), fImg, colored ? fw : null, cen);
+    if (colored) {
+      add('Front corners', fw.corners.map(pc).join(' · '), lvCorner(Math.max(...fw.corners)));
+      add('Front edges', fw.ep.map(pc).join(' · '), lvEdge(Math.max(...fw.ep)));
+    } else add('Front edges', 'skipped', null, 'Silver, white or borderless front: whitening can’t be told from the border. Check it by eye.');
+    if (cen) { const lr = Math.round(cen.lr * 100), tb = Math.round(cen.tb * 100);
+      add('Front centering', `${lr}/${100 - lr} left-right · ${tb}/${100 - tb} top-bottom`, null,
+        Math.max(lr, tb) <= 55 ? 'Within PSA 10 range (55/45).' : Math.max(lr, tb) <= 60 ? 'Outside 55/45: PSA 10 unlikely, 9 possible.' : 'Off-centre: caps the PSA grade. Doesn’t change NM/LP condition.');
+    } else add('Front centering', 'couldn’t measure', null, 'Border edge not found (full-art, or the dots are off).');
+    $('cap-front').textContent = 'Front, straightened. Blue lines = where the border ends' + (colored ? '; red = whitening.' : '.');
+  } else { const g = $('out-front'); g.width = W; g.height = H; g.getContext('2d').clearRect(0, 0, W, H); $('cap-front').textContent = 'No front photo: add one for centering.'; }
+  const pick = id => +$(id).value;
+  const asked = [['Creases or bends', pick('k-crease')], ['Surface scratches', pick('k-scratch')], ['Dents', pick('k-dent')], ['Other damage', pick('k-other')]];
+  for (const [n, l] of asked) if (l) add(n, 'you noted it', l);
+  $('rows').innerHTML = rows.join('');
+  $('badge').className = 'badge lv' + worst; $('badge').textContent = LV[worst];
+  const driver = worst === 0 ? 'Only tiny specks or none on the edges and corners.' : `Held back by: ${rows.filter(r => r.includes(`lv${worst}"`)).map(r => r.match(/<td>(.*?)<\/td>/)[1]).join(', ')}.`;
+  $('say').innerHTML = `<b>${LONG[worst]}</b> estimate. ${driver} Check the red marks are real wear, not glare or background.`;
+  $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return { level: worst, back: bw, front: fw, cen };
+}
+$('run').onclick = () => { $('msg').textContent = 'Checking…'; setTimeout(() => { analyse(); $('msg').textContent = 'Done. Move a dot or change an answer and check again.'; }, 20); };
+['k-crease', 'k-scratch', 'k-dent', 'k-other'].forEach(id => $(id).addEventListener('change', () => { if (!$('result').hidden) analyse(); }));
+window.__scan = { setPhoto, analyse, detect, sides };
+}
+</script>
