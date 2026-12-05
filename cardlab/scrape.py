@@ -125,7 +125,10 @@ def build(cfg: dict) -> None:
             "g6", "g7", "g8", "g9", "g10", "total",
             # From cardlab.sales (null until a card's page has been read). Sale counts are
             # for the past 12 months; a negative count -n means "n or more" (list capped).
-            "psa8", "s_raw", "s8", "s9", "s10", "s_at"]
+            "psa8", "s_raw", "s8", "s9", "s10", "s_at",
+            # Ungraded price by the condition named in eBay titles, last 12 months:
+            # [[median, sales] or null for nm, lp, mp, hp, dmg], or null if not read.
+            "cond"]
     index = {"built_at": now(), "columns": cols, "categories": []}
     set_rows: list = []
     # "All cards": every category's cards that have prices and enough graded copies to
@@ -163,7 +166,7 @@ def build(cfg: dict) -> None:
         base = len(all_sets)
         all_sets.extend([*s, c["label"]] for s in sets)
         all_rows.extend([r[0], r[1] + base, *r[2:]] for r in rows
-                        if r[5] and r[7] and (r[13] or 0) >= ALL_MIN_GRADED)
+                        if r[5] and ((r[7] and (r[13] or 0) >= ALL_MIN_GRADED) or r[20]))
     write_json(SITE_DATA / "all.json", {"sets": all_sets, "rows": all_rows}, compact=True)
     index["all"] = {"cards": len(all_rows), "min_graded": ALL_MIN_GRADED}
     print(f"built all: {len(all_rows)} cards")
@@ -177,12 +180,14 @@ def build(cfg: dict) -> None:
 
 def sales_cols(r: dict | None, psa9=None, psa10=None) -> list:
     if not r:
-        return [None] * 6
+        return [None] * 7
     n = lambda k: -r[f"n_{k}"] if r.get(f"cap_{k}") else r[f"n_{k}"]
     p8 = r.get("p8")
     if p8 and ((psa9 and p8 > psa9 * 1.2) or (psa10 and p8 > psa10)):
         p8 = None  # PSA 8 sales of another printing with the same number
-    return [p8, n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10]]
+    cond = r.get("cond")
+    cond = [cond.get(k) for k in ("nm", "lp", "mp", "hp", "dmg")] if cond else None
+    return [p8, n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10], cond]
 
 
 def set_summary(key: str, label: str, sets: list, rows: list, keep: int = 8) -> list:
