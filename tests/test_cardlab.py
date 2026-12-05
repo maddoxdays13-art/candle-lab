@@ -98,3 +98,16 @@ def test_sales_counts_filter_wrong_cards():
     rec = summarize(parse_sales(page), "Pikachu [Holo] #108/BW-P", date(2026, 12, 3))
     assert rec["n_p10"] == 2 and rec["cap_p10"] is False
     assert rec["n_g8"] == 1 and rec["p8"] == 450.0
+
+
+def test_condition_from_title():
+    from cardlab.sales import condition, conditions
+    assert condition("Pikachu 108/BW-P Japanese LP") == "lp"
+    assert condition("Pikachu 108/BW-P Heavy Play") == "hp"
+    assert condition("Pikachu 163/BW-P 2012 HP 60 Japanese") is None  # hit points
+    assert condition("Charizard 120 HP holo") is None
+    assert condition("Charizard NM-LP") is None and condition("Charizard LP/MP") is None
+    assert condition("Blastoise creased") == "dmg"
+    rows = [("2026-11-01", "x LP", 90.0), ("2026-10-01", "x LP", 100.0), ("2026-09-01", "x MP", 60.0),
+            ("2024-01-01", "x MP", 10.0), ("2026-09-02", "x", 70.0)]
+    assert conditions(rows, "2025-12-05") == {"lp": [95.0, 2], "mp": [60.0, 1]}

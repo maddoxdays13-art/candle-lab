@@ -111,6 +111,8 @@ def summarize(sales: dict, name: str = "", today: date | None = None) -> dict:
     rec: dict = {}
     for key in ("raw", "g8", "g9", "p10"):
         rows = sales.get(key, [])
+        if key == "raw":
+            rec["cond"] = conditions([r for r in rows if matches(r[1], num, code)], cutoff)
         listed_cap = len(rows) >= 30 and min((r[0] for r in rows), default="9999") >= cutoff
         if key in _PSA:
             rows = [r for r in rows if _PSA[key].search(r[1])]
@@ -124,9 +126,48 @@ def summarize(sales: dict, name: str = "", today: date | None = None) -> dict:
     return rec
 
 
-def wanted(cfg: dict, only: list[str] | None, min_graded: int, min_gem: float, min_p10: float):
+# Ungraded condition named in a listing title. "HP" next to a number is hit points.
+_COND = {
+    "nm": re.compile(r"\b(NM(?:[-/ ]?M(?:INT)?)?|near[- ]mint)\b", re.I),
+    "lp": re.compile(r"\b(LP|lightly[- ]played|light(?:ly)?[- ]play(?:ed)?)\b", re.I),
+    "mp": re.compile(r"\b(MP|moderately[- ]played|moderate[- ]play(?:ed)?)\b", re.I),
+    "hp": re.compile(r"(?<!\d)(?<!\d )\b(HP|heavily[- ]played|heavy[- ]play(?:ed)?)\b(?!\s*\d)", re.I),
+    "dmg": re.compile(r"\b(DMG|damaged|creased?|torn|water[- ]damage)\b", re.I),
+}
+CONDS = tuple(_COND)
+
+
+def condition(title: str) -> str | None:
+    """The one condition a raw listing title names; None for none or a mix ("NM-LP", "LP/MP")."""
+    found = {k for k, rx in _COND.items() if rx.search(title)}
+    if "nm" in found and re.search(r"\bNM[-/ ]?(LP|EX)\b", title, re.I):
+        return None
+    return found.pop() if len(found) == 1 else None
+
+
+def conditions(rows: list, cutoff: str) -> dict:
+    """{cond: [median price, sales]} from the last year's raw sales that name one condition."""
+    by: dict = {}
+    for d, title, price in rows:
+        k = condition(title)
+        if k and price and d >= cutoff:
+            by.setdefault(k, []).append((d, title, price))
+    out = {}
+    for k in CONDS:
+        got = [r[2] for r in clean(by.get(k, []), 3)]
+        if got:
+            out[k] = [round(statistics.median(got), 2), len(got)]
+    return out
+
+
+TCGS = ("pokemon", "onepiece", "lorcana", "yugioh", "magic", "dragonball", "digimon", "othertcg")
+
+
+def wanted(cfg: dict, only: list[str] | None, min_graded: int, min_gem: float, min_p10: float,
+           min_raw_tcg: float = 30):
     """(category, set, card) for every card worth a page fetch: enough graded, a decent
-    gem rate and a PSA 10 price worth grading for."""
+    gem rate and a PSA 10 price worth grading for, or a trading card game card worth
+    min_raw_tcg ungraded (for LP/MP/HP/damaged prices)."""
     for key in cfg["categories"]:
         if only and key not in only:
             continue
@@ -139,22 +180,28 @@ def wanted(cfg: dict, only: list[str] | None, min_graded: int, min_gem: float, m
             d = load_json(fp) or {}
             for c in d.get("cards", []):
                 pop = c.get("pop") or [0] * 6
-                if pop[5] >= min_graded and pop[4] / pop[5] >= min_gem and (c.get("psa10") or 0) >= min_p10 and c.get("slug"):
+                grade = pop[5] >= min_graded and pop[4] / pop[5] >= min_gem and (c.get("psa10") or 0) >= min_p10
+                cond = key in TCGS and (c.get("raw") or 0) >= min_raw_tcg
+                if (grade or cond) and c.get("slug"):
                     yield key, d["set"], c
 
 
-def run(cfg, only, max_minutes, refresh_days, min_graded, min_gem, min_p10):
+def run(cfg, only, max_minutes, refresh_days, min_graded, min_gem, min_p10, min_raw_tcg=30):
     f = pc.Fetcher(delay=cfg.get("delay_seconds", 1.5))
     deadline = time.monotonic() + max_minutes * 60
     store = {}
     todo = []
-    for key, s, c in wanted(cfg, only, min_graded, min_gem, min_p10):
+    for key, s, c in wanted(cfg, only, min_graded, min_gem, min_p10, min_raw_tcg):
         if key not in store:
             store[key] = load_json(SALES_DIR / f"{key}.json", {}) or {}
         old = store[key].get(str(c["id"]), {})
-        todo.append((age_days(old.get("at")), key, s, c))
+        # Records from before condition prices count as due.
+        todo.append((age_days(old.get("at")) if "cond" in old else 1e9, key, s, c))
     # Stalest first; among equals, the cards most likely to matter (gem rate x PSA 10 price).
-    todo.sort(key=lambda t: (-min(t[0], 1e6), -(t[3]["pop"][4] / t[3]["pop"][5]) * (t[3].get("psa10") or 0)))
+    def worth(c):
+        pop = c.get("pop") or [0] * 6
+        return max((pop[4] / pop[5] if pop[5] else 0) * (c.get("psa10") or 0), c.get("raw") or 0)
+    todo.sort(key=lambda t: (-min(t[0], 1e6), -worth(t[3])))
     print(f"{len(todo)} cards qualify; {sum(1 for t in todo if t[0] >= refresh_days)} due")
     done = 0
     try:
@@ -188,9 +235,10 @@ def main(argv=None):
     ap.add_argument("--min-graded", type=int, default=50)
     ap.add_argument("--min-gem", type=float, default=0.3)
     ap.add_argument("--min-psa10", type=float, default=50)
+    ap.add_argument("--min-raw-tcg", type=float, default=30)
     a = ap.parse_args(argv)
     cfg = json.loads(CONFIG.read_text())
-    run(cfg, a.only, a.max_minutes, a.refresh_days, a.min_graded, a.min_gem, a.min_psa10)
+    run(cfg, a.only, a.max_minutes, a.refresh_days, a.min_graded, a.min_gem, a.min_psa10, a.min_raw_tcg)
 
 
 if __name__ == "__main__":
