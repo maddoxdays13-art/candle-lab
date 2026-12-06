@@ -128,7 +128,13 @@ def build(cfg: dict) -> None:
             "psa8", "s_raw", "s8", "s9", "s10", "s_at",
             # Ungraded price by the condition named in eBay titles, last 12 months:
             # [[median, sales] or null for nm, lp, mp, hp, dmg], or null if not read.
-            "cond"]
+            "cond",
+            # Market price per grade from the card page's price guide: [Grade 1, ..., Grade 9,
+            # Grade 9.5] (any company, mostly PSA), and the set's release year.
+            "grades", "year",
+            # PSA-only sold prices per grade 1-9: [median of the 5 latest, sales in 12 months]
+            # or null where no PSA copy of that grade sold.
+            "psa"]
     index = {"built_at": now(), "columns": cols, "categories": []}
     set_rows: list = []
     # "All cards": every category's cards that have prices and enough graded copies to
@@ -166,7 +172,7 @@ def build(cfg: dict) -> None:
         base = len(all_sets)
         all_sets.extend([*s, c["label"]] for s in sets)
         all_rows.extend([r[0], r[1] + base, *r[2:]] for r in rows
-                        if r[5] and ((r[7] and (r[13] or 0) >= ALL_MIN_GRADED) or r[20]))
+                        if r[5] and ((r[7] and (r[13] or 0) >= ALL_MIN_GRADED) or r[20] or under_raw(r)))
     write_json(SITE_DATA / "all.json", {"sets": all_sets, "rows": all_rows}, compact=True)
     index["all"] = {"cards": len(all_rows), "min_graded": ALL_MIN_GRADED}
     print(f"built all: {len(all_rows)} cards")
@@ -178,16 +184,21 @@ def build(cfg: dict) -> None:
     print(f"built sets: {len(set_rows)} sets")
 
 
+def under_raw(row: list) -> bool:
+    """Some graded copy sells for less than the ungraded average."""
+    return bool(row[5] and row[23] and "#" in row[2] and any(g and g[0] < row[5] for g in row[23]))
+
+
 def sales_cols(r: dict | None, psa9=None, psa10=None) -> list:
     if not r:
-        return [None] * 7
+        return [None] * 10
     n = lambda k: -r[f"n_{k}"] if r.get(f"cap_{k}") else r[f"n_{k}"]
     p8 = r.get("p8")
     if p8 and ((psa9 and p8 > psa9 * 1.2) or (psa10 and p8 > psa10)):
         p8 = None  # PSA 8 sales of another printing with the same number
     cond = r.get("cond")
     cond = [cond.get(k) for k in ("nm", "lp", "mp", "hp", "dmg")] if cond else None
-    return [p8, n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10], cond]
+    return [p8, n("raw"), n("g8"), n("g9"), n("p10"), r["at"][:10], cond, r.get("grades"), r.get("year"), r.get("psa")]
 
 
 def set_summary(key: str, label: str, sets: list, rows: list, keep: int = 8) -> list:

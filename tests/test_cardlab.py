@@ -111,3 +111,15 @@ def test_condition_from_title():
     rows = [("2026-11-01", "x LP", 90.0), ("2026-10-01", "x LP", 100.0), ("2026-09-01", "x MP", 60.0),
             ("2024-01-01", "x MP", 10.0), ("2026-09-02", "x", 70.0)]
     assert conditions(rows, "2025-12-05") == {"lp": [95.0, 2], "mp": [60.0, 1]}
+
+
+def test_grade_prices_and_year():
+    from cardlab.sales import parse_grades, release_year
+    page = ('<div id="full-prices"><table><tr><td>Ungraded</td><td class="price js-price">$355.85</td></tr>'
+            '<tr><td>Grade 1</td><td class="price js-price">-</td></tr>'
+            '<tr><td>Grade 2</td><td class="price js-price">$273.00</td></tr>'
+            '<tr><td>Grade 9.5</td><td class="price js-price">$6,500.00</td></tr></table></div>'
+            '<td class="details" itemprop="datePublished"> January 9, 1999 </td>')
+    assert parse_grades(page) == [None, 273.0, None, None, None, None, None, None, None, 6500.0]
+    assert release_year(page) == 1999
+    assert release_year('<td class="details" itemprop="datePublished"> none </td>') is None
