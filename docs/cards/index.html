@@ -46,6 +46,7 @@ h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em
 .modes button{font:600 14px Inter,sans-serif;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .modes small{opacity:.7;font-weight:500}
+.chip{display:inline-block;white-space:nowrap;font-size:13px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;margin:1px 0}
 td .n{display:block;color:var(--mute);font-size:11.5px}
 .info{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:4px;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:var(--mute);font:italic 700 10px/1 Georgia,serif;cursor:help;vertical-align:1px}
 .info:hover,.info:focus-visible{color:var(--red)}
@@ -107,6 +108,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
   <div class="modes" id="modes" role="group" aria-label="View">
     <button type="button" data-m="grade" aria-pressed="true">Grading profit</button>
     <button type="button" data-m="cond" aria-pressed="false">Condition prices <small>NM · LP · MP · HP · DMG</small></button>
+    <button type="button" data-m="slab" aria-pressed="false">Slabs under raw <small>graded for less than ungraded</small></button>
   </div>
   <form class="controls" id="f" onsubmit="return false">
     <label class="wide">Search card or set<input id="q" type="search" placeholder="charizard, neo genesis, japanese…"></label>
@@ -118,13 +120,23 @@ details p,details li{max-width:75ch;color:var(--mute)}
     <label class="g-only">Min PSA 10 price $<input id="min10" type="number" min="0" step="10" value="50"></label>
     <label class="g-only">NM price = raw ×<input id="nm" type="number" min="1" max="10" step="0.1" value="2.5"></label>
     <label class="g-only">Grading fee $<input id="fee" type="number" min="0" step="1" value="85"></label>
-    <label>Selling fees %<input id="sell" type="number" min="0" max="50" step="0.5" value="13"></label>
+    <label class="ns">Selling fees %<input id="sell" type="number" min="0" max="50" step="0.5" value="13"></label>
     <label class="c-only" hidden>Compare<select id="pair">
       <option value="mp-lp">MP → LP</option><option value="lp-nm">LP → NM</option><option value="mp-nm">MP → NM</option>
       <option value="hp-mp">HP → MP</option><option value="hp-lp">HP → LP</option><option value="dmg-hp">Damaged → HP</option></select></label>
     <label class="c-only" hidden>Max buy $ <input id="cmax" type="number" min="0" step="5" placeholder="any"></label>
     <label class="c-only" hidden>Min sales per condition<input id="cmin" type="number" min="1" step="1" value="2"></label>
     <label class="c-only" hidden>Rank by<select id="csort"><option value="cev">Profit per card</option><option value="cpct">Profit %</option><option value="lo">Buy price</option></select></label>
+    <label class="s-only" hidden>PSA grade<select id="sgrade"><option value="">Any grade</option>
+      <option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option>
+      <option value="5">6</option><option value="6">7</option><option value="7">8</option><option value="8">9</option></select></label>
+    <label class="s-only" hidden>Released<select id="era"><option value="">Any year</option><option value="2003">Before 2003 (WOTC / e-Card era)</option>
+      <option value="2010">Before 2010</option><option value="2017">Before 2017</option></select></label>
+    <label class="s-only" hidden>Min raw $<input id="sminraw" type="number" min="0" step="5" value="20"></label>
+    <label class="s-only" hidden>Min PSA sales / yr<input id="smin" type="number" min="1" step="1" value="2"></label>
+    <label class="s-only" hidden>Min gap %<input id="sgap" type="number" min="0" max="100" step="1" value="10"></label>
+    <label class="s-only" hidden>Rank by<select id="ssort"><option value="gap">Gap $</option><option value="gpct">Gap %</option>
+      <option value="old">Oldest first</option><option value="slab">Slab price (cheapest)</option><option value="hi">Highest grade under raw</option><option value="n">Most PSA sales</option></select></label>
     <label class="g-only">Rank by<select id="sort">
       <option value="ev">Expected profit</option><option value="gap">Raw → PSA 10 gap</option>
       <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option><option value="sold">PSA 10 sales / yr</option><option value="turn">PSA 10 sales ÷ pop</option></select></label>
@@ -159,6 +171,12 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <th>Buy<button type="button" class="info" aria-label="What is Buy?" data-tip="Price of the lower condition you'd buy at.">i</button></th><th>Sell<button type="button" class="info" aria-label="What is Sell?" data-tip="Price of the higher condition you'd sell at.">i</button></th>
       <th>Profit<button type="button" class="info" aria-label="What is Profit?" data-tip="Sell price minus selling fees minus buy price, if the card really sells as the higher condition. Cleaning removes dirt and grime, not whitening, scratches, dents or creases, so most played cards stay played.">i</button></th></tr></thead>
     <tbody id="crows"></tbody></table></div>
+  <div class="scroll" id="stblw" hidden><table class="stack" id="stbl">
+    <thead><tr><th class="l">Card</th><th>Year</th><th>Raw avg<button type="button" class="info" aria-label="What is Raw avg?" data-tip="Average ungraded sale price on PriceCharting. It mixes every condition, mint to damaged.">i</button></th>
+      <th>Slab<button type="button" class="info" aria-label="What is Slab?" data-tip="The highest PSA grade that sells for less than the raw average (or the grade you picked). Price = median of the latest 5 PSA sales of that grade in the past 12 months (eBay listings on the card's PriceCharting page whose title says PSA and the grade). The small number is how many sold.">i</button></th>
+      <th>Gap<button type="button" class="info" aria-label="What is Gap?" data-tip="Raw average minus the slab price: how much less the graded copy costs than an average raw copy.">i</button></th>
+      <th class="l">Every PSA grade under raw</th><th>PSA 10</th></tr></thead>
+    <tbody id="srows"></tbody></table></div>
   <div class="scroll" id="tblw"><table class="stack" id="tbl">
     <thead><tr>
       <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg<button type="button" class="info" aria-label="What is Raw avg?" data-tip="Average ungraded sale price on PriceCharting, any condition.">i</button></th><th data-k="buy">NM buy<button type="button" class="info" aria-label="What is NM buy?" data-tip="What a Near Mint copy should cost you: raw average × the NM multiplier you set.">i</button></th><th data-k="p8">PSA 8<button type="button" class="info" aria-label="What is PSA 8?" data-tip="Median of the latest PSA 8 sales in the past 12 months.">i</button></th><th data-k="p9">PSA 9<button type="button" class="info" aria-label="What is PSA 9?" data-tip="Recent Grade 9 sale price on PriceCharting. ✓ means a PSA 9 still profits or breaks even after selling fees, the NM buy and the grading fee, so a 10 is pure upside.">i</button></th><th data-k="p10">PSA 10<button type="button" class="info" aria-label="What is PSA 10?" data-tip="Recent PSA 10 sale price on PriceCharting.">i</button></th>
@@ -171,6 +189,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
   <details>
     <summary>How the numbers work</summary>
     <ul>
+      <li><b>Slabs under raw</b> lists cards where a PSA slab of some grade has been selling for less than PriceCharting’s raw average. Slab prices are real PSA sales only: the median of the latest 5 eBay sales in the past 12 months whose title says PSA and that grade, with the count beside it. The raw average mixes every condition from mint to damaged, so a PSA 2–4 under raw is often fair. The bargains are higher grades (PSA 6–8) under raw, or a low grade far under it. Sealed products and anything without a card number are left out. “Released” uses the set’s release date from PriceCharting, so promos without one only show under “Any year”.</li>
       <li><b>Gem rate</b> = PSA 10s ÷ all graded copies (PSA and CGC combined, grades 1–10). <b>9 rate</b> is the same for 9s.</li>
       <li><b>NM buy</b> = raw price × your multiplier. PriceCharting’s raw price averages every ungraded sale, played copies included, and a clean copy worth grading costs more (about the PSA 7 price, often 1.5–3× raw). Check real NM listings and adjust.</li>
       <li><b>Expected profit</b> per copy you buy and grade = gem rate × PSA 10 + 9 rate × PSA 9 + 8 rate × PSA 8 (once counted) + (everything else) × NM buy price, minus selling fees on that sale, minus the NM buy price, minus the grading fee. Cards with no PSA 9 sales (n/a) count a 9 at the NM price.</li>
@@ -315,6 +334,7 @@ async function ensure(key) {
              raw: r[ix.raw], p8: r[ix.psa8] ?? null, p9: r[ix.psa9], p10: r[ix.psa10], g8: r[ix.g8] ?? 0, g9: r[ix.g9], g10: r[ix.g10], total,
              s: r[ix.s10] == null ? null : { raw: r[ix.s_raw], 8: r[ix.s8], 9: r[ix.s9], 10: r[ix.s10], at: r[ix.s_at] },
              sold: r[ix.s10] == null ? null : Math.abs(r[ix.s10]),
+             psa: ix.psa != null ? r[ix.psa] : null, year: ix.year != null ? r[ix.year] : null,
              cond: ix.cond != null && r[ix.cond] ? Object.fromEntries(['nm', 'lp', 'mp', 'hp', 'dmg'].map((k, i) => [k, r[ix.cond][i]])) : null,
              jp: s[0].includes('japanese'), hay: (r[ix.name] + ' ' + s[1] + ' ' + (s[2] || '')).toLowerCase() };
   });
@@ -341,15 +361,18 @@ async function load(key) {
   apply();
 }
 
-let mode = store.get('mode') === 'cond' ? 'cond' : 'grade', cview = [];
+let mode = ['cond', 'slab'].includes(store.get('mode')) ? store.get('mode') : 'grade', cview = [], sview = [];
 const CL = { nm: 'NM', lp: 'LP', mp: 'MP', hp: 'HP', dmg: 'Damaged' };
 function setMode(m) {
   mode = m; store.set('mode', m);
   $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
-  document.querySelectorAll('.g-only').forEach(el => el.hidden = m === 'cond');
+  document.querySelectorAll('.g-only').forEach(el => el.hidden = m !== 'grade');
   document.querySelectorAll('.c-only').forEach(el => el.hidden = m !== 'cond');
-  $('fig').hidden = $('fig').nextElementSibling.hidden = $('tblw').hidden = m === 'cond';
+  document.querySelectorAll('.s-only').forEach(el => el.hidden = m !== 'slab');
+  document.querySelectorAll('.ns').forEach(el => el.hidden = m === 'slab');
+  $('fig').hidden = $('fig').nextElementSibling.hidden = $('tblw').hidden = m !== 'grade';
   $('ctblw').hidden = m !== 'cond';
+  $('stblw').hidden = m !== 'slab';
   if (cards.length) apply();
 }
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
@@ -394,10 +417,57 @@ function renderCond() {
   $('more').hidden = cview.length <= shown;
 }
 
+const SK = ['sgrade', 'era', 'sminraw', 'smin', 'sgap', 'ssort'];
+SK.forEach(k => { const v = store.get(k); if (v != null) $(k).value = v; });
+
+function applySlab() {
+  SK.forEach(k => store.set(k, $(k).value));
+  const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), lang = $('lang').value;
+  const want = $('sgrade').value === '' ? null : +$('sgrade').value, era = num('era'), minRaw = num('sminraw') ?? 0, minGap = (num('sgap') ?? 0) / 100, minN = Math.max(1, num('smin') ?? 1);
+  sview = [];
+  for (const c of cards) {
+    if (!c.psa || !c.raw || c.raw < minRaw || !c.name.includes('#')) continue;
+    if (era != null && !(c.year && c.year < era)) continue;
+    if (lang && (lang === 'jp') !== c.jp) continue;
+    if (q.length && !q.every(w => c.hay.includes(w))) continue;
+    const under = c.psa.map((v, i) => [i, v]).filter(([, v]) => v && v[1] >= minN && v[0] <= c.raw * (1 - minGap));
+    if (!under.length) continue;
+    const pick = want == null ? under[under.length - 1] : under.find(u => u[0] === want);
+    if (!pick) continue;
+    sview.push(Object.assign(c, { under, sg: pick[0], slab: pick[1][0], sn: pick[1][1], sgap: c.raw - pick[1][0], sgpct: (c.raw - pick[1][0]) / c.raw }));
+  }
+  const k = $('ssort').value;
+  sview.sort((a, b) => k === 'gpct' ? b.sgpct - a.sgpct : k === 'old' ? (a.year || 9999) - (b.year || 9999) || b.sgap - a.sgap
+    : k === 'slab' ? a.slab - b.slab : k === 'hi' ? b.sg - a.sg || b.sgap - a.sgap : k === 'n' ? b.sn - a.sn : b.sgap - a.sgap);
+  shown = 100; renderSlab();
+}
+
+function renderSlab() {
+  const read = cards.filter(c => c.psa).length;
+  const hi = sview.filter(c => c.sg >= 5).length;
+  $('sum').innerHTML = `<div><b>${sview.length.toLocaleString()}</b> <span>cards with a PSA slab selling under raw</span></div>
+    <div><b>${hi.toLocaleString()}</b> <span>of them PSA 6 or higher</span></div>
+    <div><span>${read.toLocaleString()} of ${cards.length.toLocaleString()} cards read so far</span></div>`;
+  if (!sview.length) {
+    $('srows').innerHTML = `<tr><td class="empty" colspan="7">${read ? 'No PSA slabs under raw with these filters. Lower “Min gap %”, “Min raw $” or “Min PSA sales”, or pick Any grade.' : 'PSA sale prices for this tab haven’t been read yet. They are filling in, most valuable cards first.'}</td></tr>`;
+    $('more').hidden = true; return; }
+  $('srows').innerHTML = sview.slice(0, shown).map(c => `<tr>
+    <td class="l card">${c.img ? `<img class="thumb" loading="lazy" alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/60.jpg" onerror="this.remove()">` : ''}
+      <a href="${esc(`https://www.pricecharting.com/game/${c.set}/${c.slug}`)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
+    <td data-l="Year">${c.year ? esc(c.year) : '<span class="mute">–</span>'}</td>
+    <td data-l="Raw avg">${usd(c.raw)}</td>
+    <td data-l="Slab"><b>PSA ${c.sg + 1}</b> ${usd(c.slab)}<span class="n">${c.sn} sold</span></td>
+    <td data-l="Gap" class="pos">${usd(c.sgap)}<span class="n">${pct(c.sgpct)} under</span></td>
+    <td data-l="Under raw" class="l">${c.under.map(([i, v]) => `<span class="chip">PSA ${i + 1} · ${usd(v[0])} <small>(${v[1]})</small></span>`).join(' ')}</td>
+    <td data-l="PSA 10">${usd(c.p10)}</td></tr>`).join('');
+  $('more').hidden = sview.length <= shown;
+}
+
 function num(id) { const v = parseFloat($(id).value); return isNaN(v) ? null : v; }
 
 function apply() {
   if (mode === 'cond') return applyCond();
+  if (mode === 'slab') return applySlab();
   fields.forEach(k => store.set(k, $(k).value)); store.set('odd', $('odd').checked ? '1' : '0'); store.set('safe9', $('safe9').checked ? '1' : '0');
   const hideOdd = $('odd').checked, onlySafe9 = $('safe9').checked;
   const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -538,7 +608,7 @@ document.querySelector('thead').addEventListener('click', e => {
   sortKey = th.dataset.k; if ([...$('sort').options].some(o => o.value === sortKey)) $('sort').value = sortKey;
   sortView(); render();
 });
-$('more').onclick = () => { shown += 100; mode === 'cond' ? renderCond() : render(); };
+$('more').onclick = () => { shown += 100; mode === 'cond' ? renderCond() : mode === 'slab' ? renderSlab() : render(); };
 const itip = document.createElement('div'); itip.id = 'itip'; itip.hidden = true; itip.setAttribute('role', 'tooltip'); document.body.append(itip);
 function showTip(b) {
   itip.textContent = b.dataset.tip; itip.hidden = false;

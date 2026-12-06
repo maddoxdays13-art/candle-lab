@@ -28,7 +28,11 @@ from .scrape import CONFIG, ROOT, SETS_DIR, age_days, load_json, now, safe_name,
 SALES_DIR = ROOT / "results" / "cards" / "sales"
 
 # PriceCharting section names on a card page.
-SECTIONS = {"used": "raw", "new": "g8", "graded": "g9", "manual-only": "p10"}
+SECTIONS = {"used": "raw", "new": "g8", "graded": "g9", "manual-only": "p10",
+            # Sold listings for grades 1-7 (any company; PSA picked out by title).
+            "loose-and-manual": "s1", "box-and-manual": "s2", "grade-three": "s3",
+            "grade-four": "s4", "grade-five": "s5", "grade-six": "s6", "cib": "s7"}
+GRADE_SECTIONS = ("s1", "s2", "s3", "s4", "s5", "s6", "s7", "g8", "g9")  # grades 1-9
 _SEC = re.compile(r'<div class="completed-auctions-([a-z-]+)"')
 _ROW = re.compile(r'<td class="date">(\d{4}-\d\d-\d\d)</td>(.*?)</tr>', re.S)
 _TITLE = re.compile(r'class="js-ebay-completed-sale"[^>]*>(.*?)</a>|<td class="title">(.*?)</td>', re.S)
@@ -55,6 +59,28 @@ def parse_sales(page: str) -> dict[str, list[tuple[str, str, float | None]]]:
 
 
 _CODE = re.compile(r"\b(SVP|SV-P|SM-P|XY-P|BW-P|DP-P|DPt-P|L-P|PCG-P|ADV-P|S-P|SWSH|SM|XY|BW)\b", re.I)
+
+
+# The card page's "Full Price Guide": market price per grade (any grading company
+# below 10, mostly PSA) and the set's release date.
+GRADES = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "9.5")
+_FULL = re.compile(r'<td>\s*(Grade [\d.]+)\s*</td>\s*<td class="price js-price">\s*([^<]*?)\s*</td>')
+_DATE = re.compile(r'itemprop="datePublished">\s*([^<]*?)\s*</td>')
+
+
+def parse_grades(page: str) -> list | None:
+    """[Grade 1, Grade 2, ..., Grade 9, Grade 9.5] market prices (None where unpriced)."""
+    i = page.find('id="full-prices"')
+    if i < 0:
+        return None
+    got = {m.group(1)[6:]: pc.money(m.group(2)) for m in _FULL.finditer(page[i:i + 10000])}
+    return [got.get(g) for g in GRADES] if got else None
+
+
+def release_year(page: str) -> int | None:
+    m = _DATE.search(page)
+    y = re.search(r"\b(19[5-9]\d|20\d\d)\b", m.group(1)) if m else None
+    return int(y.group(1)) if y else None
 
 
 def card_number(name: str) -> tuple[str | None, str | None]:
@@ -126,6 +152,20 @@ def summarize(sales: dict, name: str = "", today: date | None = None) -> dict:
     return rec
 
 
+def psa_grades(sales: dict, name: str = "", today: date | None = None) -> list:
+    """Per PSA grade 1-9: [median of the 5 latest sales, sales count] over the last 365
+    days, or None with no PSA sale of that grade. Half grades (PSA 1.5) are left out."""
+    cutoff = ((today or date.today()) - timedelta(days=365)).isoformat()
+    num, code = card_number(name)
+    out = []
+    for g, key in enumerate(GRADE_SECTIONS, 1):
+        psa = re.compile(rf"\bPSA\s*{g}(?![.\d])", re.I)
+        rows = clean([r for r in sales.get(key, []) if r[2] and psa.search(r[1]) and matches(r[1], num, code)], 2.5)
+        recent = sorted((r for r in rows if r[0] >= cutoff), reverse=True)
+        out.append([round(statistics.median(r[2] for r in recent[:5]), 2), len(recent)] if recent else None)
+    return out
+
+
 # Ungraded condition named in a listing title. "HP" next to a number is hit points.
 _COND = {
     "nm": re.compile(r"\b(NM(?:[-/ ]?M(?:INT)?)?|near[- ]mint)\b", re.I),
@@ -195,13 +235,14 @@ def run(cfg, only, max_minutes, refresh_days, min_graded, min_gem, min_p10, min_
         if key not in store:
             store[key] = load_json(SALES_DIR / f"{key}.json", {}) or {}
         old = store[key].get(str(c["id"]), {})
-        # Records from before condition prices count as due.
-        todo.append((age_days(old.get("at")) if "cond" in old else 1e9, key, s, c))
+        # Records from before grade prices are due after cards never read.
+        age = age_days(old.get("at")) if "psa" in old else (1e6 if "cond" in old else 1e9)
+        todo.append((age, key, s, c))
     # Stalest first; among equals, the cards most likely to matter (gem rate x PSA 10 price).
     def worth(c):
         pop = c.get("pop") or [0] * 6
         return max((pop[4] / pop[5] if pop[5] else 0) * (c.get("psa10") or 0), c.get("raw") or 0)
-    todo.sort(key=lambda t: (-min(t[0], 1e6), -worth(t[3])))
+    todo.sort(key=lambda t: (-t[0], -worth(t[3])))
     print(f"{len(todo)} cards qualify; {sum(1 for t in todo if t[0] >= refresh_days)} due")
     done = 0
     try:
@@ -215,7 +256,10 @@ def run(cfg, only, max_minutes, refresh_days, min_graded, min_gem, min_p10, min_
                 continue
             if not page:
                 continue
-            store[key][str(c["id"])] = {"at": now(), **summarize(parse_sales(page), c.get("name") or "")}
+            sold = parse_sales(page)
+            store[key][str(c["id"])] = {"at": now(), **summarize(sold, c.get("name") or ""),
+                                      "psa": psa_grades(sold, c.get("name") or ""),
+                                      "grades": parse_grades(page), "year": release_year(page)}
             done += 1
             if done % 100 == 0:
                 print(f"{done} cards ({f.requests} requests)", flush=True)
