@@ -1,0 +1,45 @@
+name: Card sales, condition & PSA grade prices
+
+# Reads each qualifying card's PriceCharting page (sold listings: 12-month sale counts,
+# PSA 8, LP/MP/HP/damaged prices, PSA 1-9 slab prices, release year), stalest first,
+# then rebuilds docs/cards/data. Runs every 6 hours so a full pass (~35,000 cards,
+# about 15 hours of fetching at one page per 1.5 s) finishes in about a day; once
+# every card is fresh (refreshed every 14 days) a run ends in a minute.
+# Free: GitHub Actions minutes are unlimited for public repositories.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Minutes of fetching this run (job limit is 355)"
+        default: "320"
+
+concurrency:
+  group: cards
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  sales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Read card pages
+        run: timeout -s INT "$(( ${{ inputs.max_minutes || 320 }} + 5 ))m" python -m cardlab.sales --max-minutes "${{ inputs.max_minutes || 320 }}" || true
+      - name: Rebuild site data
+        run: python -m cardlab.scrape --build-only
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/commit_and_push.sh "cards: sales & grade prices $(date -u +%F\ %H:%M)" results/cards/sales docs/cards/data
