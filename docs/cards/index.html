@@ -96,6 +96,39 @@ details p,details li{max-width:75ch;color:var(--mute)}
 #bk{margin-top:10px}
 #bk textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:8px}
 @media(max-width:600px){.controls .wide{grid-column:auto}.ed thead{display:none}.ed tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--rule)}.ed td{border:0;padding:0;display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:12px}.ed td::before{content:attr(data-l)}.ed td.nm{grid-column:1/-1;min-width:0}.ed td.nm::before{content:none}.ed input{width:100%}.ed tr.done td:first-child{box-shadow:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.card{grid-column:1/-1;display:block}.stack td.card::before{content:none}.stack td.sold{grid-column:1/-1;display:block;min-width:0;text-align:left}.stack td.sold::before{display:block}.stack td.sold div{white-space:normal}}
+#tbl tbody tr[id]{cursor:pointer}
+.rt{display:inline-block;min-width:38px;text-align:center;font-weight:700;color:#fff;background:var(--rc);border-radius:6px;padding:2px 6px}
+#cardDlg{border:0;border-radius:14px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+#cardDlg::backdrop{background:#000a}
+.dbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.dbar button{font:600 14px Inter,sans-serif;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+#dlgClose{font-size:22px;line-height:1;padding:4px 14px}
+#cardBody,#setBody{padding:16px max(16px,3vw) 22px}
+.dhead{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start}
+.dhead img{width:110px;border-radius:6px}
+.dmeta{min-width:0}.dmeta h2{margin:0;font:700 22px/1.15 Inter,sans-serif;letter-spacing:-.01em}.dmeta p{margin:4px 0;color:var(--mute)}
+.dprices{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px}
+.dlinks a{color:var(--red);font-weight:600}
+.drate{text-align:center;border:3px solid var(--rc);border-radius:14px;padding:8px 12px;min-width:84px}
+.drate b{display:block;font:800 38px/1 Inter,sans-serif;color:var(--rc)}.drate span{font-size:12px;color:var(--mute)}
+#cardDlg h3{font:700 16px Inter,sans-serif;margin:20px 0 8px}
+.parts{display:grid;gap:7px}
+.part{display:grid;grid-template-columns:minmax(150px,200px) 1fr 34px;gap:10px;align-items:center;font-size:14px}
+.part small{color:var(--mute)}.part i{height:10px;background:var(--panel);border-radius:9px;overflow:hidden}
+.part em{display:block;height:100%;background:var(--ink);border-radius:9px}.part b{text-align:right}
+table.tiers{width:100%;border-collapse:collapse;font-size:14px}
+.tiers th,.tiers td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.tiers th{font-size:12.5px;color:var(--mute);font-weight:600}.tiers .l{text-align:left}
+.tiers tr.best td{background:color-mix(in srgb,var(--green) 14%,transparent)}
+.tiers input{width:84px;font:inherit;padding:5px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.tiers td.l input{width:120px}.tiers .x{border:0;background:none;color:var(--neg);font-size:20px;cursor:pointer}
+.verdict{margin:10px 0 0;font-size:14.5px}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.outs div{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;display:grid;gap:2px;font-size:13.5px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pgrid label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.pgrid input{font:inherit;padding:7px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink)}
+#setBody p button{font:600 14px Inter,sans-serif;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+@media (max-width:560px){.tiers:not(.ed2) th:nth-child(4),.tiers:not(.ed2) td:nth-child(4){display:none}.tiers th,.tiers td{padding:7px 4px;white-space:normal}.tiers .n{font-size:11px}.dhead{grid-template-columns:auto 1fr}.dhead img{width:78px}.drate{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;justify-content:center}.part{grid-template-columns:130px 1fr 30px;font-size:13px}}
 </style>
 
 <header class="flip"><div class="band">
@@ -139,7 +172,7 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <option value="old">Oldest first</option><option value="slab">Slab price (cheapest)</option><option value="hi">Highest grade under raw</option><option value="n">Most PSA sales</option></select></label>
     <label class="g-only">Rank by<select id="sort">
       <option value="ev">Expected profit</option><option value="gap">Raw → PSA 10 gap</option>
-      <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option><option value="sold">PSA 10 sales / yr</option><option value="turn">PSA 10 sales ÷ pop</option></select></label>
+      <option value="roi">Expected ROI</option><option value="gemr">Gem rate</option><option value="p10">PSA 10 price</option><option value="sold">PSA 10 sales / yr</option><option value="turn">PSA 10 sales ÷ pop</option><option value="rating">Rating (1–5)</option></select></label>
     <label class="check g-only"><input id="odd" type="checkbox" checked><span>Hide odd prices <small>(PSA 9 below raw or above PSA 10, PSA 10 over 60× raw or 8× PSA 9: usually a bad or one-off sale)</small></span></label>
     <label class="check g-only"><input id="safe9" type="checkbox"><span>Only cards that still profit or break even as a PSA 9 <small>(PSA 9 price after selling fees covers the NM buy and grading fee; marked ✓ in the PSA 9 column)</small></span></label>
   </form>
@@ -177,12 +210,13 @@ details p,details li{max-width:75ch;color:var(--mute)}
       <th>Gap<button type="button" class="info" aria-label="What is Gap?" data-tip="Raw average minus the slab price: how much less the graded copy costs than an average raw copy.">i</button></th>
       <th class="l">Every PSA grade under raw</th><th>PSA 10</th></tr></thead>
     <tbody id="srows"></tbody></table></div>
+  <p class="note g-only">Tap any card for its 1–5 rating and which PSA tier (Value, Standard, Priority, Express) makes the most.</p>
   <div class="scroll" id="tblw"><table class="stack" id="tbl">
     <thead><tr>
       <th class="l" data-k="name">Card</th><th data-k="raw">Raw avg<button type="button" class="info" aria-label="What is Raw avg?" data-tip="Average ungraded sale price on PriceCharting, any condition.">i</button></th><th data-k="buy">NM buy<button type="button" class="info" aria-label="What is NM buy?" data-tip="What a Near Mint copy should cost you: raw average × the NM multiplier you set.">i</button></th><th data-k="p8">PSA 8<button type="button" class="info" aria-label="What is PSA 8?" data-tip="Median of the latest PSA 8 sales in the past 12 months.">i</button></th><th data-k="p9">PSA 9<button type="button" class="info" aria-label="What is PSA 9?" data-tip="Recent Grade 9 sale price on PriceCharting. ✓ means a PSA 9 still profits or breaks even after selling fees, the NM buy and the grading fee, so a 10 is pure upside.">i</button></th><th data-k="p10">PSA 10<button type="button" class="info" aria-label="What is PSA 10?" data-tip="Recent PSA 10 sale price on PriceCharting.">i</button></th>
       <th data-k="gap">10 gap<button type="button" class="info" aria-label="What is 10 gap?" data-tip="PSA 10 price minus your NM buy price.">i</button></th><th data-k="gemr">Gem %<button type="button" class="info" aria-label="What is Gem %?" data-tip="Share of all graded copies that got a 10. An upper bound: people mostly submit their best copies.">i</button></th><th data-k="nine">9 rate<button type="button" class="info" aria-label="What is 9 rate?" data-tip="Share of all graded copies that got a 9.">i</button></th><th data-k="total">Graded<button type="button" class="info" aria-label="What is Graded?" data-tip="Total copies graded (PSA + CGC).">i</button></th><th data-k="sold">Sold 12 mo<button type="button" class="info" aria-label="What is Sold 12 mo?" data-tip="Sales in the past 12 months, mostly eBay. 30+ means at least 30. % of pop / yr = PSA 10 sales ÷ PSA 10 population: 10%+ is strong demand, under 3% is slow.">i</button></th>
-      <th data-k="ev">Exp. profit<button type="button" class="info" aria-label="What is Exp. profit?" data-tip="Average profit per card after grading fee and selling fees, using the gem rate, 9 rate and sale prices.">i</button></th><th data-k="roi">ROI<button type="button" class="info" aria-label="What is ROI?" data-tip="Expected profit ÷ (NM buy + grading fee).">i</button></th></tr></thead>
-    <tbody id="rows"><tr><td class="empty" colspan="13">Loading card data…</td></tr></tbody>
+      <th data-k="ev">Exp. profit<button type="button" class="info" aria-label="What is Exp. profit?" data-tip="Average profit per card after grading fee and selling fees, using the gem rate, 9 rate and sale prices.">i</button></th><th data-k="roi">ROI<button type="button" class="info" aria-label="What is ROI?" data-tip="Expected profit ÷ (NM buy + grading fee).">i</button></th><th data-k="rating">Rating<button type="button" class="info" aria-label="What is Rating?" data-tip="1.0 to 5.0. Mixes profit (30%), what happens if it gets a 9 (20%), gem odds (15%), how often PSA 10s sell (15%), demand vs supply (10%) and how much data there is (10%). Tap a card to see the breakdown and the best PSA tier.">i</button></th></tr></thead>
+    <tbody id="rows"><tr><td class="empty" colspan="14">Loading card data…</td></tr></tbody>
   </table></div>
   <button class="more" id="more" hidden>Show 100 more</button>
 
@@ -201,6 +235,10 @@ details p,details li{max-width:75ch;color:var(--mute)}
     </ul>
   </details>
 </main>
+<dialog id="cardDlg" aria-label="Card details">
+  <div class="dbar"><button type="button" id="dlgSet">Tier prices &amp; assumptions</button><button type="button" id="dlgClose" aria-label="Close">×</button></div>
+  <div id="cardBody"></div><div id="setBody" hidden></div>
+</dialog>
 
 <script>
 {
@@ -311,7 +349,7 @@ const allKeys = () => [...index.categories.map(c => c.key), ...VIRTUAL.map(v => 
 async function boot() {
   try {
     index = await (await fetch('data/index.json', {cache: 'no-cache'})).json();
-  } catch { $('rows').innerHTML = '<tr><td class="empty" colspan="13">No data yet. The scraper has not published any cards.</td></tr>'; return; }
+  } catch { $('rows').innerHTML = '<tr><td class="empty" colspan="14">No data yet. The scraper has not published any cards.</td></tr>'; return; }
   await loadSports();
   const btn = (k, label, count) => `<button type="button" data-k="${esc(k)}" aria-pressed="false">${esc(label)} <small>${esc(count)}</small></button>`;
   const [poke, ...rest] = index.categories;
@@ -351,7 +389,7 @@ async function load(key) {
   [...$('tabs').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key));
   $('sp').hidden = key !== 'sports' && key !== 'both';
   $('sp').open = key === 'sports';
-  $('rows').innerHTML = '<tr><td class="empty" colspan="13">Loading…</td></tr>';
+  $('rows').innerHTML = '<tr><td class="empty" colspan="14">Loading…</td></tr>';
   const pk = key === 'both' ? 'pokemon' : key;
   if (key !== 'sports') await ensure(pk);
   if (key === 'sports' || key === 'both') setCards(); else cards = cache[key];
@@ -491,6 +529,7 @@ function apply() {
     if (onlySafe9 && !(ev9 >= 0)) continue;
     const turn = c.sold != null && c.g10 ? c.sold / c.g10 : null;
     view.push(Object.assign(c, { buy, gemr, nine, gap: c.p10 - buy, ev, roi: ev / (buy + fee), turn, ev9 }));
+    c.rating = rate(c, tierTable(c, sell)).score;
   }
   sortView(); shown = 100; render(); draw();
 }
@@ -518,7 +557,7 @@ function render() {
     <div><span>Data from ${esc($('sum').dataset.updated || '–')}</span></div>`;
   if (!view.length) {
     const msg = cat === 'sports' && !sports.some(filled) ? 'No sports cards filled in yet. Add raw, PSA 10 and total graded for a card in your list above.' : 'No cards match. Lower the gem rate or sample size.';
-    $('rows').innerHTML = `<tr><td class="empty" colspan="13">${msg}</td></tr>`; $('more').hidden = true; return; }
+    $('rows').innerHTML = `<tr><td class="empty" colspan="14">${msg}</td></tr>`; $('more').hidden = true; return; }
   $('rows').innerHTML = view.slice(0, shown).map(c => `<tr id="c${c.id}" class="${c.id === hiId ? 'hi' : ''}">
     <td class="l card">${c.img ? `<img class="thumb" loading="lazy" alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/60.jpg" onerror="this.remove()">` : ''}
       <a href="${esc(c.url || `https://www.pricecharting.com/game/${c.set}/${c.slug}`)}" target="_blank" rel="noopener">${esc(c.name)}</a><div>${esc(c.setName)}</div></td>
@@ -528,7 +567,8 @@ function render() {
     <td data-l="9 rate">${pct(c.nine)}</td><td data-l="Graded">${c.total.toLocaleString()}</td>
     <td data-l="Sold 12 mo" class="sold">${soldCell(c)}</td>
     <td data-l="Exp. profit" class="${c.ev > 0 ? 'pos' : 'neg'}">${sgn(c.ev)}</td>
-    <td data-l="ROI" class="${c.roi > 0 ? 'pos' : 'neg'}">${pct(c.roi)}</td></tr>`).join('');
+    <td data-l="ROI" class="${c.roi > 0 ? 'pos' : 'neg'}">${pct(c.roi)}</td>
+    <td data-l="Rating"><span class="rt" style="--rc:${rateColor(c.rating)}">${c.rating.toFixed(1)}</span></td></tr>`).join('');
   $('more').hidden = view.length <= shown;
 }
 
@@ -611,6 +651,7 @@ document.querySelector('thead').addEventListener('click', e => {
 $('more').onclick = () => { shown += 100; mode === 'cond' ? renderCond() : mode === 'slab' ? renderSlab() : render(); };
 const itip = document.createElement('div'); itip.id = 'itip'; itip.hidden = true; itip.setAttribute('role', 'tooltip'); document.body.append(itip);
 function showTip(b) {
+  const host = b.closest('dialog') || document.body; if (itip.parentNode !== host) host.append(itip);
   itip.textContent = b.dataset.tip; itip.hidden = false;
   const r = b.getBoundingClientRect(), w = itip.offsetWidth, h = itip.offsetHeight;
   itip.style.left = Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2)) + 'px';
@@ -625,6 +666,167 @@ document.addEventListener('mouseover', e => { const b = e.target.closest('.info'
 document.addEventListener('mouseout', e => { if (e.target.closest('.info') && matchMedia('(hover:hover)').matches) itip.hidden = true; });
 addEventListener('scroll', () => { itip.hidden = true; }, { passive: true });
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== cat && index) load(k); });
+// ---------------------------------------------------------------- grading tiers + card rating
+// Tiers are editable (PSA changes prices). Defaults: the user's reference prices for
+// Standard / Priority / Express plus Value, with PSA-style max declared values.
+const TIER_DEFAULT = [
+  { name: 'Value', fee: 32.99, days: 65, max: 499 },
+  { name: 'Standard', fee: 59.99, days: 75, max: 1499 },
+  { name: 'Priority', fee: 79.99, days: 55, max: 2499 },
+  { name: 'Express', fee: 199, days: 25, max: 4999 },
+];
+const PLAN_DEFAULT = { ship: 10, sellDays: 14, drift: 3, copy: 85, copyOld: 60 };
+let tiers, plan;
+try { tiers = JSON.parse(store.get('tiers')); } catch {}
+if (!Array.isArray(tiers) || !tiers.length) tiers = TIER_DEFAULT.map(t => ({ ...t }));
+try { plan = { ...PLAN_DEFAULT, ...JSON.parse(store.get('plan') || '{}') }; } catch { plan = { ...PLAN_DEFAULT }; }
+const saveTiers = () => { store.set('tiers', JSON.stringify(tiers)); store.set('plan', JSON.stringify(plan)); };
+const thisYear = new Date().getFullYear();
+const clamp = v => Math.max(0, Math.min(1, v));
+
+// Fee actually charged for a slab worth `value`: PSA upcharges a card whose graded value
+// is over the tier's max to the cheapest tier that covers it.
+function feeFor(t, value) {
+  if (!value || value <= t.max) return t.fee;
+  const up = tiers.filter(u => u.max >= value).sort((a, b) => a.fee - b.fee)[0];
+  return up ? Math.max(t.fee, up.fee) : Math.max(t.fee, ...tiers.map(u => u.fee));
+}
+
+// Grade odds for YOUR copy: the pop's gem rate is from pre-screened copies, so only
+// `copy`% of it is kept; the rest slides to 9s. Below 9: 8 (if priced) or the NM price.
+// NM buy: the table's raw × multiplier, or real NM sales when they're higher.
+const buyOf = c => Math.max(c.buy, c.cond?.nm && c.cond.nm[1] >= 2 ? c.cond.nm[0] : 0);
+const isOld = c => c.year && c.year <= thisYear - 15;
+function odds(c) {
+  const k = (isOld(c) ? plan.copyOld : plan.copy) / 100, buy = buyOf(c), g10 = c.g10 / c.total * k, g9 = c.g9 / c.total + c.g10 / c.total * (1 - k);
+  const g8 = c.p8 ? Math.min((c.g8 || 0) / c.total, Math.max(0, 1 - g10 - g9)) : 0;
+  return [[10, g10, c.p10], [9, g9, c.p9 ?? buy], [8, g8, c.p8], ['≤7', Math.max(0, 1 - g10 - g9 - g8), Math.min(buy, c.p8 || buy) * 0.8]]
+    .filter(o => o[1] > 0);
+}
+
+// One tier: expected fee (with upcharges), price drift while you wait, profit per card
+// and per year when the money is reused submission after submission.
+function tierCalc(c, t, sell) {
+  const cal = t.days * 7 / 5 + plan.ship + plan.sellDays, months = cal / 30.4;
+  const drift = c.year && c.year >= thisYear - 1 ? Math.pow(1 - plan.drift / 100, months) : 1;
+  let sale = 0, fee = 0;
+  for (const [, p, v] of odds(c)) { sale += p * v * drift; fee += p * feeFor(t, v); }
+  const cost = buyOf(c) + fee, ev = sale * (1 - sell) - cost, subs = 365 / cal;
+  const ev9 = c.p9 ? c.p9 * drift * (1 - sell) - buyOf(c) - feeFor(t, c.p9) : null;
+  return { t, fee, cal, subs, ev, ev9, roi: ev / cost, year: ev * subs, cost, drift };
+}
+
+function tierTable(c, sell) {
+  const rows = tiers.map(t => tierCalc(c, t, sell));
+  const best = rows.reduce((m, r) => r.year > m.year ? r : m, rows[0]);
+  const bestSub = rows.reduce((m, r) => r.ev > m.ev ? r : m, rows[0]);
+  return { rows, best, bestSub };
+}
+
+// Rating 1.0-5.0 from six parts, each scored 0-1. A 5.0 needs all of them maxed.
+const PARTS = [
+  ['profit', 'Profit per card', 0.30, 'Expected ROI on the best tier: 60% ROI scores about 0.63, 150% about 0.92.'],
+  ['safety', 'If it comes back a 9', 0.20, 'Profit or loss if it gets a PSA 9. Break-even scores 0.67; losing 60% of your cost scores 0.'],
+  ['gem', 'Gem odds', 0.15, 'Gem rate pulled toward a 35% average when few copies are graded (60-copy prior), so tiny samples can’t score high. 65%+ scores 1.'],
+  ['liquid', 'Sells often', 0.15, 'PSA 10 sales in the last year: 30+ scores 1, 5 about 0.5.'],
+  ['demand', 'Demand vs supply', 0.10, 'PSA 10 sales per year ÷ PSA 10 population: 12%+ scores 1.'],
+  ['data', 'Data you can trust', 0.10, 'More graded copies = more reliable numbers (2,000+ scores 1). Halved for odd prices.'],
+];
+function rate(c, tt) {
+  const b = tt.bestSub, s = {};
+  s.profit = clamp(1 - Math.exp(-Math.max(0, b.roi) / 0.6));
+  s.safety = b.ev9 == null ? 0.3 : clamp((b.ev9 / b.cost + 0.6) / 0.9);
+  s.gem = clamp(((c.g10 + 60 * 0.35) / (c.total + 60)) / 0.65);
+  s.liquid = c.s ? (c.s[10] < 0 ? 1 : clamp(Math.log(1 + c.s[10]) / Math.log(31))) : 0.35;
+  s.demand = c.turn != null ? clamp(c.turn / 0.12) : 0.4;
+  const odd = c.p10 > c.raw * 60 || (c.p9 && (c.p9 < c.raw * 0.9 || c.p9 > c.p10 * 1.05 || c.p10 > c.p9 * 8));
+  s.data = clamp(Math.log10(Math.max(1, c.total)) / 3.3) * (odd ? 0.5 : 1);
+  const score = 1 + 4 * PARTS.reduce((a, [k, , w]) => a + w * s[k], 0);
+  return { score: Math.round(score * 10) / 10, s };
+}
+const rateColor = r => r >= 4 ? 'var(--green)' : r >= 3 ? '#c98a00' : 'var(--neg)';
+
+// ---------------------------------------------------------------- card popup
+const dlg = $('cardDlg');
+let dlgCard = null;
+function openCard(c) {
+  dlgCard = c; fillCard();
+  if (!dlg.open) dlg.showModal();
+}
+function fillCard() {
+  const c = dlgCard, sell = (num('sell') ?? 0) / 100, tt = tierTable(c, sell), r = rate(c, tt);
+  const pcUrl = c.url || `https://www.pricecharting.com/game/${c.set}/${c.slug}`;
+  const ebay = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(c.name.replace(/\[|\]/g, '') + ' ' + c.setName.replace(/^.*· /, '') + ' PSA 10')}&LH_Sold=1&LH_Complete=1`;
+  const row = x => `<tr class="${x === tt.best ? 'best' : ''}"><td class="l">${esc(x.t.name)}${x === tt.best ? ' ✓' : ''}</td>
+    <td>${usd(x.fee)}${x.fee > x.t.fee + 0.5 ? `<span class="n">${usd(x.t.fee)} + upcharge risk</span>` : ''}</td>
+    <td>${x.t.days}<span class="n">~${Math.round(x.cal)} days total</span></td><td>${x.subs.toFixed(1)}</td>
+    <td class="${x.ev > 0 ? 'pos' : 'neg'}">${sgn(x.ev)}<span class="n">${pct(x.roi)} ROI</span></td>
+    <td class="${x.year > 0 ? 'pos' : 'neg'}"><b>${sgn(x.year)}</b></td></tr>`;
+  const b = tt.best;
+  $('cardBody').innerHTML = `
+    <div class="dhead">
+      ${c.img ? `<img alt="" src="https://storage.googleapis.com/images.pricecharting.com/${esc(c.img)}/240.jpg" onerror="this.remove()">` : ''}
+      <div class="dmeta"><h2>${esc(c.name)}</h2><p>${esc(c.setName)}${c.year ? ' · ' + esc(c.year) : ''}</p>
+        <div class="dprices"><span>NM buy <b>${usd(buyOf(c))}</b></span><span>PSA 9 <b>${usd(c.p9)}</b></span><span>PSA 10 <b>${usd(c.p10)}</b></span><span>Gem <b>${pct(c.gemr)}</b> of ${c.total.toLocaleString()}</span></div>
+        <p class="dlinks"><a href="${esc(pcUrl)}" target="_blank" rel="noopener">PriceCharting</a> · <a href="${esc(ebay)}" target="_blank" rel="noopener">eBay sold PSA 10s</a></p></div>
+      <div class="drate" style="--rc:${rateColor(r.score)}"><b>${r.score.toFixed(1)}</b><span>out of 5</span></div>
+    </div>
+    <h3>Rating breakdown</h3>
+    <div class="parts">${PARTS.map(([k, label, w, tip]) => `<div class="part"><span>${label} <small>${Math.round(w * 100)}%</small><button type="button" class="info" aria-label="How is ${label} scored?" data-tip="${esc(tip)}">i</button></span>
+      <i><em style="width:${Math.round(r.s[k] * 100)}%"></em></i><b>${(r.s[k] * 5).toFixed(1)}</b></div>`).join('')}</div>
+    <h3>Which PSA tier <button type="button" class="info" aria-label="How is this worked out?" data-tip="Per card: expected sale after selling fees minus NM buy and the tier fee (with PSA's upcharge if a 10 or 9 is worth more than the tier's max value). Per year: that profit × how many times you can send the money around in a year: turnaround in business days × 7/5, plus shipping both ways and time to sell. Cards from this year or last lose your price-drift % each month you wait.">i</button></h3>
+    <div class="scroll"><table class="tiers"><thead><tr><th class="l">Service</th><th>Fee</th><th>Business days</th><th>Subs / yr</th><th>Per card</th><th>Per year</th></tr></thead>
+      <tbody>${tt.rows.map(row).join('')}</tbody></table></div>
+    <p class="verdict">${b.year > 0 ? `<b>${esc(b.t.name)}</b> makes the most over a year (${sgn(b.year)} if you keep reusing the money).${tt.bestSub !== b ? ` For a single submission, <b>${esc(tt.bestSub.t.name)}</b> makes the most per card (${sgn(tt.bestSub.ev)}).` : ''}` : 'No tier makes money on this card with your settings.'}
+      ${b.drift < 1 ? ` New card: prices assumed to fall ${plan.drift}% a month while you wait, so faster tiers lose less.` : ''}</p>
+    <p class="mute">Gem odds for your copy: ${isOld(c) ? plan.copyOld : plan.copy}% of the pop’s rate${isOld(c) ? ' (card is 15+ years old)' : ''}. Change it in Tier prices &amp; assumptions.</p>
+    <h3>Likely outcomes on ${esc(b.t.name)}</h3>
+    <div class="outs">${odds(c).map(([g, p, v]) => { const net = v * b.drift * (1 - sell) - buyOf(c) - feeFor(b.t, v);
+      return `<div><b>${g === '≤7' ? '7 or lower' : 'PSA ' + g}</b><span>${pct(p)} chance</span><span>sells ~${usd(v * b.drift)}</span><span class="${net >= 0 ? 'pos' : 'neg'}">${sgn(net)}</span></div>`; }).join('')}</div>`;
+  $('setBody').hidden = true;
+}
+
+function fillSettings() {
+  $('setBody').innerHTML = `<h3>Grading tiers</h3><p class="mute">Check PSA’s current price list and fix these. Saved in this browser.</p>
+    <div class="scroll"><table class="tiers ed2"><thead><tr><th class="l">Service</th><th>Fee $</th><th>Business days</th><th>Max value $</th><th></th></tr></thead><tbody>
+    ${tiers.map((t, i) => `<tr data-i="${i}"><td class="l"><input data-f="name" value="${esc(t.name)}" aria-label="Service name"></td>
+      <td><input data-f="fee" type="number" step="0.01" min="0" value="${t.fee}" aria-label="Fee"></td><td><input data-f="days" type="number" min="1" value="${t.days}" aria-label="Business days"></td>
+      <td><input data-f="max" type="number" min="0" value="${t.max}" aria-label="Max declared value"></td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(t.name)}">×</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <p><button type="button" id="tAdd">+ Add tier</button> <button type="button" id="tReset">Reset to defaults</button></p>
+    <h3>Assumptions</h3><div class="pgrid">
+      <label>Shipping both ways (days)<input data-p="ship" type="number" min="0" value="${plan.ship}"></label>
+      <label>Days to sell after it’s back<input data-p="sellDays" type="number" min="0" value="${plan.sellDays}"></label>
+      <label>New-card price drop % / month<input data-p="drift" type="number" min="0" max="30" step="0.5" value="${plan.drift}"></label>
+      <label>Your gem odds vs the pop %<input data-p="copy" type="number" min="10" max="100" step="5" value="${plan.copy}"></label>
+      <label>Same, cards 15+ years old %<input data-p="copyOld" type="number" min="10" max="100" step="5" value="${plan.copyOld}"></label></div>
+    <p class="mute">“Your gem odds vs the pop”: graded copies were pre-screened, so a copy you buy raw gems less often. 85% means you keep 85% of the pop’s gem rate; the rest count as 9s. Old cards get less: surviving raw copies are usually worn, and the clean ones were graded long ago.</p>`;
+}
+
+$('setBody').addEventListener('input', e => {
+  const tr = e.target.closest('tr[data-i]'), f = e.target.dataset.f, p = e.target.dataset.p;
+  if (tr && f) { const t = tiers[+tr.dataset.i]; t[f] = f === 'name' ? e.target.value : (parseFloat(e.target.value) || 0); }
+  if (p) plan[p] = parseFloat(e.target.value) || 0;
+  saveTiers(); apply();
+});
+$('setBody').addEventListener('click', e => {
+  if (e.target.dataset.del != null) { if (tiers.length > 1) tiers.splice(+e.target.dataset.del, 1); }
+  else if (e.target.id === 'tAdd') tiers.push({ name: 'New tier', fee: 50, days: 40, max: 999 });
+  else if (e.target.id === 'tReset') { tiers = TIER_DEFAULT.map(t => ({ ...t })); plan = { ...PLAN_DEFAULT }; }
+  else return;
+  saveTiers(); fillSettings(); apply();
+});
+$('dlgSet').onclick = () => { const s = $('setBody'); if (s.hidden) { fillSettings(); s.hidden = false; $('cardBody').hidden = true; $('dlgSet').textContent = '← Back to card'; }
+  else { s.hidden = true; $('cardBody').hidden = false; $('dlgSet').textContent = 'Tier prices & assumptions'; fillCard(); } };
+$('dlgClose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { $('setBody').hidden = true; $('cardBody').hidden = false; $('dlgSet').textContent = 'Tier prices & assumptions'; });
+$('rows').addEventListener('click', e => {
+  if (e.target.closest('a, button')) return;
+  const tr = e.target.closest('tr[id^="c"]'); if (!tr) return;
+  const c = view.find(x => 'c' + x.id === tr.id); if (c) openCard(c);
+});
+
 setMode(mode);
 boot();
 }
