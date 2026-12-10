@@ -1,17 +1,7 @@
 {
-  "updated_at": "2026-12-10T21:16:25Z",
+  "updated_at": "2026-12-10T21:31:25Z",
   "marks": {
     "BTC-USD": [
-      {
-        "t": 1796668200,
-        "dir": "up",
-        "conf": 0.7,
-        "last": 48123.87,
-        "pred": 48281.882812,
-        "actual": 47860.99,
-        "ok": 0,
-        "strict": false
-      },
       {
         "t": 1796669100,
         "dir": "down",
@@ -2998,22 +2988,22 @@
         "conf": 1.0,
         "last": 47415.79,
         "pred": 47355.585938,
+        "actual": 47260.53,
+        "ok": 1,
+        "strict": false
+      },
+      {
+        "t": 1796938200,
+        "dir": "down",
+        "conf": 1.0,
+        "last": 47260.53,
+        "pred": 47167.273438,
         "actual": null,
         "ok": null,
         "strict": false
       }
     ],
     "ETH-USD": [
-      {
-        "t": 1796668200,
-        "dir": "down",
-        "conf": 0.8,
-        "last": 1471.24,
-        "pred": 1467.444336,
-        "actual": 1467.19,
-        "ok": 1,
-        "strict": false
-      },
       {
         "t": 1796669100,
         "dir": "down",
@@ -6000,22 +5990,22 @@
         "conf": 0.9,
         "last": 1463.45,
         "pred": 1460.727295,
+        "actual": 1460.76,
+        "ok": 1,
+        "strict": false
+      },
+      {
+        "t": 1796938200,
+        "dir": "skip",
+        "conf": 0.5,
+        "last": 1460.76,
+        "pred": 1460.845459,
         "actual": null,
         "ok": null,
         "strict": false
       }
     ],
     "SOL-USD": [
-      {
-        "t": 1796668200,
-        "dir": "up",
-        "conf": 0.6,
-        "last": 60.67,
-        "pred": 60.729847,
-        "actual": 60.35,
-        "ok": 0,
-        "strict": false
-      },
       {
         "t": 1796669100,
         "dir": "down",
@@ -9002,15 +8992,25 @@
         "conf": 0.7,
         "last": 58.81,
         "pred": 58.777088,
+        "actual": 58.81,
+        "ok": 1,
+        "strict": false
+      },
+      {
+        "t": 1796938200,
+        "dir": "skip",
+        "conf": 0.5,
+        "last": 58.81,
+        "pred": 58.796631,
         "actual": null,
         "ok": null,
         "strict": false
       }
     ]
   },
-  "last_run_at": "2026-12-10 21:16:16",
-  "total_rows": 35772,
-  "scored_rows": 35760,
+  "last_run_at": "2026-12-10 21:31:16",
+  "total_rows": 35784,
+  "scored_rows": 35772,
   "champion": {
     "model": "NeoQuasar/Kronos-small",
     "tokenizer": "NeoQuasar/Kronos-Tokenizer-base",
@@ -9031,17 +9031,17 @@
       "models": {
         "kronos": {
           "summary": {
-            "candles": 2980,
-            "calls": 2596,
-            "hits": 1310,
-            "hit_rate": 0.504622,
-            "ci_low": 0.485397,
-            "ci_high": 0.523835,
-            "coverage": 0.871141,
-            "p_vs_50": 0.318806,
-            "mean_abs_pct_error": 0.298446,
+            "candles": 2981,
+            "calls": 2597,
+            "hits": 1311,
+            "hit_rate": 0.504813,
+            "ci_low": 0.485591,
+            "ci_high": 0.524022,
+            "coverage": 0.871184,
+            "p_vs_50": 0.311864,
+            "mean_abs_pct_error": 0.298414,
             "pnl_pct": -76.063221,
-            "hold_pct": -36.031147,
+            "hold_pct": -36.240609,
             "trades": 1238,
             "pnl_by_fee": {
               "best": -76.063221,
@@ -9050,30 +9050,30 @@
               "robinhood": -99.999391
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -33.43,
-                "roi": -0.024884,
+                "pnl": -32.9475,
+                "roi": -0.024515,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 0.6425,
-                "roi": 0.000491,
+                "pnl": 1.138125,
+                "roi": 0.000869,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -39.92,
-                "roi": -0.029572,
+                "pnl": -39.44,
+                "roi": -0.029205,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -26.94,
-                "roi": -0.02015,
+                "pnl": -26.455,
+                "roi": -0.01978,
                 "breakeven": 0.515
               }
             }
@@ -17046,54 +17046,78 @@
                 "robinhood": -39.92,
                 "polymarket": -26.94
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.525,
+              "pnl": -76.063,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -76.063,
+                "cb_maker": -99.833,
+                "cb_taker": -99.999,
+                "robinhood": -99.999
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": -32.95,
+                "kalshi_maker": 1.14,
+                "robinhood": -39.44,
+                "polymarket": -26.46
+              }
             }
           ]
         },
         "momentum": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1439,
-            "hit_rate": 0.482886,
-            "ci_low": 0.464978,
-            "ci_high": 0.500838,
+            "hit_rate": 0.482724,
+            "ci_low": 0.464819,
+            "ci_high": 0.500673,
             "coverage": 1.0,
-            "p_vs_50": 0.969153,
+            "p_vs_50": 0.970386,
             "mean_abs_pct_error": null,
-            "pnl_pct": -82.817934,
-            "hold_pct": -36.031147,
-            "trades": 1528,
+            "pnl_pct": -82.891322,
+            "hold_pct": -36.240609,
+            "trades": 1529,
             "pnl_by_fee": {
-              "best": -82.817934,
-              "cb_maker": -99.962617,
-              "cb_taker": -99.999921,
-              "robinhood": -99.999963
+              "best": -82.891322,
+              "cb_maker": -99.962925,
+              "cb_taker": -99.999922,
+              "robinhood": -99.999964
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -103.15,
-                "roi": -0.066887,
+                "pnl": -103.6675,
+                "roi": -0.0672,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -64.0375,
-                "roi": -0.042605,
+                "pnl": -64.541875,
+                "roi": -0.042927,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -110.6,
-                "roi": -0.071373,
+                "pnl": -111.12,
+                "roi": -0.071685,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -95.7,
-                "roi": -0.062357,
+                "pnl": -96.215,
+                "roi": -0.062672,
                 "breakeven": 0.515
               }
             }
@@ -25066,22 +25090,46 @@
                 "robinhood": -110.6,
                 "polymarket": -95.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.3958,
+              "pnl": -82.891,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -82.891,
+                "cb_maker": -99.963,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": -103.67,
+                "kalshi_maker": -64.54,
+                "robinhood": -111.12,
+                "polymarket": -96.22
+              }
             }
           ]
         },
         "coin_flip": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
-            "hits": 1468,
-            "hit_rate": 0.492617,
-            "ci_low": 0.474688,
-            "ci_high": 0.510566,
+            "candles": 2981,
+            "calls": 2981,
+            "hits": 1469,
+            "hit_rate": 0.492788,
+            "ci_low": 0.474861,
+            "ci_high": 0.510733,
             "coverage": 1.0,
-            "p_vs_50": 0.789884,
+            "p_vs_50": 0.784525,
             "mean_abs_pct_error": null,
             "pnl_pct": -81.672035,
-            "hold_pct": -36.031147,
+            "hold_pct": -36.240609,
             "trades": 1502,
             "pnl_by_fee": {
               "best": -81.672035,
@@ -25090,30 +25138,30 @@
               "robinhood": -99.999951
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -74.15,
-                "roi": -0.048082,
+                "pnl": -73.6675,
+                "roi": -0.047753,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -35.0375,
-                "roi": -0.023311,
+                "pnl": -34.541875,
+                "roi": -0.022974,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -81.6,
-                "roi": -0.052659,
+                "pnl": -81.12,
+                "roi": -0.052331,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -66.7,
-                "roi": -0.043461,
+                "pnl": -66.215,
+                "roi": -0.043131,
                 "breakeven": 0.515
               }
             }
@@ -33086,54 +33134,78 @@
                 "robinhood": -81.6,
                 "polymarket": -66.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.5625,
+              "pnl": -81.672,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -81.672,
+                "cb_maker": -99.956,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": -73.67,
+                "kalshi_maker": -34.54,
+                "robinhood": -81.12,
+                "polymarket": -66.22
+              }
             }
           ]
         },
         "always_up": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1415,
-            "hit_rate": 0.474832,
-            "ci_low": 0.456947,
-            "ci_high": 0.492783,
+            "hit_rate": 0.474673,
+            "ci_low": 0.456791,
+            "ci_high": 0.49262,
             "coverage": 1.0,
-            "p_vs_50": 0.997,
+            "p_vs_50": 0.997159,
             "mean_abs_pct_error": null,
-            "pnl_pct": -36.031147,
-            "hold_pct": -36.031147,
+            "pnl_pct": -36.240609,
+            "hold_pct": -36.240609,
             "trades": 1,
             "pnl_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -127.15,
-                "roi": -0.08245,
+                "pnl": -127.6675,
+                "roi": -0.082758,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -88.0375,
-                "roi": -0.058573,
+                "pnl": -88.541875,
+                "roi": -0.058889,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -134.6,
-                "roi": -0.086861,
+                "pnl": -135.12,
+                "roi": -0.087167,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -119.7,
-                "roi": -0.077996,
+                "pnl": -120.215,
+                "roi": -0.078305,
                 "breakeven": 0.515
               }
             }
@@ -41106,22 +41178,46 @@
                 "robinhood": -134.6,
                 "polymarket": -119.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4479,
+              "pnl": -36.241,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": -127.67,
+                "kalshi_maker": -88.54,
+                "robinhood": -135.12,
+                "polymarket": -120.22
+              }
             }
           ]
         },
         "kronos_rev": {
           "summary": {
-            "candles": 2980,
-            "calls": 1482,
-            "hits": 773,
-            "hit_rate": 0.521592,
-            "ci_low": 0.496137,
-            "ci_high": 0.546937,
-            "coverage": 0.497315,
-            "p_vs_50": 0.048208,
+            "candles": 2981,
+            "calls": 1483,
+            "hits": 774,
+            "hit_rate": 0.521915,
+            "ci_low": 0.496468,
+            "ci_high": 0.547249,
+            "coverage": 0.497484,
+            "p_vs_50": 0.045717,
             "mean_abs_pct_error": null,
             "pnl_pct": -68.514398,
-            "hold_pct": -36.031147,
+            "hold_pct": -36.240609,
             "trades": 1048,
             "pnl_by_fee": {
               "best": -68.514398,
@@ -41130,30 +41226,30 @@
               "robinhood": -99.995936
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": 6.065,
-                "roi": 0.007908,
+                "pnl": 6.5475,
+                "roi": 0.008531,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 25.51625,
-                "roi": 0.034136,
+                "pnl": 26.011875,
+                "roi": 0.034776,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": 2.36,
-                "roi": 0.003062,
+                "pnl": 2.84,
+                "roi": 0.003683,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 9.77,
-                "roi": 0.012801,
+                "pnl": 10.255,
+                "roi": 0.013427,
                 "breakeven": 0.515
               }
             }
@@ -49126,54 +49222,78 @@
                 "robinhood": 2.36,
                 "polymarket": 9.77
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.6222,
+              "pnl": -68.514,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -68.514,
+                "cb_maker": -99.53,
+                "cb_taker": -99.993,
+                "robinhood": -99.996
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": 6.55,
+                "kalshi_maker": 26.01,
+                "robinhood": 2.84,
+                "polymarket": 10.26
+              }
             }
           ]
         },
         "snapback": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
-            "hits": 1541,
-            "hit_rate": 0.517114,
-            "ci_low": 0.499162,
-            "ci_high": 0.535022,
+            "candles": 2981,
+            "calls": 2981,
+            "hits": 1542,
+            "hit_rate": 0.517276,
+            "ci_low": 0.499327,
+            "ci_high": 0.535181,
             "coverage": 1.0,
-            "p_vs_50": 0.030847,
+            "p_vs_50": 0.029614,
             "mean_abs_pct_error": null,
-            "pnl_pct": -82.500518,
-            "hold_pct": -36.031147,
-            "trades": 1529,
+            "pnl_pct": -82.518017,
+            "hold_pct": -36.240609,
+            "trades": 1530,
             "pnl_by_fee": {
-              "best": -82.500518,
-              "cb_maker": -99.962079,
-              "cb_taker": -99.99992,
+              "best": -82.518017,
+              "cb_maker": -99.962268,
+              "cb_taker": -99.999921,
               "robinhood": -99.999963
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -1.15,
-                "roi": -0.000746,
+                "pnl": -0.6675,
+                "roi": -0.000433,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 37.9625,
-                "roi": 0.025257,
+                "pnl": 38.458125,
+                "roi": 0.025578,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -8.6,
-                "roi": -0.00555,
+                "pnl": -8.12,
+                "roi": -0.005238,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 6.3,
-                "roi": 0.004105,
+                "pnl": 6.785,
+                "roi": 0.00442,
                 "breakeven": 0.515
               }
             }
@@ -57146,22 +57266,46 @@
                 "robinhood": -8.6,
                 "polymarket": 6.3
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.6042,
+              "pnl": -82.518,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -82.518,
+                "cb_maker": -99.962,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": -0.67,
+                "kalshi_maker": 38.46,
+                "robinhood": -8.12,
+                "polymarket": 6.78
+              }
             }
           ]
         },
         "strict": {
           "summary": {
-            "candles": 2980,
+            "candles": 2981,
             "calls": 169,
             "hits": 90,
             "hit_rate": 0.532544,
             "ci_low": 0.457433,
             "ci_high": 0.606209,
-            "coverage": 0.056711,
+            "coverage": 0.056692,
             "p_vs_50": 0.198733,
             "mean_abs_pct_error": null,
             "pnl_pct": -25.528908,
-            "hold_pct": -36.031147,
+            "hold_pct": -36.240609,
             "trades": 168,
             "pnl_by_fee": {
               "best": -25.528908,
@@ -57170,10 +57314,10 @@
               "robinhood": -82.276956
             },
             "hold_by_fee": {
-              "best": -36.031147,
-              "cb_maker": -36.287278,
-              "cb_taker": -36.54341,
-              "robinhood": -36.575426
+              "best": -36.240609,
+              "cb_maker": -36.495902,
+              "cb_taker": -36.751195,
+              "robinhood": -36.783106
             },
             "bets": {
               "kalshi_taker": {
@@ -65166,34 +65310,58 @@
                 "robinhood": 2.12,
                 "polymarket": 2.96
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": null,
+              "pnl": -25.529,
+              "hold": -36.241,
+              "pnl_f": {
+                "best": -25.529,
+                "cb_maker": -62.046,
+                "cb_taker": -80.709,
+                "robinhood": -82.277
+              },
+              "hold_f": {
+                "best": -36.241,
+                "cb_maker": -36.496,
+                "cb_taker": -36.751,
+                "robinhood": -36.783
+              },
+              "bet_f": {
+                "kalshi_taker": 2.54,
+                "kalshi_maker": 4.76,
+                "robinhood": 2.12,
+                "polymarket": 2.96
+              }
             }
           ]
         }
       },
       "kronos_vs": {
         "momentum": {
-          "edge_pp": 2.17,
-          "p_value": 0.0526
+          "edge_pp": 2.21,
+          "p_value": 0.0498
         },
         "coin_flip": {
           "edge_pp": 1.2,
-          "p_value": 0.1856
+          "p_value": 0.1851
         },
         "always_up": {
-          "edge_pp": 2.98,
-          "p_value": 0.0132
+          "edge_pp": 3.01,
+          "p_value": 0.0123
         },
         "kronos_rev": {
-          "edge_pp": -1.7,
-          "p_value": 0.8516
+          "edge_pp": -1.71,
+          "p_value": 0.8535
         },
         "snapback": {
           "edge_pp": -1.25,
-          "p_value": 0.824
+          "p_value": 0.8235
         },
         "strict": {
-          "edge_pp": -2.79,
-          "p_value": 0.7595
+          "edge_pp": -2.77,
+          "p_value": 0.758
         }
       },
       "calibration": [
@@ -65249,12 +65417,12 @@
           "bin": "90-100%",
           "lo": 0.9,
           "hi": 1.0,
-          "stated": 0.943032,
-          "calls": 653,
-          "hits": 326,
-          "actual": 0.499234,
-          "ci_low": 0.461001,
-          "ci_high": 0.537477,
+          "stated": 0.943119,
+          "calls": 654,
+          "hits": 327,
+          "actual": 0.5,
+          "ci_low": 0.461791,
+          "ci_high": 0.538209,
           "verdict": "overconfident"
         }
       ]
@@ -65263,49 +65431,49 @@
       "models": {
         "kronos": {
           "summary": {
-            "candles": 2980,
-            "calls": 2590,
-            "hits": 1347,
-            "hit_rate": 0.520077,
-            "ci_low": 0.500821,
-            "ci_high": 0.539274,
-            "coverage": 0.869128,
-            "p_vs_50": 0.020499,
-            "mean_abs_pct_error": 0.299706,
-            "pnl_pct": -73.620903,
-            "hold_pct": -30.166179,
-            "trades": 1281,
+            "candles": 2981,
+            "calls": 2591,
+            "hits": 1348,
+            "hit_rate": 0.520262,
+            "ci_low": 0.50101,
+            "ci_high": 0.539455,
+            "coverage": 0.869171,
+            "p_vs_50": 0.019566,
+            "mean_abs_pct_error": 0.299606,
+            "pnl_pct": -73.647283,
+            "hold_pct": -30.294542,
+            "trades": 1282,
             "pnl_by_fee": {
-              "best": -73.620903,
-              "cb_maker": -99.845391,
-              "cb_taker": -99.999112,
-              "robinhood": -99.999535
+              "best": -73.647283,
+              "cb_maker": -99.846164,
+              "cb_taker": -99.99912,
+              "robinhood": -99.999539
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": 6.675,
-                "roi": 0.00498,
+                "pnl": 7.1575,
+                "roi": 0.005338,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 40.66875,
-                "roi": 0.031132,
+                "pnl": 41.164375,
+                "roi": 0.031499,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": 0.2,
-                "roi": 0.000149,
+                "pnl": 0.68,
+                "roi": 0.000505,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 13.15,
-                "roi": 0.009859,
+                "pnl": 13.635,
+                "roi": 0.010218,
                 "breakeven": 0.515
               }
             }
@@ -73278,54 +73446,78 @@
                 "robinhood": 0.2,
                 "polymarket": 13.15
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4643,
+              "pnl": -73.647,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -73.647,
+                "cb_maker": -99.846,
+                "cb_taker": -99.999,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": 7.16,
+                "kalshi_maker": 41.16,
+                "robinhood": 0.68,
+                "polymarket": 13.63
+              }
             }
           ]
         },
         "momentum": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1412,
-            "hit_rate": 0.473826,
-            "ci_low": 0.455943,
-            "ci_high": 0.491775,
+            "hit_rate": 0.473667,
+            "ci_low": 0.455788,
+            "ci_high": 0.491613,
             "coverage": 1.0,
-            "p_vs_50": 0.997866,
+            "p_vs_50": 0.997983,
             "mean_abs_pct_error": null,
-            "pnl_pct": -82.698516,
-            "hold_pct": -30.166179,
-            "trades": 1570,
+            "pnl_pct": -82.747588,
+            "hold_pct": -30.294542,
+            "trades": 1571,
             "pnl_by_fee": {
-              "best": -82.698516,
-              "cb_maker": -99.968194,
-              "cb_taker": -99.999943,
+              "best": -82.747588,
+              "cb_maker": -99.968412,
+              "cb_taker": -99.999944,
               "robinhood": -99.999974
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -130.15,
-                "roi": -0.084395,
+                "pnl": -130.6675,
+                "roi": -0.084702,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -91.0375,
-                "roi": -0.060569,
+                "pnl": -91.541875,
+                "roi": -0.060884,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -137.6,
-                "roi": -0.088797,
+                "pnl": -138.12,
+                "roi": -0.089103,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -122.7,
-                "roi": -0.07995,
+                "pnl": -123.215,
+                "roi": -0.080259,
                 "breakeven": 0.515
               }
             }
@@ -81298,54 +81490,78 @@
                 "robinhood": -137.6,
                 "polymarket": -122.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.5417,
+              "pnl": -82.748,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -82.748,
+                "cb_maker": -99.968,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": -130.67,
+                "kalshi_maker": -91.54,
+                "robinhood": -138.12,
+                "polymarket": -123.22
+              }
             }
           ]
         },
         "coin_flip": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
-            "hits": 1472,
-            "hit_rate": 0.49396,
-            "ci_low": 0.476028,
-            "ci_high": 0.511907,
+            "candles": 2981,
+            "calls": 2981,
+            "hits": 1473,
+            "hit_rate": 0.494129,
+            "ci_low": 0.476201,
+            "ci_high": 0.512073,
             "coverage": 1.0,
-            "p_vs_50": 0.745203,
+            "p_vs_50": 0.739253,
             "mean_abs_pct_error": null,
-            "pnl_pct": -81.802553,
-            "hold_pct": -30.166179,
-            "trades": 1527,
+            "pnl_pct": -81.820751,
+            "hold_pct": -30.294542,
+            "trades": 1528,
             "pnl_by_fee": {
-              "best": -81.802553,
-              "cb_maker": -99.960248,
-              "cb_taker": -99.999915,
+              "best": -81.820751,
+              "cb_maker": -99.960447,
+              "cb_taker": -99.999916,
               "robinhood": -99.999961
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -70.15,
-                "roi": -0.045488,
+                "pnl": -69.6675,
+                "roi": -0.04516,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -31.0375,
-                "roi": -0.02065,
+                "pnl": -30.541875,
+                "roi": -0.020313,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -77.6,
-                "roi": -0.050077,
+                "pnl": -77.12,
+                "roi": -0.049751,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -62.7,
-                "roi": -0.040855,
+                "pnl": -62.215,
+                "roi": -0.040525,
                 "breakeven": 0.515
               }
             }
@@ -89318,54 +89534,78 @@
                 "robinhood": -77.6,
                 "polymarket": -62.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.5417,
+              "pnl": -81.821,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -81.821,
+                "cb_maker": -99.96,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": -69.67,
+                "kalshi_maker": -30.54,
+                "robinhood": -77.12,
+                "polymarket": -62.22
+              }
             }
           ]
         },
         "always_up": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1435,
-            "hit_rate": 0.481544,
-            "ci_low": 0.463639,
-            "ci_high": 0.499496,
+            "hit_rate": 0.481382,
+            "ci_low": 0.463481,
+            "ci_high": 0.499331,
             "coverage": 1.0,
-            "p_vs_50": 0.97805,
+            "p_vs_50": 0.978975,
             "mean_abs_pct_error": null,
-            "pnl_pct": -30.166179,
-            "hold_pct": -30.166179,
+            "pnl_pct": -30.294542,
+            "hold_pct": -30.294542,
             "trades": 1,
             "pnl_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -107.15,
-                "roi": -0.069481,
+                "pnl": -107.6675,
+                "roi": -0.069793,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -68.0375,
-                "roi": -0.045267,
+                "pnl": -68.541875,
+                "roi": -0.045587,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -114.6,
-                "roi": -0.073955,
+                "pnl": -115.12,
+                "roi": -0.074265,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -99.7,
-                "roi": -0.064964,
+                "pnl": -100.215,
+                "roi": -0.065278,
                 "breakeven": 0.515
               }
             }
@@ -97338,54 +97578,78 @@
                 "robinhood": -114.6,
                 "polymarket": -99.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4688,
+              "pnl": -30.295,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": -107.67,
+                "kalshi_maker": -68.54,
+                "robinhood": -115.12,
+                "polymarket": -100.22
+              }
             }
           ]
         },
         "kronos_rev": {
           "summary": {
-            "candles": 2980,
-            "calls": 1465,
-            "hits": 788,
-            "hit_rate": 0.537884,
-            "ci_low": 0.512288,
-            "ci_high": 0.563282,
-            "coverage": 0.491611,
-            "p_vs_50": 0.001866,
+            "candles": 2981,
+            "calls": 1466,
+            "hits": 789,
+            "hit_rate": 0.538199,
+            "ci_low": 0.512612,
+            "ci_high": 0.563587,
+            "coverage": 0.491781,
+            "p_vs_50": 0.001721,
             "mean_abs_pct_error": null,
-            "pnl_pct": -68.489723,
-            "hold_pct": -30.166179,
-            "trades": 1071,
+            "pnl_pct": -68.521233,
+            "hold_pct": -30.294542,
+            "trades": 1072,
             "pnl_by_fee": {
-              "best": -68.489723,
-              "cb_maker": -99.571122,
-              "cb_taker": -99.994263,
-              "robinhood": -99.996658
+              "best": -68.521233,
+              "cb_maker": -99.573266,
+              "cb_taker": -99.994314,
+              "robinhood": -99.99669
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": 29.8625,
-                "roi": 0.039389,
+                "pnl": 30.345,
+                "roi": 0.039998,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 49.090625,
-                "roi": 0.066437,
+                "pnl": 49.58625,
+                "roi": 0.067062,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": 26.2,
-                "roi": 0.034392,
+                "pnl": 26.68,
+                "roi": 0.034998,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 33.525,
-                "roi": 0.044435,
+                "pnl": 34.01,
+                "roi": 0.045047,
                 "breakeven": 0.515
               }
             }
@@ -105358,54 +105622,78 @@
                 "robinhood": 26.2,
                 "polymarket": 33.52
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4286,
+              "pnl": -68.521,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -68.521,
+                "cb_maker": -99.573,
+                "cb_taker": -99.994,
+                "robinhood": -99.997
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": 30.35,
+                "kalshi_maker": 49.59,
+                "robinhood": 26.68,
+                "polymarket": 34.01
+              }
             }
           ]
         },
         "snapback": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
-            "hits": 1568,
-            "hit_rate": 0.526174,
-            "ci_low": 0.508225,
-            "ci_high": 0.544057,
+            "candles": 2981,
+            "calls": 2981,
+            "hits": 1569,
+            "hit_rate": 0.526333,
+            "ci_low": 0.508387,
+            "ci_high": 0.544212,
             "coverage": 1.0,
-            "p_vs_50": 0.002134,
+            "p_vs_50": 0.002017,
             "mean_abs_pct_error": null,
-            "pnl_pct": -82.557229,
-            "hold_pct": -30.166179,
-            "trades": 1571,
+            "pnl_pct": -82.574672,
+            "hold_pct": -30.294542,
+            "trades": 1572,
             "pnl_by_fee": {
-              "best": -82.557229,
-              "cb_maker": -99.968063,
-              "cb_taker": -99.999943,
+              "best": -82.574672,
+              "cb_maker": -99.968223,
+              "cb_taker": -99.999944,
               "robinhood": -99.999974
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": 25.85,
-                "roi": 0.016762,
+                "pnl": 26.3325,
+                "roi": 0.017069,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 64.9625,
-                "roi": 0.043221,
+                "pnl": 65.458125,
+                "roi": 0.043536,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": 18.4,
-                "roi": 0.011874,
+                "pnl": 18.88,
+                "roi": 0.01218,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 33.3,
-                "roi": 0.021698,
+                "pnl": 33.785,
+                "roi": 0.022007,
                 "breakeven": 0.515
               }
             }
@@ -113378,22 +113666,46 @@
                 "robinhood": 18.4,
                 "polymarket": 33.3
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4583,
+              "pnl": -82.575,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -82.575,
+                "cb_maker": -99.968,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": 26.33,
+                "kalshi_maker": 65.46,
+                "robinhood": 18.88,
+                "polymarket": 33.78
+              }
             }
           ]
         },
         "strict": {
           "summary": {
-            "candles": 2980,
+            "candles": 2981,
             "calls": 115,
             "hits": 64,
             "hit_rate": 0.556522,
             "ci_low": 0.465356,
             "ci_high": 0.644033,
-            "coverage": 0.038591,
+            "coverage": 0.038578,
             "p_vs_50": 0.112707,
             "mean_abs_pct_error": null,
             "pnl_pct": -12.630358,
-            "hold_pct": -30.166179,
+            "hold_pct": -30.294542,
             "trades": 120,
             "pnl_by_fee": {
               "best": -12.630358,
@@ -113402,10 +113714,10 @@
               "robinhood": -68.664289
             },
             "hold_by_fee": {
-              "best": -30.166179,
-              "cb_maker": -30.445794,
-              "cb_taker": -30.725408,
-              "robinhood": -30.76036
+              "best": -30.294542,
+              "cb_maker": -30.573643,
+              "cb_taker": -30.852744,
+              "robinhood": -30.887631
             },
             "bets": {
               "kalshi_taker": {
@@ -121398,34 +121710,58 @@
                 "robinhood": 4.2,
                 "polymarket": 4.78
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": null,
+              "pnl": -12.63,
+              "hold": -30.295,
+              "pnl_f": {
+                "best": -12.63,
+                "cb_maker": -46.015,
+                "cb_taker": -66.708,
+                "robinhood": -68.664
+              },
+              "hold_f": {
+                "best": -30.295,
+                "cb_maker": -30.574,
+                "cb_taker": -30.853,
+                "robinhood": -30.888
+              },
+              "bet_f": {
+                "kalshi_taker": 4.49,
+                "kalshi_maker": 6.0,
+                "robinhood": 4.2,
+                "polymarket": 4.78
+              }
             }
           ]
         }
       },
       "kronos_vs": {
         "momentum": {
-          "edge_pp": 4.63,
+          "edge_pp": 4.66,
           "p_value": 0.0003
         },
         "coin_flip": {
           "edge_pp": 2.61,
-          "p_value": 0.0259
+          "p_value": 0.0258
         },
         "always_up": {
-          "edge_pp": 3.85,
-          "p_value": 0.002
+          "edge_pp": 3.89,
+          "p_value": 0.0019
         },
         "kronos_rev": {
-          "edge_pp": -1.78,
-          "p_value": 0.8625
+          "edge_pp": -1.79,
+          "p_value": 0.8643
         },
         "snapback": {
           "edge_pp": -0.61,
-          "p_value": 0.6752
+          "p_value": 0.6746
         },
         "strict": {
-          "edge_pp": -3.64,
-          "p_value": 0.7792
+          "edge_pp": -3.63,
+          "p_value": 0.7781
         }
       },
       "calibration": [
@@ -121481,12 +121817,12 @@
           "bin": "90-100%",
           "lo": 0.9,
           "hi": 1.0,
-          "stated": 0.941121,
-          "calls": 642,
-          "hits": 345,
-          "actual": 0.537383,
-          "ci_low": 0.498706,
-          "ci_high": 0.575616,
+          "stated": 0.941058,
+          "calls": 643,
+          "hits": 346,
+          "actual": 0.538103,
+          "ci_low": 0.499455,
+          "ci_high": 0.576297,
           "verdict": "overconfident"
         }
       ]
@@ -121495,15 +121831,15 @@
       "models": {
         "kronos": {
           "summary": {
-            "candles": 2980,
-            "calls": 2589,
-            "hits": 1312,
-            "hit_rate": 0.506759,
-            "ci_low": 0.487505,
-            "ci_high": 0.525993,
-            "coverage": 0.868792,
-            "p_vs_50": 0.245769,
-            "mean_abs_pct_error": 0.331162,
+            "candles": 2981,
+            "calls": 2590,
+            "hits": 1313,
+            "hit_rate": 0.50695,
+            "ci_low": 0.487699,
+            "ci_high": 0.52618,
+            "coverage": 0.868836,
+            "p_vs_50": 0.239665,
+            "mean_abs_pct_error": 0.33107,
             "pnl_pct": -72.347828,
             "hold_pct": -30.617446,
             "trades": 1316,
@@ -121521,23 +121857,23 @@
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -27.8075,
-                "roi": -0.020755,
+                "pnl": -27.325,
+                "roi": -0.020387,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 6.173125,
-                "roi": 0.004727,
+                "pnl": 6.66875,
+                "roi": 0.005105,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -34.28,
-                "roi": -0.025463,
+                "pnl": -33.8,
+                "roi": -0.025097,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -21.335,
-                "roi": -0.016001,
+                "pnl": -20.85,
+                "roi": -0.015631,
                 "breakeven": 0.515
               }
             }
@@ -129510,19 +129846,43 @@
                 "robinhood": -34.28,
                 "polymarket": -21.34
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.5488,
+              "pnl": -72.348,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -72.348,
+                "cb_maker": -99.859,
+                "cb_taker": -99.999,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": -27.32,
+                "kalshi_maker": 6.67,
+                "robinhood": -33.8,
+                "polymarket": -20.85
+              }
             }
           ]
         },
         "momentum": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
-            "hits": 1446,
-            "hit_rate": 0.485235,
-            "ci_low": 0.467321,
-            "ci_high": 0.503187,
+            "candles": 2981,
+            "calls": 2981,
+            "hits": 1447,
+            "hit_rate": 0.485408,
+            "ci_low": 0.467496,
+            "ci_high": 0.503356,
             "coverage": 1.0,
-            "p_vs_50": 0.946523,
+            "p_vs_50": 0.94447,
             "mean_abs_pct_error": null,
             "pnl_pct": -81.729905,
             "hold_pct": -30.617446,
@@ -129541,23 +129901,23 @@
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -96.15,
-                "roi": -0.062348,
+                "pnl": -95.6675,
+                "roi": -0.062014,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -57.0375,
-                "roi": -0.037948,
+                "pnl": -56.541875,
+                "roi": -0.037606,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -103.6,
-                "roi": -0.066856,
+                "pnl": -103.12,
+                "roi": -0.066524,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -88.7,
-                "roi": -0.057796,
+                "pnl": -88.215,
+                "roi": -0.057461,
                 "breakeven": 0.515
               }
             }
@@ -137530,19 +137890,43 @@
                 "robinhood": -103.6,
                 "polymarket": -88.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4479,
+              "pnl": -81.73,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -81.73,
+                "cb_maker": -99.962,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": -95.67,
+                "kalshi_maker": -56.54,
+                "robinhood": -103.12,
+                "polymarket": -88.22
+              }
             }
           ]
         },
         "coin_flip": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1460,
-            "hit_rate": 0.489933,
-            "ci_low": 0.472009,
-            "ci_high": 0.507883,
+            "hit_rate": 0.489769,
+            "ci_low": 0.471848,
+            "ci_high": 0.507716,
             "coverage": 1.0,
-            "p_vs_50": 0.864141,
+            "p_vs_50": 0.868055,
             "mean_abs_pct_error": null,
             "pnl_pct": -82.288754,
             "hold_pct": -30.617446,
@@ -137561,23 +137945,23 @@
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -82.15,
-                "roi": -0.05327,
+                "pnl": -82.6675,
+                "roi": -0.053587,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -43.0375,
-                "roi": -0.028634,
+                "pnl": -43.541875,
+                "roi": -0.02896,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -89.6,
-                "roi": -0.057821,
+                "pnl": -90.12,
+                "roi": -0.058137,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -74.7,
-                "roi": -0.048674,
+                "pnl": -75.215,
+                "roi": -0.048993,
                 "breakeven": 0.515
               }
             }
@@ -145550,19 +145934,43 @@
                 "robinhood": -89.6,
                 "polymarket": -74.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.5,
+              "pnl": -82.289,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -82.289,
+                "cb_maker": -99.952,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": -82.67,
+                "kalshi_maker": -43.54,
+                "robinhood": -90.12,
+                "polymarket": -75.22
+              }
             }
           ]
         },
         "always_up": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1404,
-            "hit_rate": 0.471141,
-            "ci_low": 0.453267,
-            "ci_high": 0.489089,
+            "hit_rate": 0.470983,
+            "ci_low": 0.453113,
+            "ci_high": 0.488928,
             "coverage": 1.0,
-            "p_vs_50": 0.999186,
+            "p_vs_50": 0.999234,
             "mean_abs_pct_error": null,
             "pnl_pct": -30.617446,
             "hold_pct": -30.617446,
@@ -145581,23 +145989,23 @@
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -138.15,
-                "roi": -0.089583,
+                "pnl": -138.6675,
+                "roi": -0.089888,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -99.0375,
-                "roi": -0.065892,
+                "pnl": -99.541875,
+                "roi": -0.066205,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -145.6,
-                "roi": -0.09396,
+                "pnl": -146.12,
+                "roi": -0.094264,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -130.7,
-                "roi": -0.085163,
+                "pnl": -131.215,
+                "roi": -0.08547,
                 "breakeven": 0.515
               }
             }
@@ -153570,18 +153978,42 @@
                 "robinhood": -145.6,
                 "polymarket": -130.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.4167,
+              "pnl": -30.617,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": -138.67,
+                "kalshi_maker": -99.54,
+                "robinhood": -146.12,
+                "polymarket": -131.22
+              }
             }
           ]
         },
         "kronos_rev": {
           "summary": {
-            "candles": 2980,
+            "candles": 2981,
             "calls": 1545,
             "hits": 802,
             "hit_rate": 0.519094,
             "ci_low": 0.494163,
             "ci_high": 0.54393,
-            "coverage": 0.518456,
+            "coverage": 0.518282,
             "p_vs_50": 0.066675,
             "mean_abs_pct_error": null,
             "pnl_pct": -68.092885,
@@ -161590,19 +162022,43 @@
                 "robinhood": -1.4,
                 "polymarket": 6.32
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.625,
+              "pnl": -68.093,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -68.093,
+                "cb_maker": -99.654,
+                "cb_taker": -99.996,
+                "robinhood": -99.998
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": 2.46,
+                "kalshi_maker": 22.74,
+                "robinhood": -1.4,
+                "polymarket": 6.32
+              }
             }
           ]
         },
         "snapback": {
           "summary": {
-            "candles": 2980,
-            "calls": 2980,
+            "candles": 2981,
+            "calls": 2981,
             "hits": 1534,
-            "hit_rate": 0.514765,
-            "ci_low": 0.496813,
-            "ci_high": 0.532679,
+            "hit_rate": 0.514592,
+            "ci_low": 0.496644,
+            "ci_high": 0.532504,
             "coverage": 1.0,
-            "p_vs_50": 0.053477,
+            "p_vs_50": 0.05553,
             "mean_abs_pct_error": null,
             "pnl_pct": -82.573378,
             "hold_pct": -30.617446,
@@ -161621,23 +162077,23 @@
             },
             "bets": {
               "kalshi_taker": {
-                "pnl": -8.15,
-                "roi": -0.005285,
+                "pnl": -8.6675,
+                "roi": -0.005619,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 30.9625,
-                "roi": 0.0206,
+                "pnl": 30.458125,
+                "roi": 0.020258,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -15.6,
-                "roi": -0.010067,
+                "pnl": -16.12,
+                "roi": -0.010399,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -0.7,
-                "roi": -0.000456,
+                "pnl": -1.215,
+                "roi": -0.000791,
                 "breakeven": 0.515
               }
             }
@@ -169610,18 +170066,42 @@
                 "robinhood": -15.6,
                 "polymarket": -0.7
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": 0.5521,
+              "pnl": -82.573,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -82.573,
+                "cb_maker": -99.964,
+                "cb_taker": -100.0,
+                "robinhood": -100.0
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": -8.67,
+                "kalshi_maker": 30.46,
+                "robinhood": -16.12,
+                "polymarket": -1.22
+              }
             }
           ]
         },
         "strict": {
           "summary": {
-            "candles": 2980,
+            "candles": 2981,
             "calls": 93,
             "hits": 58,
             "hit_rate": 0.623656,
             "ci_low": 0.522134,
             "ci_high": 0.715367,
-            "coverage": 0.031208,
+            "coverage": 0.031198,
             "p_vs_50": 0.00854,
             "mean_abs_pct_error": null,
             "pnl_pct": -11.076783,
@@ -177630,6 +178110,30 @@
                 "robinhood": 9.64,
                 "polymarket": 10.11
               }
+            },
+            {
+              "t": 1796937300,
+              "hit": null,
+              "pnl": -11.077,
+              "hold": -30.617,
+              "pnl_f": {
+                "best": -11.077,
+                "cb_maker": -40.465,
+                "cb_taker": -60.205,
+                "robinhood": -62.163
+              },
+              "hold_f": {
+                "best": -30.617,
+                "cb_maker": -30.895,
+                "cb_taker": -31.173,
+                "robinhood": -31.208
+              },
+              "bet_f": {
+                "kalshi_taker": 9.87,
+                "kalshi_maker": 11.09,
+                "robinhood": 9.64,
+                "polymarket": 10.11
+              }
             }
           ]
         }
@@ -177637,27 +178141,27 @@
       "kronos_vs": {
         "momentum": {
           "edge_pp": 2.15,
-          "p_value": 0.0545
+          "p_value": 0.0543
         },
         "coin_flip": {
-          "edge_pp": 1.68,
-          "p_value": 0.1051
+          "edge_pp": 1.72,
+          "p_value": 0.1004
         },
         "always_up": {
-          "edge_pp": 3.56,
-          "p_value": 0.004
+          "edge_pp": 3.6,
+          "p_value": 0.0037
         },
         "kronos_rev": {
-          "edge_pp": -1.23,
-          "p_value": 0.7787
+          "edge_pp": -1.21,
+          "p_value": 0.7752
         },
         "snapback": {
-          "edge_pp": -0.8,
-          "p_value": 0.7244
+          "edge_pp": -0.76,
+          "p_value": 0.7154
         },
         "strict": {
-          "edge_pp": -11.69,
-          "p_value": 0.9888
+          "edge_pp": -11.67,
+          "p_value": 0.9887
         }
       },
       "calibration": [
@@ -177690,11 +178194,11 @@
           "lo": 0.7,
           "hi": 0.8,
           "stated": 0.7,
-          "calls": 672,
-          "hits": 353,
-          "actual": 0.525298,
-          "ci_low": 0.487505,
-          "ci_high": 0.562803,
+          "calls": 673,
+          "hits": 354,
+          "actual": 0.526003,
+          "ci_low": 0.488237,
+          "ci_high": 0.563474,
           "verdict": "overconfident"
         },
         {
@@ -177727,34 +178231,34 @@
       "models": {
         "kronos": {
           "summary": {
-            "candles": 8940,
-            "calls": 7775,
-            "hits": 3969,
-            "hit_rate": 0.510482,
-            "ci_low": 0.499368,
-            "ci_high": 0.521586,
-            "coverage": 0.869687,
-            "p_vs_50": 0.03226,
-            "mean_abs_pct_error": 0.309772,
+            "candles": 8943,
+            "calls": 7778,
+            "hits": 3972,
+            "hit_rate": 0.510671,
+            "ci_low": 0.499559,
+            "ci_high": 0.521773,
+            "coverage": 0.869731,
+            "p_vs_50": 0.029902,
+            "mean_abs_pct_error": 0.309697,
             "bets": {
               "kalshi_taker": {
-                "pnl": -54.5625,
-                "roi": -0.013561,
+                "pnl": -53.115,
+                "roi": -0.013196,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 47.484375,
-                "roi": 0.012109,
+                "pnl": 48.97125,
+                "roi": 0.012483,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -74.0,
-                "roi": -0.018303,
+                "pnl": -72.56,
+                "roi": -0.01794,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -35.125,
-                "roi": -0.008772,
+                "pnl": -33.67,
+                "roi": -0.008406,
                 "breakeven": 0.515
               }
             }
@@ -177763,34 +178267,34 @@
         },
         "momentum": {
           "summary": {
-            "candles": 8940,
-            "calls": 8940,
-            "hits": 4297,
-            "hit_rate": 0.480649,
-            "ci_low": 0.470302,
-            "ci_high": 0.491012,
+            "candles": 8943,
+            "calls": 8943,
+            "hits": 4298,
+            "hit_rate": 0.480599,
+            "ci_low": 0.470255,
+            "ci_high": 0.490961,
             "coverage": 1.0,
-            "p_vs_50": 0.999874,
+            "p_vs_50": 0.999878,
             "mean_abs_pct_error": null,
             "bets": {
               "kalshi_taker": {
-                "pnl": -329.45,
-                "roi": -0.07121,
+                "pnl": -330.0025,
+                "roi": -0.071306,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -212.1125,
-                "roi": -0.047041,
+                "pnl": -212.625625,
+                "roi": -0.047139,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -351.8,
-                "roi": -0.075675,
+                "pnl": -352.36,
+                "roi": -0.07577,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -307.1,
-                "roi": -0.066701,
+                "pnl": -307.645,
+                "roi": -0.066797,
                 "breakeven": 0.515
               }
             }
@@ -177799,34 +178303,34 @@
         },
         "coin_flip": {
           "summary": {
-            "candles": 8940,
-            "calls": 8940,
-            "hits": 4400,
-            "hit_rate": 0.49217,
-            "ci_low": 0.481812,
-            "ci_high": 0.502535,
+            "candles": 8943,
+            "calls": 8943,
+            "hits": 4402,
+            "hit_rate": 0.492229,
+            "ci_low": 0.481872,
+            "ci_high": 0.502591,
             "coverage": 1.0,
-            "p_vs_50": 0.930653,
+            "p_vs_50": 0.929199,
             "mean_abs_pct_error": null,
             "bets": {
               "kalshi_taker": {
-                "pnl": -226.45,
-                "roi": -0.048947,
+                "pnl": -226.0025,
+                "roi": -0.048834,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -109.1125,
-                "roi": -0.024198,
+                "pnl": -108.625625,
+                "roi": -0.024082,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -248.8,
-                "roi": -0.053519,
+                "pnl": -248.36,
+                "roi": -0.053407,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -204.1,
-                "roi": -0.04433,
+                "pnl": -203.645,
+                "roi": -0.044216,
                 "breakeven": 0.515
               }
             }
@@ -177835,34 +178339,34 @@
         },
         "always_up": {
           "summary": {
-            "candles": 8940,
-            "calls": 8940,
+            "candles": 8943,
+            "calls": 8943,
             "hits": 4254,
-            "hit_rate": 0.475839,
-            "ci_low": 0.465499,
-            "ci_high": 0.4862,
+            "hit_rate": 0.475679,
+            "ci_low": 0.465341,
+            "ci_high": 0.486038,
             "coverage": 1.0,
             "p_vs_50": 0.999998,
             "mean_abs_pct_error": null,
             "bets": {
               "kalshi_taker": {
-                "pnl": -372.45,
-                "roi": -0.080504,
+                "pnl": -374.0025,
+                "roi": -0.080813,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": -255.1125,
-                "roi": -0.056577,
+                "pnl": -256.625625,
+                "roi": -0.056894,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -394.8,
-                "roi": -0.084925,
+                "pnl": -396.36,
+                "roi": -0.085232,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": -350.1,
-                "roi": -0.076041,
+                "pnl": -351.645,
+                "roi": -0.076351,
                 "breakeven": 0.515
               }
             }
@@ -177871,34 +178375,34 @@
         },
         "kronos_rev": {
           "summary": {
-            "candles": 8940,
-            "calls": 4492,
-            "hits": 2363,
-            "hit_rate": 0.526046,
-            "ci_low": 0.511428,
-            "ci_high": 0.54062,
-            "coverage": 0.502461,
-            "p_vs_50": 0.00024,
+            "candles": 8943,
+            "calls": 4494,
+            "hits": 2365,
+            "hit_rate": 0.526257,
+            "ci_low": 0.511642,
+            "ci_high": 0.540827,
+            "coverage": 0.502516,
+            "p_vs_50": 0.000215,
             "mean_abs_pct_error": null,
             "bets": {
               "kalshi_taker": {
-                "pnl": 38.39,
-                "roi": 0.016515,
+                "pnl": 39.355,
+                "roi": 0.016922,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 97.3475,
-                "roi": 0.042967,
+                "pnl": 98.33875,
+                "roi": 0.043385,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": 27.16,
-                "roi": 0.011628,
+                "pnl": 28.12,
+                "roi": 0.012033,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 49.62,
-                "roi": 0.021449,
+                "pnl": 50.59,
+                "roi": 0.021859,
                 "breakeven": 0.515
               }
             }
@@ -177907,34 +178411,34 @@
         },
         "snapback": {
           "summary": {
-            "candles": 8940,
-            "calls": 8940,
-            "hits": 4643,
-            "hit_rate": 0.519351,
-            "ci_low": 0.508988,
-            "ci_high": 0.529698,
+            "candles": 8943,
+            "calls": 8943,
+            "hits": 4645,
+            "hit_rate": 0.519401,
+            "ci_low": 0.509039,
+            "ci_high": 0.529745,
             "coverage": 1.0,
-            "p_vs_50": 0.000126,
+            "p_vs_50": 0.000122,
             "mean_abs_pct_error": null,
             "bets": {
               "kalshi_taker": {
-                "pnl": 16.55,
-                "roi": 0.003577,
+                "pnl": 16.9975,
+                "roi": 0.003673,
                 "breakeven": 0.5175
               },
               "kalshi_maker": {
-                "pnl": 133.8875,
-                "roi": 0.029693,
+                "pnl": 134.374375,
+                "roi": 0.029791,
                 "breakeven": 0.504375
               },
               "robinhood": {
-                "pnl": -5.8,
-                "roi": -0.001248,
+                "pnl": -5.36,
+                "roi": -0.001153,
                 "breakeven": 0.52
               },
               "polymarket": {
-                "pnl": 38.9,
-                "roi": 0.008449,
+                "pnl": 39.355,
+                "roi": 0.008545,
                 "breakeven": 0.515
               }
             }
@@ -177943,13 +178447,13 @@
         },
         "strict": {
           "summary": {
-            "candles": 8940,
+            "candles": 8943,
             "calls": 377,
             "hits": 212,
             "hit_rate": 0.562334,
             "ci_low": 0.511876,
             "ci_high": 0.611535,
-            "coverage": 0.04217,
+            "coverage": 0.042156,
             "p_vs_50": 0.007747,
             "mean_abs_pct_error": null,
             "bets": {
@@ -177980,28 +178484,28 @@
       },
       "kronos_vs": {
         "momentum": {
-          "edge_pp": 2.98,
+          "edge_pp": 3.01,
           "p_value": 0.0001
         },
         "coin_flip": {
-          "edge_pp": 1.83,
-          "p_value": 0.0091
+          "edge_pp": 1.84,
+          "p_value": 0.0087
         },
         "always_up": {
-          "edge_pp": 3.46,
+          "edge_pp": 3.5,
           "p_value": 0.0
         },
         "kronos_rev": {
           "edge_pp": -1.56,
-          "p_value": 0.9518
+          "p_value": 0.9521
         },
         "snapback": {
-          "edge_pp": -0.89,
-          "p_value": 0.8738
+          "edge_pp": -0.87,
+          "p_value": 0.87
         },
         "strict": {
-          "edge_pp": -5.19,
-          "p_value": 0.9762
+          "edge_pp": -5.17,
+          "p_value": 0.9758
         }
       },
       "calibration": [
@@ -178034,11 +178538,11 @@
           "lo": 0.7,
           "hi": 0.8,
           "stated": 0.7,
-          "calls": 2032,
-          "hits": 1039,
-          "actual": 0.511319,
-          "ci_low": 0.489583,
-          "ci_high": 0.533012,
+          "calls": 2033,
+          "hits": 1040,
+          "actual": 0.511559,
+          "ci_low": 0.489829,
+          "ci_high": 0.533246,
           "verdict": "overconfident"
         },
         {
@@ -178057,12 +178561,12 @@
           "bin": "90-100%",
           "lo": 0.9,
           "hi": 1.0,
-          "stated": 0.941349,
-          "calls": 1942,
-          "hits": 1020,
-          "actual": 0.525232,
-          "ci_low": 0.502994,
-          "ci_high": 0.54737,
+          "stated": 0.941358,
+          "calls": 1944,
+          "hits": 1022,
+          "actual": 0.52572,
+          "ci_low": 0.503494,
+          "ci_high": 0.547845,
           "verdict": "overconfident"
         }
       ]
@@ -178071,15 +178575,15 @@
   "recent": [
     {
       "coin": "BTC-USD",
-      "t": 1796937300,
-      "last_close": 47415.79,
+      "t": 1796938200,
+      "last_close": 47260.53,
       "actual_close": null,
-      "pred_close": 47355.585938,
+      "pred_close": 47167.273438,
       "kronos": "down",
       "conf": 1.0,
       "kronos_correct": null,
       "pct_error": null,
-      "momentum": "up",
+      "momentum": "down",
       "momentum_correct": null,
       "coin_flip": "down",
       "coin_flip_correct": null,
@@ -178088,29 +178592,12 @@
     },
     {
       "coin": "ETH-USD",
-      "t": 1796937300,
-      "last_close": 1463.45,
+      "t": 1796938200,
+      "last_close": 1460.76,
       "actual_close": null,
-      "pred_close": 1460.727295,
-      "kronos": "down",
-      "conf": 0.9,
-      "kronos_correct": null,
-      "pct_error": null,
-      "momentum": "up",
-      "momentum_correct": null,
-      "coin_flip": "down",
-      "coin_flip_correct": null,
-      "always_up": "up",
-      "always_up_correct": null
-    },
-    {
-      "coin": "SOL-USD",
-      "t": 1796937300,
-      "last_close": 58.81,
-      "actual_close": null,
-      "pred_close": 58.777088,
-      "kronos": "down",
-      "conf": 0.7,
+      "pred_close": 1460.845459,
+      "kronos": "skip",
+      "conf": 0.5,
       "kronos_correct": null,
       "pct_error": null,
       "momentum": "down",
@@ -178119,6 +178606,74 @@
       "coin_flip_correct": null,
       "always_up": "up",
       "always_up_correct": null
+    },
+    {
+      "coin": "SOL-USD",
+      "t": 1796938200,
+      "last_close": 58.81,
+      "actual_close": null,
+      "pred_close": 58.796631,
+      "kronos": "skip",
+      "conf": 0.5,
+      "kronos_correct": null,
+      "pct_error": null,
+      "momentum": "down",
+      "momentum_correct": null,
+      "coin_flip": "up",
+      "coin_flip_correct": null,
+      "always_up": "up",
+      "always_up_correct": null
+    },
+    {
+      "coin": "BTC-USD",
+      "t": 1796937300,
+      "last_close": 47415.79,
+      "actual_close": 47260.53,
+      "pred_close": 47355.585938,
+      "kronos": "down",
+      "conf": 1.0,
+      "kronos_correct": 1,
+      "pct_error": 0.20113,
+      "momentum": "up",
+      "momentum_correct": 0,
+      "coin_flip": "down",
+      "coin_flip_correct": 1,
+      "always_up": "up",
+      "always_up_correct": 0
+    },
+    {
+      "coin": "ETH-USD",
+      "t": 1796937300,
+      "last_close": 1463.45,
+      "actual_close": 1460.76,
+      "pred_close": 1460.727295,
+      "kronos": "down",
+      "conf": 0.9,
+      "kronos_correct": 1,
+      "pct_error": -0.00224,
+      "momentum": "up",
+      "momentum_correct": 0,
+      "coin_flip": "down",
+      "coin_flip_correct": 1,
+      "always_up": "up",
+      "always_up_correct": 0
+    },
+    {
+      "coin": "SOL-USD",
+      "t": 1796937300,
+      "last_close": 58.81,
+      "actual_close": 58.81,
+      "pred_close": 58.777088,
+      "kronos": "down",
+      "conf": 0.7,
+      "kronos_correct": 1,
+      "pct_error": -0.05596,
+      "momentum": "down",
+      "momentum_correct": 1,
+      "coin_flip": "up",
+      "coin_flip_correct": 0,
+      "always_up": "up",
+      "always_up_correct": 0
     },
     {
       "coin": "BTC-USD",
@@ -179547,97 +180102,46 @@
       "coin_flip_correct": 1,
       "always_up": "up",
       "always_up_correct": 1
-    },
-    {
-      "coin": "BTC-USD",
-      "t": 1796911200,
-      "last_close": 48119.2,
-      "actual_close": 48200.68,
-      "pred_close": 48146.601562,
-      "kronos": "up",
-      "conf": 0.6,
-      "kronos_correct": 1,
-      "pct_error": -0.11219,
-      "momentum": "up",
-      "momentum_correct": 1,
-      "coin_flip": "down",
-      "coin_flip_correct": 0,
-      "always_up": "up",
-      "always_up_correct": 1
-    },
-    {
-      "coin": "ETH-USD",
-      "t": 1796911200,
-      "last_close": 1469.71,
-      "actual_close": 1468.99,
-      "pred_close": 1471.565186,
-      "kronos": "up",
-      "conf": 0.6,
-      "kronos_correct": 0,
-      "pct_error": 0.1753,
-      "momentum": "down",
-      "momentum_correct": 1,
-      "coin_flip": "down",
-      "coin_flip_correct": 1,
-      "always_up": "up",
-      "always_up_correct": 0
-    },
-    {
-      "coin": "SOL-USD",
-      "t": 1796911200,
-      "last_close": 60.17,
-      "actual_close": 60.24,
-      "pred_close": 60.355171,
-      "kronos": "up",
-      "conf": 1.0,
-      "kronos_correct": 1,
-      "pct_error": 0.19119,
-      "momentum": "down",
-      "momentum_correct": 0,
-      "coin_flip": "up",
-      "coin_flip_correct": 1,
-      "always_up": "up",
-      "always_up_correct": 1
     }
   ],
   "kalshi": {
-    "windows": 8804,
-    "settled": 8801,
+    "windows": 8807,
+    "settled": 8804,
     "coins": {
       "BTC-USD": {
-        "windows": 2934,
-        "kronos_calls": 2556,
-        "kronos_hits": 1264,
-        "kronos_hit": 0.494523,
+        "windows": 2935,
+        "kronos_calls": 2557,
+        "kronos_hits": 1265,
+        "kronos_hit": 0.49472,
         "kronos_ci": [
-          0.475163,
-          0.513899
+          0.475364,
+          0.514093
         ],
-        "crowd_calls": 2934,
-        "crowd_hit": 0.606339,
-        "brier_kronos": 0.327185,
-        "brier_crowd": 0.233589,
+        "crowd_calls": 2935,
+        "crowd_hit": 0.606474,
+        "brier_kronos": 0.327073,
+        "brier_crowd": 0.233579,
         "follow": {
-          "kalshi_taker": -75.130403,
-          "kalshi_maker": -43.927851,
-          "robinhood": -84.647,
-          "polymarket": -69.677857
+          "kalshi_taker": -74.697728,
+          "kalshi_maker": -43.482182,
+          "robinhood": -84.217,
+          "polymarket": -69.244192
         },
         "value": {
-          "kalshi_taker": -76.189819,
-          "kalshi_maker": -49.330364,
-          "robinhood": -83.208,
-          "polymarket": -70.044941
+          "kalshi_taker": -75.757144,
+          "kalshi_maker": -48.884695,
+          "robinhood": -82.778,
+          "polymarket": -69.611276
         },
-        "value_bets": 2236,
+        "value_bets": 2237,
         "rev": {
-          "kalshi_taker": -30.308184,
-          "kalshi_maker": -12.540546,
-          "robinhood": -35.818,
-          "polymarket": -27.21652
+          "kalshi_taker": -29.875509,
+          "kalshi_maker": -12.094877,
+          "robinhood": -35.388,
+          "polymarket": -26.782855
         },
-        "rev_bets": 1460,
-        "rev_hits": 732,
+        "rev_bets": 1461,
+        "rev_hits": 733,
         "strict": {
           "kalshi_taker": -0.53567,
           "kalshi_maker": 1.516082,
@@ -179646,42 +180150,42 @@
         },
         "strict_bets": 167,
         "strict_hits": 87,
-        "avg_price": 0.50764
+        "avg_price": 0.507656
       },
       "ETH-USD": {
-        "windows": 2933,
-        "kronos_calls": 2547,
-        "kronos_hits": 1302,
-        "kronos_hit": 0.51119,
+        "windows": 2934,
+        "kronos_calls": 2548,
+        "kronos_hits": 1303,
+        "kronos_hit": 0.511381,
         "kronos_ci": [
-          0.491774,
-          0.530572
+          0.491969,
+          0.530759
         ],
-        "crowd_calls": 2926,
-        "crowd_hit": 0.611757,
-        "brier_kronos": 0.310975,
-        "brier_crowd": 0.23181,
+        "crowd_calls": 2927,
+        "crowd_hit": 0.611548,
+        "brier_kronos": 0.310873,
+        "brier_crowd": 0.231848,
         "follow": {
-          "kalshi_taker": -24.837189,
-          "kalshi_maker": 6.171703,
-          "robinhood": -34.432,
-          "polymarket": -19.23091
+          "kalshi_taker": -24.274241,
+          "kalshi_maker": 6.74744,
+          "robinhood": -33.872,
+          "polymarket": -18.663187
         },
         "value": {
-          "kalshi_taker": -11.035967,
-          "kalshi_maker": 16.293906,
-          "robinhood": -16.761,
-          "polymarket": -4.663158
+          "kalshi_taker": -10.473019,
+          "kalshi_maker": 16.869643,
+          "robinhood": -16.201,
+          "polymarket": -4.095435
         },
-        "value_bets": 2193,
+        "value_bets": 2194,
         "rev": {
-          "kalshi_taker": -8.836727,
-          "kalshi_maker": 8.626818,
-          "robinhood": -14.272,
-          "polymarket": -5.763195
+          "kalshi_taker": -8.273779,
+          "kalshi_maker": 9.202555,
+          "robinhood": -13.712,
+          "polymarket": -5.195472
         },
-        "rev_bets": 1436,
-        "rev_hits": 741,
+        "rev_bets": 1437,
+        "rev_hits": 742,
         "strict": {
           "kalshi_taker": 1.964841,
           "kalshi_maker": 3.33371,
@@ -179690,34 +180194,34 @@
         },
         "strict_bets": 112,
         "strict_hits": 61,
-        "avg_price": 0.504708
+        "avg_price": 0.504675
       },
       "SOL-USD": {
-        "windows": 2934,
-        "kronos_calls": 2547,
-        "kronos_hits": 1256,
-        "kronos_hit": 0.493129,
+        "windows": 2935,
+        "kronos_calls": 2548,
+        "kronos_hits": 1257,
+        "kronos_hit": 0.493328,
         "kronos_ci": [
-          0.473738,
-          0.512541
+          0.47394,
+          0.512736
         ],
-        "crowd_calls": 2922,
-        "crowd_hit": 0.595825,
-        "brier_kronos": 0.321571,
-        "brier_crowd": 0.233731,
+        "crowd_calls": 2923,
+        "crowd_hit": 0.595621,
+        "brier_kronos": 0.321492,
+        "brier_crowd": 0.233772,
         "follow": {
-          "kalshi_taker": -67.934262,
-          "kalshi_maker": -37.067815,
-          "robinhood": -77.719,
-          "polymarket": -62.276822
+          "kalshi_taker": -67.361195,
+          "kalshi_maker": -36.482049,
+          "robinhood": -77.149,
+          "polymarket": -61.698724
         },
         "value": {
-          "kalshi_taker": -58.42334,
-          "kalshi_maker": -35.797682,
-          "robinhood": -62.133,
-          "polymarket": -52.013675
+          "kalshi_taker": -57.850273,
+          "kalshi_maker": -35.211916,
+          "robinhood": -61.563,
+          "polymarket": -51.435577
         },
-        "value_bets": 2218,
+        "value_bets": 2219,
         "rev": {
           "kalshi_taker": -30.79712,
           "kalshi_maker": -12.27428,
@@ -179734,42 +180238,42 @@
         },
         "strict_bets": 90,
         "strict_hits": 51,
-        "avg_price": 0.503643
+        "avg_price": 0.503606
       },
       "ALL": {
-        "windows": 8801,
-        "kronos_calls": 7650,
-        "kronos_hits": 3822,
-        "kronos_hit": 0.499608,
+        "windows": 8804,
+        "kronos_calls": 7653,
+        "kronos_hits": 3825,
+        "kronos_hit": 0.499804,
         "kronos_ci": [
-          0.488406,
-          0.51081
+          0.488605,
+          0.511004
         ],
-        "crowd_calls": 8782,
-        "crowd_hit": 0.604646,
-        "brier_kronos": 0.319911,
-        "brier_crowd": 0.233043,
+        "crowd_calls": 8785,
+        "crowd_hit": 0.604553,
+        "brier_kronos": 0.319814,
+        "brier_crowd": 0.233067,
         "follow": {
-          "kalshi_taker": -167.901854,
-          "kalshi_maker": -74.823964,
-          "robinhood": -196.798,
-          "polymarket": -151.185589
+          "kalshi_taker": -166.333164,
+          "kalshi_maker": -73.216791,
+          "robinhood": -195.238,
+          "polymarket": -149.606103
         },
         "value": {
-          "kalshi_taker": -145.649125,
-          "kalshi_maker": -68.83414,
-          "robinhood": -162.102,
-          "polymarket": -126.721774
+          "kalshi_taker": -144.080435,
+          "kalshi_maker": -67.226967,
+          "robinhood": -160.542,
+          "polymarket": -125.142288
         },
-        "value_bets": 6647,
+        "value_bets": 6650,
         "rev": {
-          "kalshi_taker": -69.942031,
-          "kalshi_maker": -16.188008,
-          "robinhood": -86.65,
-          "polymarket": -60.274127
+          "kalshi_taker": -68.946408,
+          "kalshi_maker": -15.166602,
+          "robinhood": -85.66,
+          "polymarket": -59.27274
         },
-        "rev_bets": 4419,
-        "rev_hits": 2229,
+        "rev_bets": 4421,
+        "rev_hits": 2231,
         "strict": {
           "kalshi_taker": 4.573501,
           "kalshi_maker": 9.100875,
@@ -179778,10 +180282,49 @@
         },
         "strict_bets": 369,
         "strict_hits": 199,
-        "avg_price": 0.505333
+        "avg_price": 0.505315
       }
     },
     "recent": [
+      {
+        "t": 1796937300,
+        "coin": "SOL-USD",
+        "yes_bid": 0.59,
+        "yes_ask": 0.6,
+        "mid": 0.595,
+        "dir": "down",
+        "p_up": 0.3,
+        "result": "no",
+        "price": 0.41,
+        "pnl": 0.573,
+        "value_bet": true
+      },
+      {
+        "t": 1796937300,
+        "coin": "ETH-USD",
+        "yes_bid": 0.58,
+        "yes_ask": 0.59,
+        "mid": 0.585,
+        "dir": "down",
+        "p_up": 0.1,
+        "result": "no",
+        "price": 0.42,
+        "pnl": 0.563,
+        "value_bet": true
+      },
+      {
+        "t": 1796937300,
+        "coin": "BTC-USD",
+        "yes_bid": 0.45,
+        "yes_ask": 0.46,
+        "mid": 0.455,
+        "dir": "down",
+        "p_up": 0.0,
+        "result": "no",
+        "price": 0.55,
+        "pnl": 0.433,
+        "value_bet": true
+      },
       {
         "t": 1796936400,
         "coin": "SOL-USD",
@@ -180521,45 +181064,6 @@
         "result": "no",
         "price": 0.53,
         "pnl": 0.453,
-        "value_bet": true
-      },
-      {
-        "t": 1796919300,
-        "coin": "SOL-USD",
-        "yes_bid": 0.36,
-        "yes_ask": 0.37,
-        "mid": 0.365,
-        "dir": "up",
-        "p_up": 0.7,
-        "result": "no",
-        "price": 0.37,
-        "pnl": -0.386,
-        "value_bet": true
-      },
-      {
-        "t": 1796919300,
-        "coin": "ETH-USD",
-        "yes_bid": 0.38,
-        "yes_ask": 0.39,
-        "mid": 0.385,
-        "dir": "down",
-        "p_up": 0.4,
-        "result": "yes",
-        "price": 0.62,
-        "pnl": -0.636,
-        "value_bet": false
-      },
-      {
-        "t": 1796919300,
-        "coin": "BTC-USD",
-        "yes_bid": 0.44,
-        "yes_ask": 0.45,
-        "mid": 0.445,
-        "dir": "down",
-        "p_up": 0.4,
-        "result": "yes",
-        "price": 0.56,
-        "pnl": -0.577,
         "value_bet": true
       }
     ],
@@ -186341,19 +186845,19 @@
         "strict_polymarket": 5.33
       },
       {
-        "t": 1796936400,
-        "follow_kalshi_taker": -167.9,
-        "follow_kalshi_maker": -74.82,
-        "follow_robinhood": -196.8,
-        "follow_polymarket": -151.19,
-        "value_kalshi_taker": -145.65,
-        "value_kalshi_maker": -68.83,
-        "value_robinhood": -162.1,
-        "value_polymarket": -126.72,
-        "rev_kalshi_taker": -69.94,
-        "rev_kalshi_maker": -16.19,
-        "rev_robinhood": -86.65,
-        "rev_polymarket": -60.27,
+        "t": 1796937300,
+        "follow_kalshi_taker": -166.33,
+        "follow_kalshi_maker": -73.22,
+        "follow_robinhood": -195.24,
+        "follow_polymarket": -149.61,
+        "value_kalshi_taker": -144.08,
+        "value_kalshi_maker": -67.23,
+        "value_robinhood": -160.54,
+        "value_polymarket": -125.14,
+        "rev_kalshi_taker": -68.95,
+        "rev_kalshi_maker": -15.17,
+        "rev_robinhood": -85.66,
+        "rev_polymarket": -59.27,
         "strict_kalshi_taker": 4.57,
         "strict_kalshi_maker": 9.1,
         "strict_robinhood": 3.23,
@@ -186362,21 +186866,21 @@
     ],
     "now": {
       "BTC-USD": {
-        "t": 1796937300,
-        "yes_bid": 0.45,
-        "yes_ask": 0.46,
+        "t": 1796938200,
+        "yes_bid": 0.52,
+        "yes_ask": 0.53,
         "secs": 83
       },
       "ETH-USD": {
-        "t": 1796937300,
-        "yes_bid": 0.58,
-        "yes_ask": 0.59,
+        "t": 1796938200,
+        "yes_bid": 0.51,
+        "yes_ask": 0.52,
         "secs": 83
       },
       "SOL-USD": {
-        "t": 1796937300,
-        "yes_bid": 0.59,
-        "yes_ask": 0.6,
+        "t": 1796938200,
+        "yes_bid": 0.51,
+        "yes_ask": 0.52,
         "secs": 83
       }
     }
@@ -187213,18 +187717,18 @@
     "rows": [
       {
         "coin": "BTC-USD",
-        "calls": 2596,
-        "hit_rate": 0.504622,
-        "ci_low": 0.485397,
-        "ci_high": 0.523835,
-        "p_vs_50": 0.318806,
+        "calls": 2597,
+        "hit_rate": 0.504813,
+        "ci_low": 0.485591,
+        "ci_high": 0.524022,
+        "p_vs_50": 0.311864,
         "vs_momentum": {
-          "edge_pp": 2.17,
-          "p_value": 0.0526
+          "edge_pp": 2.21,
+          "p_value": 0.0498
         },
         "vs_coin_flip": {
           "edge_pp": 1.2,
-          "p_value": 0.1856
+          "p_value": 0.1851
         },
         "pnl_by_fee": {
           "best": -76.063221,
@@ -187234,85 +187738,85 @@
         },
         "bets": {
           "kalshi_taker": {
-            "pnl": -33.43,
-            "roi": -0.024884,
+            "pnl": -32.9475,
+            "roi": -0.024515,
             "breakeven": 0.5175
           },
           "kalshi_maker": {
-            "pnl": 0.6425,
-            "roi": 0.000491,
+            "pnl": 1.138125,
+            "roi": 0.000869,
             "breakeven": 0.504375
           },
           "robinhood": {
-            "pnl": -39.92,
-            "roi": -0.029572,
+            "pnl": -39.44,
+            "roi": -0.029205,
             "breakeven": 0.52
           },
           "polymarket": {
-            "pnl": -26.94,
-            "roi": -0.02015,
+            "pnl": -26.455,
+            "roi": -0.01978,
             "breakeven": 0.515
           }
         }
       },
       {
         "coin": "ETH-USD",
-        "calls": 2590,
-        "hit_rate": 0.520077,
-        "ci_low": 0.500821,
-        "ci_high": 0.539274,
-        "p_vs_50": 0.020499,
+        "calls": 2591,
+        "hit_rate": 0.520262,
+        "ci_low": 0.50101,
+        "ci_high": 0.539455,
+        "p_vs_50": 0.019566,
         "vs_momentum": {
-          "edge_pp": 4.63,
+          "edge_pp": 4.66,
           "p_value": 0.0003
         },
         "vs_coin_flip": {
           "edge_pp": 2.61,
-          "p_value": 0.0259
+          "p_value": 0.0258
         },
         "pnl_by_fee": {
-          "best": -73.620903,
-          "cb_maker": -99.845391,
-          "cb_taker": -99.999112,
-          "robinhood": -99.999535
+          "best": -73.647283,
+          "cb_maker": -99.846164,
+          "cb_taker": -99.99912,
+          "robinhood": -99.999539
         },
         "bets": {
           "kalshi_taker": {
-            "pnl": 6.675,
-            "roi": 0.00498,
+            "pnl": 7.1575,
+            "roi": 0.005338,
             "breakeven": 0.5175
           },
           "kalshi_maker": {
-            "pnl": 40.66875,
-            "roi": 0.031132,
+            "pnl": 41.164375,
+            "roi": 0.031499,
             "breakeven": 0.504375
           },
           "robinhood": {
-            "pnl": 0.2,
-            "roi": 0.000149,
+            "pnl": 0.68,
+            "roi": 0.000505,
             "breakeven": 0.52
           },
           "polymarket": {
-            "pnl": 13.15,
-            "roi": 0.009859,
+            "pnl": 13.635,
+            "roi": 0.010218,
             "breakeven": 0.515
           }
         }
       },
       {
         "coin": "SOL-USD",
-        "calls": 2589,
-        "hit_rate": 0.506759,
-        "ci_low": 0.487505,
-        "ci_high": 0.525993,
-        "p_vs_50": 0.245769,
+        "calls": 2590,
+        "hit_rate": 0.50695,
+        "ci_low": 0.487699,
+        "ci_high": 0.52618,
+        "p_vs_50": 0.239665,
         "vs_momentum": {
           "edge_pp": 2.15,
-          "p_value": 0.0545
+          "p_value": 0.0543
         },
         "vs_coin_flip": {
-          "edge_pp": 1.68,
-          "p_value": 0.1051
+          "edge_pp": 1.72,
+          "p_value": 0.1004
         },
         "pnl_by_fee": {
           "best": -72.347828,
@@ -187322,29 +187826,29 @@
         },
         "bets": {
           "kalshi_taker": {
-            "pnl": -27.8075,
-            "roi": -0.020755,
+            "pnl": -27.325,
+            "roi": -0.020387,
             "breakeven": 0.5175
           },
           "kalshi_maker": {
-            "pnl": 6.173125,
-            "roi": 0.004727,
+            "pnl": 6.66875,
+            "roi": 0.005105,
             "breakeven": 0.504375
           },
           "robinhood": {
-            "pnl": -34.28,
-            "roi": -0.025463,
+            "pnl": -33.8,
+            "roi": -0.025097,
             "breakeven": 0.52
           },
           "polymarket": {
-            "pnl": -21.335,
-            "roi": -0.016001,
+            "pnl": -20.85,
+            "roi": -0.015631,
             "breakeven": 0.515
           }
         }
       }
     ],
-    "p_differ": 0.483236,
+    "p_differ": 0.483354,
     "best": "ETH-USD"
   }
 }
