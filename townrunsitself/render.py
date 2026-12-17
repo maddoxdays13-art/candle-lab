@@ -63,6 +63,14 @@ def card(text, district, idx, total, size):
 
 
 def tts(text, path):
+    say = shutil.which("say")          # macOS built-in voice: free and much better than espeak
+    if say:
+        aiff = path[:-4] + ".aiff"
+        if subprocess.run([say, "-o", aiff, text], capture_output=True).returncode == 0 and os.path.exists(aiff):
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", aiff, "-ar", "44100", path], capture_output=True)
+            os.remove(aiff)
+            if os.path.exists(path):
+                return True
     exe = shutil.which("espeak-ng") or shutil.which("espeak")
     if not exe:
         return False
