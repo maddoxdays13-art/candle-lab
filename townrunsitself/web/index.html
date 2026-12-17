@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>townrunsitself</title>
+<style>
+  :root{--bg:#0f1420;--panel:#171e2e;--line:#2a3550;--ink:#e8edf7;--mute:#8a96b0;--glow:#ffd36b;--ok:#5ee1a1;--warn:#ff8a5c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr;height:100vh}
+  header{grid-column:1/3;display:flex;gap:16px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;letter-spacing:.5px}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--mute)}
+  .pill b{color:var(--ink)}
+  .bar{width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
+  button:hover{border-color:var(--glow)}
+  button.go{background:var(--glow);color:#1a1a1a;border-color:var(--glow);font-weight:600}
+  #map{padding:10px;min-height:0}
+  svg{width:100%;height:100%}
+  .bld{cursor:pointer}
+  .bld rect.body{fill:var(--panel);stroke:var(--line);stroke-width:2}
+  .bld:hover rect.body,.bld.sel rect.body{stroke:var(--glow)}
+  .bld text{fill:var(--ink);text-anchor:middle;pointer-events:none}
+  .bld .sub{fill:var(--mute);font-size:12px}
+  .road{stroke:var(--line);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+  .pulse{stroke:var(--glow);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--glow));animation:fade 2.2s forwards}
+  @keyframes fade{0%{opacity:1}100%{opacity:0}}
+  aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs div{flex:1;text-align:center;padding:9px;cursor:pointer;color:var(--mute)}
+  .tabs div.on{color:var(--ink);border-bottom:2px solid var(--glow)}
+  .tabs .badge{background:var(--warn);color:#111;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+  .body{overflow:auto;padding:12px;flex:1}
+  .msg{border-left:3px solid var(--line);padding:4px 8px;margin:0 0 8px;white-space:pre-wrap;word-break:break-word}
+  .msg.new{border-color:var(--glow)}
+  .msg small{color:var(--mute);display:block}
+  .card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:var(--bg)}
+  .card h4{margin:0 0 4px;font-size:14px}
+  .card .row{display:flex;gap:8px;margin-top:8px}
+  .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:4px}
+  .agent{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .agent span:last-child{color:var(--mute);text-align:right;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
+  .dot.working{background:var(--glow)}
+  .empty{color:var(--mute);text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>townrunsitself</h1>
+  <span class="pill">Day <b id="day">1</b></span>
+  <span class="pill">LLM <b id="llm">-</b></span>
+  <span class="pill" id="appr"></span>
+  <span class="pill">Spent today <b id="td">$0</b> / <span id="dc"></span><span class="bar"><i id="tdbar"></i></span></span>
+  <span class="pill">Month <b id="mo">$0</b> / <span id="mc"></span><span class="bar"><i id="mobar"></i></span></span>
+  <span class="pill">Revenue <b id="rev">$0</b></span>
+  <span style="flex:1"></span>
+  <button class="go" id="tick">Run a town cycle</button>
+</header>
+<div id="map"><svg id="svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+<aside>
+  <div class="tabs"><div id="t-log" class="on">Message log</div><div id="t-q">Approval<span class="badge" id="qn">0</span></div><div id="t-d">District</div></div>
+  <div class="body" id="body"></div>
+</aside>
+<script>
+const NS="http://www.w3.org/2000/svg", HALL=[500,300], BANK=[500,520];
+let S=null, tab="log", sel=null, lastId=0, allMsgs=[], newIds=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const money=n=>"$"+Number(n).toFixed(2);
+
+function buildMap(){
+  const svg=$("svg"); svg.innerHTML="";
+  const roads=el("g",{},svg); window.pulses=el("g",{},svg);
+  const place=(key,name,x,y,fill)=>{
+    el("line",{x1:HALL[0],y1:HALL[1],x2:x,y2:y,class:"road"},roads);
+    const g=el("g",{class:"bld","data-k":key,transform:`translate(${x-70},${y-45})`},svg);
+    el("polygon",{points:"-8,18 70,-14 148,18",fill:fill||"#ffd36b",opacity:".85"},g);
+    el("rect",{class:"body",x:0,y:18,width:140,height:72,rx:6},g);
+    const t=el("text",{x:70,y:46,"font-size":15,"font-weight":600},g);t.textContent=name;
+    const s=el("text",{x:70,y:68,class:"sub",id:"sub-"+key},g);
+    const d=el("text",{x:70,y:84,class:"sub",id:"ag-"+key},g);
+    g.addEventListener("click",()=>{if(key==="hall"||key==="bank")return;sel=key;tab="d";render()});
+  };
+  for(const [k,d] of Object.entries(S.districts)) place(k,d.name,d.pos[0],d.pos[1]);
+  el("line",{x1:HALL[0],y1:HALL[1],x2:BANK[0],y2:BANK[1],class:"road"},roads);
+  place("hall","Town Hall",HALL[0],HALL[1],"#8ab4ff");
+  place("bank","Bank",BANK[0],BANK[1],"#5ee1a1");
+  $("sub-hall").textContent="Mayor Nova"; $("sub-bank").textContent="Penny";
+}
+
+function pos(key){
+  if(key==="hall")return HALL; if(key==="bank")return BANK;
+  const d=S.districts[key]; return d?d.pos:HALL;
+}
+function pulse(m){
+  const from=m.kind==="directive"?HALL:pos(m.district), to=m.kind==="directive"?pos(m.district==="hall"?"townlog":m.district):HALL;
+  const a=m.district==="bank"?BANK:from, b=m.district==="bank"?HALL:to;
+  el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:"pulse"},window.pulses);
+  setTimeout(()=>window.pulses.firstChild&&window.pulses.removeChild(window.pulses.firstChild),2300);
+}
+
+function render(){
+  if(!S)return;
+  $("day").textContent=S.day; $("llm").textContent=S.llm;
+  $("appr").innerHTML="Approval <b style='color:"+(S.require_approval?"var(--ok)":"var(--warn)")+"'>"+(S.require_approval?"ON":"OFF")+"</b>";
+  const b=S.budget;
+  $("td").textContent=money(b.today); $("dc").textContent=money(b.daily_cap); $("tdbar").style.width=Math.min(100,b.today/b.daily_cap*100)+"%";
+  $("mo").textContent=money(b.month); $("mc").textContent=money(b.monthly_cap); $("mobar").style.width=Math.min(100,b.month/b.monthly_cap*100)+"%";
+  $("rev").textContent=money(b.revenue);
+  for(const [k,d] of Object.entries(S.districts)){
+    const c=d.counts, pend=c.pending_approval||0, pub=c.published||0;
+    $("sub-"+k).textContent=`${pend} pending · ${pub} published`;
+    $("ag-"+k).textContent=d.agents.filter(a=>a.status==="working").length?"working...":"5 agents idle";
+  }
+  document.querySelectorAll(".bld").forEach(g=>g.classList.toggle("sel",g.dataset.k===sel));
+  $("qn").textContent=S.pending.length; $("qn").style.display=S.pending.length?"":"none";
+  ["log","q","d"].forEach(t=>$("t-"+t).classList.toggle("on",tab===t));
+  const body=$("body");
+  if(tab==="log"){
+    body.innerHTML=allMsgs.slice(-80).reverse().map(m=>msgHtml(m)).join("")||'<div class="empty">No messages yet. Run a town cycle.</div>';
+  }else if(tab==="q"){
+    body.innerHTML=S.pending.map(p=>`<div class="card"><h4>${esc(p.title)}</h4>
+      <span class="tag">${esc(p.platform)}</span><span class="tag">${esc(S.districts[p.district].name)}</span><span class="tag">QA ${p.qa_score}</span>
+      <div style="margin-top:6px;white-space:pre-wrap">${esc(p.caption)}</div>
+      <details><summary class="tag" style="cursor:pointer;margin-top:6px">script</summary><div style="white-space:pre-wrap">${esc(p.script)}</div></details>
+      <div class="row"><button class="go" onclick="act(${p.id},'approve')">Approve</button><button onclick="act(${p.id},'reject')">Reject</button></div></div>`).join("")
+      ||'<div class="empty">Nothing waiting for approval.</div>';
+  }else{
+    if(!sel){body.innerHTML='<div class="empty">Click a building on the map.</div>';return}
+    const d=S.districts[sel];
+    body.innerHTML=`<h3 style="margin:0 0 4px">${esc(d.name)}</h3><div style="color:var(--mute);margin-bottom:10px">${esc(d.brief)}</div>
+      <div class="card">pending ${d.counts.pending_approval||0} · approved ${d.counts.approved||0} · published ${d.counts.published||0} · rejected ${d.counts.rejected||0}<br>views ${d.views} <span class="tag">0 until a real platform is connected</span></div>`
+      +d.agents.map(a=>`<div class="agent"><span><i class="dot ${a.status}"></i>${esc(a.name)} <span style="color:var(--mute)">${a.role}</span></span><span title="${esc(a.last_action)}">${esc(a.last_action)||"-"}</span></div>`).join("")
+      +'<h4>Recent messages</h4>'+allMsgs.filter(m=>m.district===sel).slice(-12).reverse().map(msgHtml).join("");
+  }
+}
+const msgHtml=m=>`<div class="msg ${newIds.has(m.id)?"new":""}"><small>${esc(m.sender)} → ${esc(m.recipient)} · ${m.kind}</small>${esc(m.text)}</div>`;
+
+async function poll(){
+  try{
+    const r=await fetch("/api/state?after="+lastId); S=await r.json();
+    if(!$("svg").children.length)buildMap();
+    newIds=new Set();
+    for(const m of S.messages){ if(m.id>lastId){allMsgs.push(m);newIds.add(m.id);lastId=m.id;pulse(m)} }
+    render();
+  }catch(e){}
+}
+async function act(id,a){await fetch(`/api/posts/${id}/${a}`,{method:"POST"});lastId=lastId;poll()}
+$("tick").onclick=async()=>{$("tick").textContent="Running...";await fetch("/api/tick",{method:"POST"});setTimeout(()=>$("tick").textContent="Run a town cycle",1500)};
+$("t-log").onclick=()=>{tab="log";render()};$("t-q").onclick=()=>{tab="q";render()};$("t-d").onclick=()=>{tab="d";render()};
+poll();setInterval(poll,2000);
+</script>
+</body>
+</html>
