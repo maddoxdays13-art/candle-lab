@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
   const [,, outDir, fps, ...times] = process.argv;
-  const words = JSON.parse(fs.readFileSync(path.join(__dirname, 'words.json')));
+  const words = JSON.parse(fs.readFileSync(path.join(__dirname, process.env.WORDS || 'words.json')));
   fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
