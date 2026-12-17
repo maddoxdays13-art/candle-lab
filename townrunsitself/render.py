@@ -16,14 +16,18 @@ PALETTES = {  # (top colour, bottom colour, accent)
     "stories": ((25, 20, 40), (70, 30, 50), (255, 160, 120)),
     "news": ((15, 20, 30), (40, 60, 90), (255, 120, 100)),
 }
-FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"]
+FONTS = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"]
 
 
 def _font(size):
     for f in FONTS:
         if os.path.exists(f):
             return ImageFont.truetype(f, size)
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size)      # Pillow >= 10.1: scalable built-in font
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def _wrap(draw, text, font, width):
@@ -43,7 +47,7 @@ def card(text, district, idx, total, size):
     top, bot, accent = PALETTES.get(district, PALETTES["townlog"])
     t = np.linspace(0, 1, H)[:, None, None]
     grad = np.array(top)[None, None, :] + (np.array(bot) - np.array(top))[None, None, :] * t
-    img = Image.fromarray(np.repeat(grad, W, axis=1).astype("uint8"), "RGB")
+    img = Image.fromarray(np.repeat(grad, W, axis=1).astype("uint8"))
     d = ImageDraw.Draw(img)
     fs = 84 if len(text) < 90 else 68 if len(text) < 170 else 56
     font = _font(fs)

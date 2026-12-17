@@ -1,6 +1,7 @@
 """Town configuration. Safe defaults: mock LLM, dry-run publishing, human approval on, spend caps on."""
 import os
 from dataclasses import dataclass, field
+from typing import Optional
 
 BRAND = "townrunsitself"
 PLATFORMS = ("youtube", "tiktok", "instagram")
@@ -48,7 +49,7 @@ class Config:
         "claude-haiku-5-5": (1.0, 5.0),
         "claude-sonnet-5-5": (3.0, 15.0),
     })
-    seed: int | None = None
+    seed: Optional[int] = None
     out_dir: str = os.path.join(os.path.dirname(__file__), "out")
 
     @classmethod
