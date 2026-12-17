@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../engine/lib.js"></script>
+<script src="../engine/fx.js"></script>
+<script src="../engine/bg.js"></script>
+<script>
+/* EP 2 "THE GRAY LINE" - all timings come from timeline.json (line anchors), so real voice takes re-time the whole film. */
+window.ready = Promise.resolve(); EPNO = 2;
+const clock = s => { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+let T = {};
+const ELI = (o = {}) => ({ aviator: true, scarf: true, outfit: OUT.eli, ...o });
+const NOAH = (o = {}) => ({ cap: true, outfit: '#e07a2a', ...o });
+const DAD = (o = {}) => ({ buttons: true, beard: true, cap: true, outfit: OUT.dad, ...o });
+const COUR = (o = {}) => ({ hat: true, outfit: '#ff6a2a', ...o });
+const pill = (x, y, label, o) => timer(x, y, label, o);
+
+function hand(t, g1, g2, y = 400, z = .92) { // palm close-up, drawn on screen
+  ctx.save(); ctx.translate(W / 2, y); ctx.scale(z, z); const SK = '#fff';
+  outRR(-90, 205, 180, 190, 28, OUT.eli);
+  [[-128, -205, 46, 175, -.14], [-64, -268, 48, 225, -.04], [4, -280, 48, 236, .02], [70, -250, 46, 205, .11]].forEach(([x, yy, w, h, r]) => { ctx.save(); ctx.translate(x + w / 2, yy + h); ctx.rotate(r); outRR(-w / 2, -h, w, h, 23, SK); ctx.strokeStyle = '#bbb'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-8, -h * .55); ctx.lineTo(8, -h * .55); ctx.stroke(); ctx.restore(); });
+  ctx.save(); ctx.translate(-104, 70); ctx.rotate(-.95); outRR(-26, -120, 52, 150, 26, SK); ctx.restore();
+  outRR(-115, -100, 230, 300, 66, SK);
+  const sh = ctx.createLinearGradient(-115, -100, 115, 200); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(120,120,160,.18)'); ctx.fillStyle = sh; rr(-115, -100, 230, 300, 66); ctx.fill();
+  ctx.strokeStyle = '#aaa'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-72, 14); ctx.quadraticCurveTo(-10, 40, 70, 20); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-62, 138); ctx.quadraticCurveTo(0, 160, 62, 142); ctx.stroke();
+  if (g1 > 0) { ctx.save(); ctx.translate(0, 70); palmLine(g1, t); ctx.restore(); }
+  if (g2 > 0) { ctx.save(); ctx.translate(0, 100); palmLine(g2, t); ctx.restore(); }
+  ctx.restore();
+}
+const darkBG = () => { vgrad(0, 0, W, H, [[0, '#120a2a'], [1, '#2a1244']]); glow(W / 2, 480, 380, 'rgba(120,80,255,A)', .35); };
+
+window.setTimeline = (tl) => {
+  TL = tl; window.DUR = tl.dur; const L = id => TL.lines.find(l => l.id === id), w = (id, n) => L(id).words[n][1];
+  T = { l: id => L(id).start, e: id => L(id).end, n19: w('L06', 11), jump: w('L10', 2), fell: w('L11', 9), ex: w('L12', 0) };
+  const g = T.l('L08'); // the grab
+  KICKS = [T.l('L03'), T.n19, T.l('L07'), g, T.jump, T.fell, T.ex, T.l('L14')];
+  ITEMS = [[.3, 2.0, '+1 LINE', '(palm mark)', '#fff'], [T.n19 + .2, T.n19 + 1.8, '+1 BOY', '(19 seconds)', '#fff'], [T.jump + .1, T.jump + 1.6, '+40 YEARS', '(to Noah)', '#9cff9c'], [T.fell + .2, T.fell + 1.8, '-52 YEARS', '(courier)', '#ff8a8a']];
+  const vt = T.e('L14') + .7; window.CUEOUT = [[.05, 'hit'], [.25, 'chime'], [T.l('L02') - .12, 'whoosh'], [T.l('L03') - .1, 'whoosh'], [T.l('L03') + 1.3, 'ping'], [T.l('L06') - .1, 'whoosh'], [T.n19, 'ping'], [T.l('L07') + .15, 'truck'], [T.l('L07') + 1.4, 'horn'], [T.l('L08'), 'hit'], [T.l('L08') + .05, 'whoosh'], [T.jump, 'zap'], [T.jump + .85, 'chime'], [T.l('L11') - .1, 'whoosh'], [T.fell, 'drop'], [T.fell + .8, 'hit'], [T.ex + .45, 'scratch'], [T.ex + 1.3, 'hit'], [T.l('L14'), 'heart'], [T.l('L14') + .9, 'heart'], [vt, 'whoosh']];
+  for (let q = T.n19; q < T.l('L08'); q += .6) CUEOUT.push([q, 'tick']); for (let q = T.l('L14'); q < vt + 6; q += 1) CUEOUT.push([q, 'tick']); for (let q = 4.8; q < 10; q += 1) CUEOUT.push([q, 'tick']);
+  const hold = (a, b) => ({ a, b });
+  const S = (a, b, chipName, fn) => SHOTS.push({ a, b, chip: chipName, fn });
+  SHOTS = [];
+  S(0, T.l('L02'), 'THE LINE', sPalm1);
+  S(T.l('L02'), T.l('L03'), 'THE MORNING', sBed);
+  S(T.l('L03'), T.l('L04'), 'DAD', sKitchenA);
+  S(T.l('L04'), T.l('L06'), 'BREAKFAST', sKitchenB);
+  S(T.l('L06'), T.l('L07'), 'THE CROSSWALK', sStreetA);
+  S(T.l('L07'), T.l('L08'), 'THE TRUCK', sStreetB);
+  S(T.l('L08'), T.l('L10'), 'THE GRAB', sStreetC);
+  S(T.l('L10'), T.l('L11'), 'THE JUMP', sStreetD);
+  S(T.l('L11'), T.l('L12'), 'THE COST', sStreetE);
+  S(T.l('L12'), T.l('L14'), 'THE LINES', sPalm2);
+  S(T.l('L14'), T.e('L14') + .7, 'STILL DROPPING', sStreetF);
+  S(T.e('L14') + .7, 999, 'YOUR CALL', sVote);
+};
+const truckX = t => t < T.l('L08') - .5 ? -300 + eio(prog(t, T.l('L07') + .3, T.l('L08') - .5)) * 500 : 200 + (t - (T.l('L08') - .5)) * 1150;
+const noahSec = t => Math.max(2, 19 - (t - T.n19) * (17 / (T.l('L08') - T.n19)));
+
+/* 1. hook: palm with the gray line */
+function sPalm1(t) { darkBG(); const k = prog(t, 0, T.l('L02')); ctx.save(); ctx.translate(0, -20 * k); hand(t, 1, 0, 420, .95 + .08 * k); ctx.restore(); vignette(.5);
+  ctx.save(); ctx.globalAlpha = ease(prog(t, .2, .5)) * (1 - prog(t, 1.7, 2.0)); fillRR(W / 2 - 118, 640, 236, 38, 19, 'rgba(14,20,52,.95)'); txt('YOU VOTED A · SAVE DAD', W / 2, 660, 15, '#ffd23f'); ctx.restore(); }
+/* 2. Eli in bed, looking at his palm */
+function sBed(t, k) { camera(t, [840, 470, 1.15], [945, 450, 1.5], T.l('L02'), T.l('L03')); bedroom(t, 'dawn');
+  layer(1, () => { const br = Math.sin(t * 2) * 1.5; const e = stick(BED.px - 40, 705 + br, .62, ELI({ flip: true, eyes: undefined, brow: 'sad', mouth: 'flat', look: -4, arms: [[-10, 8], [118, 10 - 70 * ease(prog(t, T.l('L02') + .3, T.l('L02') + 1)) ]], talk: talk('ELI', t) })); window._eh = e; });
+  bedroomFore(t, Math.sin(t * 2) * 1.5); vignette(.45); grade('rgb(255,225,235)', .25); }
+/* 3. kitchen: Dad's timer */
+function sKitchenA(t) { camera(t, [640, 470, 1.1], [700, 460, 1.35], T.l('L03'), T.l('L04')); kitchen(t);
+  layer(1, () => { const dd = stick(760, 788, .86, DAD({ flip: true, look: -3, mouth: 'smile', arms: [[10, 10], [-12, -10]], talk: talk('DAD', t) }));
+    stick(470, 770, .62, ELI({ look: 4, brow: 'up', talk: talk('ELI', t), arms: [[8, 8], [-8, -8]] }));
+    const p = back(prog(t, T.l('L03') + 1.3, T.l('L03') + 1.8)); pill(760, dd.top - 36, '39y 364d', { color: GREEN, size: 22, scale: p, alpha: p > 0 ? 1 : 0, glow: 14 }); });
+  kitchenFore(t); vignette(.35); }
+/* 4. Dad: "Eat, kid." / Eli: "I'm fine" */
+function sKitchenB(t) { camera(t, [680, 430, 1.3], [640, 430, 1.55], T.l('L04'), T.l('L06')); kitchen(t);
+  layer(1, () => { const dd = stick(760, 788, .86, DAD({ flip: true, look: -3, mouth: 'smile', talk: talk('DAD', t), arms: [[10, 10], [-12, -10]] }));
+    const lie = t > T.l('L05'); stick(470, 770, .62, ELI({ look: 4, brow: lie ? 'sad' : undefined, talk: talk('ELI', t), sweat: lie ? (t * 1.2) % 1 : 0, arms: [[8, 8], [-8, -8]] }));
+    pill(760, dd.top - 36, '39y 364d', { color: GREEN, size: 22, glow: 14 }); });
+  kitchenFore(t); vignette(.35); }
+/* 5. the crosswalk: Noah, 19 seconds */
+function sStreetA(t) { camera(t, [470, 440, 1.05], [560, 440, 1.2], T.l('L06'), T.l('L07')); street(t);
+  layer(1, () => { const wk = prog(t, T.l('L06'), T.l('L06') + 1.6), ex = 130 + ease(wk) * 330;
+    stick(ex, 735, .8, ELI({ walk: t * 9, walkAmp: 1 - ease(wk), look: 4, talk: talk('ELI', t), arms: [[14, 14], [-14, -14]] }));
+    box(636 - 46, 560, 30, 72, '#2a8c96', 8, 4);
+    const n = stick(636, 735, .8, NOAH({ look: 3, mouth: 'flat', arms: [[8, 8], [-8, -8]] }));
+    const a = prog(t, T.n19, T.n19 + .45); pill(636, n.top - 38, clock(noahSec(t)), { scale: back(a), alpha: a > 0 ? 1 : 0, color: RED, size: 22, glow: 24 }); });
+  ext3d('19', W / 2, 520, 150, T.n19 < t ? prog(t, T.n19 + .1, T.n19 + .55) * (1 - prog(t, T.n19 + 1.2, T.n19 + 1.5)) : 0); vignette(.35); }
+/* 6. the truck */
+function sStreetB(t) { const a = T.l('L07'), b = T.l('L08'), k = prog(t, a, b); camera(t, [560, 430, 1.2], [620, 430, 1.5], a, b); street(t);
+  layer(1, () => { stick(470, 735, .8, ELI({ look: 4, eyes: 'wide', brow: 'up', talk: talk('ELI', t), arms: [[10, 8], [-10, -8]] }));
+    const sx = 636, step = ease(prog(t, a + .6, b - .1)); box(sx - 46, 560 + step * 36, 30, 72, '#2a8c96', 8, 4);
+    const n = stick(sx, 735 + step * 36, .8, NOAH({ look: 3, mouth: 'flat', arms: [[8, 8], [-8, -8]] }));
+    pill(sx, n.top - 38, clock(noahSec(t)), { color: RED, size: 22, glow: 30 + Math.sin(t * 20) * 8 }); });
+  layer(1, () => { truck(truckX(t), 805); });
+  tint('rgba(255,0,20,A)', .06 + .06 * Math.abs(Math.sin(t * 12))); vignette(.5); }
+/* 7. the grab */
+function sStreetC(t) { const a = T.l('L08'), b = T.l('L10'), g = ease(prog(t, a - .02, a + .22)); camera(t, [620, 430, 1.5], [660, 430, 1.3], a, b); street(t);
+  layer(1, () => { const nx = 636 + g * 40, ny = 771 - g * 36;
+    const e = stick(470 + g * 58, 735, .8, ELI({ look: 4, eyes: 'wide', brow: 'angry', mouth: 'o', talk: talk('ELI', t), lean: g * 10, arms: [[12 + 80 * g, 0], [-12, -10]] }));
+    box(nx - 46, 560 + (ny - 735) , 30, 72, '#2a8c96', 8, 4);
+    const n = stick(nx, ny, .8, NOAH({ look: -3, eyes: 'wide', mouth: 'o', talk: talk('NOAH', t), rot: -g * .12, arms: [[8, 8], [-8 - 40 * g, -8]] }));
+    const p = prog(t, a, a + .9); if (p > 0 && p < 1) { ctx.strokeStyle = `rgba(255,255,255,${.8 * (1 - p)})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(e.handL[0], e.handL[1], 14 + p * 240, 0, 7); ctx.stroke(); }
+    pill(nx, n.top - 38, t < a + .3 ? '00:00:02' : clock(Math.max(0, 2 - (t - a - .3))), { color: RED, size: 22, glow: 30 }); });
+  layer(1, () => { truck(truckX(t), 805); }); vignette(.4); }
+/* 8. the jump: Noah gets 40 years */
+function sStreetD(t) { const a = T.l('L10'), j = prog(t, T.jump, T.jump + .85); camera(t, [660, 430, 1.3], [680, 430, 1.55], a, T.l('L11')); street(t);
+  layer(1, () => { stick(540, 735, .8, ELI({ look: 4, brow: 'up', mouth: 'smile', talk: talk('ELI', t), arms: [[12, 8], [-10, -8]] }));
+    box(676 - 46, 560, 30, 72, '#2a8c96', 8, 4); const n = stick(676, 735, .8, NOAH({ look: -3, eyes: 'wide', talk: talk('NOAH', t), mouth: 'o', arms: [[8, 8], [-8, -8]] }));
+    let label = '00:00:02', col = RED; if (t >= T.jump) { label = j < 1 ? `${Math.floor(j * 40)}y ${String(Math.floor(R(Math.floor(t * 30)) * 365)).padStart(3, '0')}d` : '40y 000d'; col = j < 1 ? RED : GREEN; }
+    pill(676, n.top - 38, label, { color: col, size: 22, glow: 24 }); });
+  ext3d('40 YEARS', W / 2, 560, 84, prog(t, T.jump + .1, T.jump + .55) * (1 - prog(t, T.jump + 1.3, T.jump + 1.6)));
+  if (t > T.jump + .85 && t < T.jump + 1.4) { ctx.fillStyle = `rgba(24,169,87,${.3 * (1 - prog(t, T.jump + .85, T.jump + 1.4))})`; ctx.fillRect(0, 0, W, H); } vignette(.35); }
+/* 9. the cost: the courier */
+function courier(t, x, sec, label, col, gl) { const wob = Math.sin(t * 6) * (t > T.fell ? .08 : .02);
+  layer(1, () => { bike(x, 770, wob, x * .08); const c = stick(x + 6, 738, .62, COUR({ walk: t * 8, walkAmp: .4, look: 4, eyes: t > T.fell ? 'wide' : undefined, mouth: t > T.fell ? 'o' : 'flat', brow: t > T.fell ? 'sad' : undefined, arms: [[40, 30], [38, 30]], rot: wob * .8 })); pill(x, c.top - 46, label, { color: col, size: 22, glow: gl }); }); }
+function sStreetE(t) { const a = T.l('L11'), b = T.l('L12'), x = 1180 - eio(prog(t, a, b)) * 230; camera(t, [760, 440, 1.3], [900, 440, 1.4], a, b); street(t);
+  layer(1, () => { stick(540, 735, .8, ELI({ look: 4, brow: 'sad', mouth: 'flat', arms: [[8, 6], [-8, -6]] })); box(676 - 46, 560, 30, 72, '#2a8c96', 8, 4); stick(676, 735, .8, NOAH({ look: 0, eyes: undefined, mouth: 'smile', arms: [[8, 8], [-8, -8]] })); });
+  let label = '52y 201d', col = GREEN, gl = 14; if (t >= T.fell) { const p = prog(t, T.fell, T.fell + .8); label = p >= 1 ? '02d 04h 11m' : `${Math.floor(52 * (1 - eio(p)))}y ${String(Math.floor(R(Math.floor(t * 30)) * 365)).padStart(3, '0')}d`; col = RED; gl = 30; }
+  courier(t, x, 0, label, col, gl); ext3d('-52 YEARS', W / 2, 560, 80, prog(t, T.fell + .1, T.fell + .5) * (1 - prog(t, T.fell + 1.3, T.fell + 1.6))); vignette(.4);
+  if (t >= T.fell && t < T.fell + .5) { ctx.fillStyle = `rgba(255,40,40,${.28 * (1 - (t - T.fell) / .5)})`; ctx.fillRect(0, 0, W, H); } }
+/* 10. the second line */
+function sPalm2(t) { darkBG(); const a = T.l('L12'), g2 = prog(t, a + .45, a + 1.3); ctx.save(); const k = prog(t, a, T.l('L14')); hand(t, 1, g2, 400 - 20 * k, .95 + .06 * k); ctx.restore(); vignette(.5);
+  if (t > a + 1.3 && t < a + 1.6) { ctx.fillStyle = `rgba(255,255,255,${.3 * (1 - prog(t, a + 1.3, a + 1.6))})`; ctx.fillRect(0, 0, W, H); }
+  const c = ease(prog(t, T.l('L13'), T.l('L13') + .35)); if (c > 0) { ctx.save(); ctx.globalAlpha = c; ctx.translate(W / 2, 700); ctx.scale(.9 + .1 * c, .9 + .1 * c); fillRR(-225, -48, 450, 96, 14, 'rgba(14,20,52,.95)'); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4; rr(-225, -48, 450, 96, 14); ctx.stroke(); txt('EVERY LINE = A TRADE', 0, -14, 30, '#fff'); txt('EVERY TRADE = A BILL', 0, 22, 30, '#ff8a8a'); ctx.restore(); } }
+/* 11. still dropping */
+function sStreetF(t) { const a = T.l('L14'), b = T.e('L14') + .7, x = 870 - eio(prog(t, a, b)) * 40; camera(t, [900, 430, 1.3], [880, 430, 1.4], a, b); street(t);
+  courier(t, x, 0, clock(2 * 86400 + 4 * 3600 + 11 * 60 - (t - a) * 3600 * 1.7), RED, 36); tint('rgba(255,0,20,A)', .06 + .08 * Math.abs(Math.sin(t * 9))); vignette(.55); }
+/* 12. A/B vote */
+function sVote(t) { const a = T.e('L14') + .7; camera(t, [880, 430, 1.4], [880, 430, 1.45], a, a + 4); street(t); courier(t, 830, 0, clock(2 * 86400 + 4 * 3600 - (t - a) * 3600), RED, 36); tint('rgba(30,10,60,A)', .72);
+  voteCard(t, a + .1, 'SAVE THE COURIER (someone else pays)', 'LET THE CLOCK RUN', 'Comment A or B for Part 3'); }
+</script></body></html>
