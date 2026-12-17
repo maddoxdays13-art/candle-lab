@@ -6,6 +6,7 @@ import re
 
 from .config import BRAND, DISTRICTS, PLATFORMS
 from .render import render_carousel, render_video
+from .stick import BGS, POSES, render_stick
 
 FORMATS = {"memes": "carousel"}                      # everything else is a vertical video
 PLATFORMS_BY_FORMAT = {"video": PLATFORMS, "carousel": ("instagram", "tiktok")}
@@ -20,6 +21,8 @@ SCHEMA = {
     "caption": "1-3 sentences",
     "hashtags": "3-8 tags starting with #",
     "sources": "list of source names/URLs (REQUIRED for news; use for any factual claim)",
+    "characters": "sticks only: 1-3 objects like {\"name\": \"Alex\"}",
+    "skit": "sticks only (replaces scenes): 3-12 beats {who: character name, say: <=25 words, pose: " + "/".join(POSES) + ", react: pose for the others, bg: " + "/".join(BGS) + "}",
 }
 
 
@@ -41,7 +44,8 @@ def qa_check(pkg, recent_titles=()):
     """Rule-based QA. Returns (score 0-10, notes). Score >= 7 passes."""
     score, notes = 10.0, []
     fmt = FORMATS.get(pkg.get("district"), "video")
-    scenes = pkg.get("scenes") or []
+    skit = pkg.get("skit") or []
+    scenes = pkg.get("scenes") or [b.get("say", "") for b in skit]
     text = " ".join([pkg.get("hook", "")] + scenes + [pkg.get("cta", ""), pkg.get("caption", "")]).lower()
 
     def hit(pen, note):
@@ -53,12 +57,24 @@ def qa_check(pkg, recent_titles=()):
     if len(pkg.get("hook", "").split()) > 14 or not pkg.get("hook"):
         hit(2, "hook missing or over 14 words")
     n = len(scenes)
-    if fmt == "video" and not 3 <= n <= 6:
+    if pkg.get("district") == "sticks":
+        names = [c.get("name") for c in pkg.get("characters") or []]
+        if not 1 <= len(names) <= 3 or not all(names):
+            hit(4, "sticks needs 1-3 named characters")
+        if not 3 <= len(skit) <= 12:
+            hit(3, "sticks needs 3-12 skit beats")
+        for b in skit:
+            if b.get("who") not in names or len(b.get("say", "").split()) > 25 or not b.get("say"):
+                hit(2, "each beat needs a known 'who' and a 'say' of at most 25 words")
+                break
+        if any(b.get("pose", "idle") not in POSES or b.get("react", "idle") not in POSES or b.get("bg", "plain") not in BGS for b in skit):
+            hit(1, "unknown pose or bg")
+    elif fmt == "video" and not 3 <= n <= 6:
         hit(2, "video needs 3-6 scenes")
     if fmt == "carousel" and not 2 <= n <= 8:
         hit(2, "carousel needs 2-8 slides")
     words = len((pkg.get("hook", "") + " " + " ".join(scenes) + " " + pkg.get("cta", "")).split())
-    if fmt == "video" and not 35 <= words <= 170:
+    if fmt == "video" and not 35 <= words <= (190 if pkg.get("district") == "sticks" else 170):
         hit(2, f"script is {words} words, want 35-170 (about 15-60 s)")
     if not 10 <= len(pkg.get("title", "")) <= 100:
         hit(1, "title must be 10-100 chars")
@@ -88,6 +104,8 @@ def ingest(town, packages, render=True):
         if d not in DISTRICTS:
             results.append(dict(district=d, ok=False, score=score, notes=notes))
             continue
+        if d == "sticks" and not pkg.get("scenes"):
+            pkg = {**pkg, "scenes": [b["say"] for b in pkg.get("skit", [])]}
         names = {r: town._agent(d, r).name for r in ("researcher", "writer", "producer", "editor", "qa")}
         script = "\n".join([pkg.get("hook", "")] + pkg.get("scenes", []) + [pkg.get("cta", "")])
         send = lambda a, b, kind, text: town.bus.send(names[a], names[b] if b in names else b, d, kind, text)
@@ -110,7 +128,10 @@ def ingest(town, packages, render=True):
         if render:
             stem = os.path.join(town.cfg.out_dir, "media", f"day{town.day_number()}-{d}-{re.sub(r'[^a-z0-9]+', '-', pkg['title'].lower())[:30]}")
             texts = [pkg["hook"]] + pkg["scenes"] + [pkg["cta"]]
-            if fmt == "video":
+            if d == "sticks":
+                path, voiced = render_stick(pkg, stem)
+                media = [path]
+            elif fmt == "video":
                 path, voiced = render_video(texts, d, stem)
                 media = [path]
             else:

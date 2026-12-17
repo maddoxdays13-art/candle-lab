@@ -66,19 +66,25 @@ def card(text, district, idx, total, size):
     return img
 
 
-def tts(text, path):
+MAC_VOICES = ("Samantha", "Alex", "Daniel")
+ESPEAK_VOICES = ("en-us", "en-us+m3", "en-us+f3")
+
+
+def tts(text, path, voice=0):
     say = shutil.which("say")          # macOS built-in voice: free and much better than espeak
     if say:
         aiff = path[:-4] + ".aiff"
-        if subprocess.run([say, "-o", aiff, text], capture_output=True).returncode == 0 and os.path.exists(aiff):
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", aiff, "-ar", "44100", path], capture_output=True)
-            os.remove(aiff)
-            if os.path.exists(path):
-                return True
+        for v in (["-v", MAC_VOICES[voice % 3]], []):      # fall back to the default voice if that one is missing
+            if subprocess.run([say, *v, "-o", aiff, text], capture_output=True).returncode == 0 and os.path.exists(aiff):
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", aiff, "-ar", "44100", path], capture_output=True)
+                os.remove(aiff)
+                if os.path.exists(path):
+                    return True
+                break
     exe = shutil.which("espeak-ng") or shutil.which("espeak")
     if not exe:
         return False
-    r = subprocess.run([exe, "-v", "en-us", "-s", "160", "-w", path, text], capture_output=True)
+    r = subprocess.run([exe, "-v", ESPEAK_VOICES[voice % 3], "-s", "160", "-w", path, text], capture_output=True)
     return r.returncode == 0 and os.path.exists(path)
 
 

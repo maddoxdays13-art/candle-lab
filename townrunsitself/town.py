@@ -22,6 +22,9 @@ class Town:
         backends = {p: ManualBackend(self.cfg.out_dir) for p in PLATFORMS} if self.cfg.free else None
         self.pub = Publisher(self.s, self.bus, self.cfg.require_approval, backends)
         self.agents = build_agents()
+        # the Town Log lane was retired: drop its unposted items and agents
+        self.s.exec("UPDATE posts SET status='rejected' WHERE district='townlog' AND status IN ('pending_approval','approved','ready_to_post')")
+        self.s.exec("DELETE FROM agents WHERE district='townlog'")
         for a in self.agents:
             self.s.exec("INSERT OR IGNORE INTO agents(name,district,role,status,last_action,ts) VALUES(?,?,?,?,?,?)",
                         (a.name, a.district, a.role, "idle", "", time.time()))

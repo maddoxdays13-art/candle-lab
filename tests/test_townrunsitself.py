@@ -141,3 +141,34 @@ def test_real_render_makes_a_vertical_video(tmp_path):
     from townrunsitself.render import render_video
     path, _ = render_video(["Hello town.", "Second line here."], "explainers", str(tmp_path / "v"))
     assert os.path.getsize(path) > 10_000
+
+
+# ---------------- stick figure studio ----------------
+SKIT = dict(district="sticks", idea="x", hook="Every morning I negotiate with my alarm clock.",
+            characters=[{"name": "Alex"}, {"name": "Alarm"}],
+            skit=[dict(who="Alarm", say="Good morning! It is six thirty.", pose="wave", bg="room"),
+                  dict(who="Alex", say="Five more minutes please.", pose="sad"),
+                  dict(who="Alarm", say="You said that five minutes ago.", pose="point"),
+                  dict(who="Alex", say="That was a different five minutes.", pose="think"),
+                  dict(who="Alarm", say="I have no counter to that logic.", pose="shock")],
+            cta="Follow for more stick figure chaos.", title="I negotiate with my alarm clock",
+            caption="Five more minutes is a lifestyle.", hashtags=["#townrunsitself", "#stickfigure", "#funny"], sources=[])
+
+
+def test_sticks_qa_and_queue(tmp_path):
+    assert free.qa_check(SKIT)[0] >= 7
+    assert free.qa_check({**SKIT, "characters": []})[0] < 7
+    bad = {**SKIT, "skit": [{**SKIT["skit"][0], "who": "Nobody"}] + SKIT["skit"][1:]}
+    assert free.qa_check(bad)[0] < 10
+    t = free_town(tmp_path)
+    r = free.ingest(t, [SKIT], render=False)[0]
+    assert r["ok"] and len(r["post_ids"]) == 3            # video lane: all three platforms
+    assert "townlog" not in t.state()["districts"] and "sticks" in t.state()["districts"]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_stick_render_is_a_vertical_video(tmp_path):
+    from townrunsitself.stick import render_stick
+    short = {**SKIT, "skit": SKIT["skit"][:2]}
+    path, _ = render_stick(short, str(tmp_path / "s"))
+    assert os.path.getsize(path) > 20_000

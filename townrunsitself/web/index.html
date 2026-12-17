@@ -97,7 +97,7 @@ function pos(key){
   const d=S.districts[key]; return d?d.pos:HALL;
 }
 function pulse(m){
-  const from=m.kind==="directive"?HALL:pos(m.district), to=m.kind==="directive"?pos(m.district==="hall"?"townlog":m.district):HALL;
+  const from=m.kind==="directive"?HALL:pos(m.district), to=m.kind==="directive"?pos(m.district==="hall"?"sticks":m.district):HALL;
   const a=m.district==="bank"?BANK:from, b=m.district==="bank"?HALL:to;
   el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:"pulse"},window.pulses);
   setTimeout(()=>window.pulses.firstChild&&window.pulses.removeChild(window.pulses.firstChild),2300);
@@ -125,12 +125,12 @@ function render(){
   }else if(tab==="q"){
     const media=p=>{try{return JSON.parse(p.asset_spec).media||[]}catch(e){return[]}};
     const ready=(S.ready||[]).map(p=>`<div class="card" style="border-color:var(--ok)"><h4>Post this by hand: ${esc(p.title)}</h4>
-      <span class="tag">${esc(p.platform)}</span><span class="tag">${esc(S.districts[p.district].name)}</span>
+      <span class="tag">${esc(p.platform)}</span><span class="tag">${esc((S.districts[p.district]||{name:p.district}).name)}</span>
       <div style="margin-top:6px;white-space:pre-wrap">${esc(p.caption)}</div>
       <div style="margin-top:6px">${media(p).map((m,i)=>`<a class="tag" href="/media/${p.id}/${i}" download>download ${i+1}</a>`).join("")}</div>
       <div class="row"><button class="go" onclick="posted(${p.id})">I posted it</button></div></div>`).join("");
     const pend=S.pending.map(p=>`<div class="card"><h4>${esc(p.title)}</h4>
-      <span class="tag">${esc(p.platform)}</span><span class="tag">${esc(S.districts[p.district].name)}</span><span class="tag">QA ${p.qa_score}</span>
+      <span class="tag">${esc(p.platform)}</span><span class="tag">${esc((S.districts[p.district]||{name:p.district}).name)}</span><span class="tag">QA ${p.qa_score}</span>
       <div style="margin-top:6px;white-space:pre-wrap">${esc(p.caption)}</div>
       <details><summary class="tag" style="cursor:pointer;margin-top:6px">script</summary><div style="white-space:pre-wrap">${esc(p.script)}</div></details>
       <div class="row"><button class="go" onclick="act(${p.id},'approve')">Approve</button><button onclick="act(${p.id},'reject')">Reject</button></div></div>`).join("");

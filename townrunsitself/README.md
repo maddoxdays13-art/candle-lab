@@ -1,5 +1,9 @@
 # townrunsitself: free mode (7-day trial)
 
+Lanes: **Stick Figure Studio** (animated skits), **Explainer Studio**, **Meme Works**, **Story House**, **Newsroom**.
+The stick-figure format is `characters` + `skit` beats (see `SCHEMA` in `free.py`); poses: idle, wave, shock, think, point, run, laugh, sad.
+
+
 Costs $0. No API keys. Spending caps are forced to $0 and the town makes no LLM calls.
 Claude Code (your plan) writes the content; the town checks it, renders it, and queues it for **your** approval.
 Nothing is posted automatically: you upload by hand, which also avoids any platform API approval.

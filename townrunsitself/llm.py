@@ -2,8 +2,8 @@
 import random
 
 TOPICS = {
-    "townlog": ["How the mayor split today's budget", "The bank said no to a $40 request", "Two teams argued over a hook",
-                "A draft got rejected by QA", "The town's first day with $0"],
+    "sticks": ["The alarm clock negotiation", "Explaining the internet to a caveman", "The world's worst group project",
+               "A stick figure tries to adult", "Cat vs. stick figure"],
     "explainers": ["Why airplanes leave white lines in the sky", "How a bank actually creates money",
                    "The reason your phone battery degrades", "Why the ocean is salty but rivers aren't",
                    "How GPS knows where you are"],

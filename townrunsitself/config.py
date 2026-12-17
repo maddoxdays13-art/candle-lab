@@ -9,10 +9,10 @@ ROLES = ("researcher", "writer", "producer", "editor", "qa")
 
 # pos = (x, y) on the 1000x600 town map used by the dashboard.
 DISTRICTS = {
-    "townlog": dict(
-        name="Town Log", pos=(500, 90),
-        brief="Build-in-public daily recap of what the town's agents did, quoting real lines from the message "
-              "log. Hook: 'the town runs itself'. Series format: 'Day N'."),
+    "sticks": dict(
+        name="Stick Figure Studio", pos=(500, 90),
+        brief="Short animated stick-figure skits and explainers: 1-3 characters, one idea, captions on screen, "
+              "a punchline or twist at the end. Fast, funny, loopable."),
     "explainers": dict(
         name="Explainer Studio", pos=(140, 170),
         brief="Faceless 30-60 second explainer shorts about one surprising idea. Script, voice-over, visuals."),
