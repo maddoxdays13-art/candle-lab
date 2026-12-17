@@ -209,9 +209,24 @@ function sceneHook(t) { // Dad's timer first
 function sceneBedroom(t) {
   const x0 = world('bedroom', t, T.yest, T.mom, .02, .12, 1.0, 1.14, { cy: 520 });
   const open = prog(t, T.yest + .25, T.yest + .6);
-  ctx.save(); ctx.translate(190, 318); circ(0, 0, 25, '#fff'); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 25, 0, 7); ctx.stroke();
-  if (open < .3) { limb(-13, -1, -5, -1, 3); limb(5, -1, 13, -1, 3); } else { circ(-9, -1, 3.2, INK); circ(9, -1, 3.2, INK); }
-  [-16, -6, 5, 16].forEach((v, i) => limb(v, -21, v + (i - 1.5) * 4, -35 - (i % 2) * 5, 5)); ctx.restore();
+  { const br = Math.sin(t * 2.2) * 1.5, wake = ease(prog(t, T.yest + .2, T.yest + .7)), hx = 222, hy = 268 - wake * 4;
+    ctx.save(); ctx.translate(hx, hy);
+    // pillow dent
+    ctx.fillStyle = 'rgba(20,20,60,.25)'; ctx.beginPath(); ctx.ellipse(0, 26, 52, 12, -.12, 0, 7); ctx.fill();
+    // body under blanket
+    ctx.save(); ctx.translate(-6, 20 + br); ctx.rotate(.05); fillRR(-4, -6, 215, 62, 28, '#2a8c96'); ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-4, -6, 215, 62, 28); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(40, 10); ctx.quadraticCurveTo(120, 2, 190, 12); ctx.stroke();
+    fillRR(6, -8, 30, 64, 13, '#f2b01e'); ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(6, -8, 30, 64, 13); ctx.stroke(); ctx.restore();
+    // head, tilted on the pillow
+    ctx.rotate(-.2);
+    ctx.fillStyle = '#2a1d16'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-30, -6); [[-28, -34], [-16, -22], [-8, -42], [2, -24], [14, -42], [22, -22], [32, -30], [31, -4]].forEach(([px, py]) => ctx.lineTo(px, py)); ctx.closePath(); ctx.fill(); ctx.stroke();
+    circ(0, 0, 30, '#fff'); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#2a1d16'; ctx.beginPath(); ctx.moveTo(-29, -4); ctx.quadraticCurveTo(-18, -22, 0, -16); ctx.quadraticCurveTo(18, -22, 29, -4); ctx.lineTo(29, -12); ctx.quadraticCurveTo(0, -36, -29, -12); ctx.closePath(); ctx.fill();
+    if (wake < .3) { limb(-15, 2, -5, 2, 4); limb(5, 2, 15, 2, 4); limb(-6, 17, 6, 17, 3); }
+    else { [-10, 10].forEach(v => { inkEllipse(v, 1, 8, 9, '#fff', 3, v); circ(v + 1.5, 2, 3.4, INK); }); ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(0, 18, 5, 6, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+    // hand peeking out of blanket
+    circ(hx + 62, hy + 62 + br, 9, '#fff'); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(hx + 62, hy + 62 + br, 9, 0, 7); ctx.stroke(); }
   const k = ease(prog(t, T.yest, T.yest + 1.3)); const mx = x0 + 560 - k * 190;
   const m = stick(mx, 705, .8, { skirt: true, hair: 'long', flip: true, outfit: OUT.mom, walk: t * 8 * (1 - k), walkAmp: 1 - k, mouth: 'smile', look: -3, arms: [[10, 8], [-14, -8]] });
   const pop = prog(t, T.num, T.num + .5);
