@@ -24,5 +24,5 @@ for L in S['lines']:
     out.append({'id': L['id'], 'who': L['who'], 'text': L['text'], 'start': round(start, 3), 'end': round(cur, 3), 'words': ws, 'file': f, 'quote': bool(L.get('quote'))})
     t = cur
 dur = round(t + tail, 2)
-json.dump({'lines': out, 'dur': dur, 'title': S['title'], 'ep': S['ep'], 'vote': S['vote'], 'vote_intro': S['vote_intro']}, open(os.path.join(d, 'timeline.json'), 'w'), indent=1)
+json.dump({'lines': out, 'dur': dur, 'title': S['title'], 'ep': S['ep'], 'narrator': S.get('narrator', 'ELI'), 'vote': S['vote'], 'vote_intro': S['vote_intro']}, open(os.path.join(d, 'timeline.json'), 'w'), indent=1)
 print('lines', len(out), 'dur', dur, 'voiced', sum(1 for o in out if o['file']))

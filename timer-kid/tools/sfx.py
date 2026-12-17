@@ -58,8 +58,18 @@ def sfx(kind):
             for i, v in enumerate(tone(58, .3, 'sine', 40, .1, .004)): o[int(off * SR) + i] += v * g * 1.3
         return o
     if kind == 'tick': return [v * .5 for v in hp(tone(1800, .03, 'sine', None, .008, .0005), .1)]
+    if kind == 'bell':
+        o = [0.0] * int(1.6 * SR)
+        for k in range(8):
+            for i, v in enumerate(tone(1750 if k % 2 else 1500, .22, 'sine', None, .12, .001)): o[int(k * .14 * SR) + i] += v * .5
+        return o
+    if kind == 'lullaby':
+        notes = [(440, .55), (523, .55), (659, .9), (587, .55), (523, .55), (440, 1.1)]; o = []
+        for f, dd in notes:
+            o += [v * .5 + 0 for v in tone(f, dd + .2, 'sine', None, .6, .02)][: int((dd + .2) * SR)]
+        return o
     return []
-GAIN = {'hit': .8, 'whoosh': .5, 'zap': .45, 'chime': .5, 'ping': .5, 'horn': .45, 'truck': .55, 'drop': .55, 'scratch': .55, 'heart': .7, 'tick': .25}
+GAIN = {'bell': .5, 'lullaby': .16, 'hit': .8, 'whoosh': .5, 'zap': .45, 'chime': .5, 'ping': .5, 'horn': .45, 'truck': .55, 'drop': .55, 'scratch': .55, 'heart': .7, 'tick': .25}
 cache = {}
 for t, k in CUES:
     if k not in cache: cache[k] = sfx(k)

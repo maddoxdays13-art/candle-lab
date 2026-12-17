@@ -114,3 +114,27 @@ function bike(x, y, rot = 0, spin = 0) { // courier bike + rider silhouette part
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); [-58, 58].forEach(wx => { circ(wx, -34, 34, 'rgba(0,0,0,0)'); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(wx, -34, 34, 0, 7); ctx.stroke(); ctx.save(); ctx.translate(wx, -34); ctx.rotate(spin); ctx.lineWidth = 3; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(32, 0); ctx.stroke(); } ctx.restore(); });
   ctx.strokeStyle = '#ff6a2a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-58, -34); ctx.lineTo(-10, -84); ctx.lineTo(40, -84); ctx.lineTo(58, -34); ctx.moveTo(-10, -84); ctx.lineTo(0, -34); ctx.lineTo(-58, -34); ctx.stroke(); ctx.restore();
 }
+
+/* ================= CLASSROOM ================= */
+const BOARD = { x: 520, y: 130, w: 560, h: 300 };
+function classroom(t) {
+  layer(.35, () => { vgrad(-200, 0, 1600, 660, [[0, '#f0d9a8'], [1, '#d9a86a']]); ctx.fillStyle = 'rgba(255,255,255,.1)'; for (let y = 440; y < 660; y += 44) ctx.fillRect(-200, y, 1600, 3);
+    // windows with sun
+    [60, 250].forEach(x => { ctx.save(); rr(x, 110, 160, 300, 8); ctx.clip(); vgrad(x, 110, 160, 300, [[0, '#9fe3ee'], [1, '#ffe9a8']]); glow(x + 80, 300, 160, 'rgba(255,255,200,A)', .9); ctx.restore(); ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(x, 110, 160, 300, 8); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 80, 110); ctx.lineTo(x + 80, 410); ctx.moveTo(x, 260); ctx.lineTo(x + 160, 260); ctx.stroke(); });
+    // chalkboard
+    box(BOARD.x - 14, BOARD.y - 14, BOARD.w + 28, BOARD.h + 28, '#9a6a3a', 8); rr(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 6); ctx.fillStyle = '#25443a'; ctx.fill(); vgrad(BOARD.x, BOARD.y, BOARD.w, BOARD.h, [[0, 'rgba(255,255,255,.08)'], [1, 'rgba(0,0,0,.18)']]);
+    box(BOARD.x + 20, BOARD.y + BOARD.h + 12, BOARD.w - 40, 12, '#9a6a3a', 4, 3); ctx.fillStyle = '#fff'; ctx.fillRect(BOARD.x + 60, BOARD.y + BOARD.h + 4, 40, 8);
+    // clock, flag, shelf
+    circ(1120, 160, 46, '#fff'); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(1120, 160, 46, 0, 7); ctx.stroke(); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(1120, 160); ctx.lineTo(1120, 128); ctx.moveTo(1120, 160); ctx.lineTo(1142, 168); ctx.stroke();
+    box(1100, 300, 170, 14, '#9a6a3a', 4); ['#d9578a', '#2a8c96', '#f2b01e', '#4a6fa5'].forEach((c, i) => box(1110 + i * 36, 250 + (i % 2) * 8, 30, 50 - (i % 2) * 8, c, 3, 3));
+  });
+  layer(1, () => { vgrad(-300, 640, 1800, 460, [[0, '#b07a46'], [1, '#5a3a22']]); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 3; for (let i = -12; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(600 + i * 60, 640); ctx.lineTo(600 + i * 190, 1100); ctx.stroke(); } ctx.fillStyle = INK; ctx.fillRect(-300, 636, 1800, 8);
+    // back-row desks
+    [300, 520, 740, 960].forEach((x, i) => { box(x, 676, 110, 14, '#c9904e', 4, 3); box(x + 10, 690, 8, 40, '#6a6a7a', 2, 3); box(x + 92, 690, 8, 40, '#6a6a7a', 2, 3); });
+  });
+  layer(1, () => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(160, 110, 560, 800); g.addColorStop(0, 'rgba(255,225,150,.30)'); g.addColorStop(1, 'rgba(255,225,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(60, 110); ctx.lineTo(410, 110); ctx.lineTo(900, 880); ctx.lineTo(380, 920); ctx.closePath(); ctx.fill(); ctx.restore();
+    for (let i = 0; i < 22; i++) { const x = 160 + R(i) * 380 + Math.sin(t * .4 + i) * 20, y = 180 + ((R(i + 9) * 560 + t * (8 + R(i) * 12)) % 560); ctx.fillStyle = 'rgba(255,240,190,.7)'; ctx.beginPath(); ctx.arc(x, y, 1.5 + R(i + 3) * 1.6, 0, 7); ctx.fill(); } });
+}
+function chalk(s, x, y, size, a = 1) { ctx.save(); ctx.globalAlpha = a * .92; ctx.font = `${size}px 'Comic Sans MS','Marker Felt',cursive`; ctx.fillStyle = '#f4f4ea'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore(); }
+function deskFore() { layer(1, () => { box(500, 722, 190, 22, '#c9904e', 6); box(516, 744, 10, 120, '#6a6a7a', 2, 3); box(664, 744, 10, 120, '#6a6a7a', 2, 3); }); }
+function notes(t, x, y, n = 6) { ctx.save(); for (let i = 0; i < n; i++) { const p = ((t * .35) + i / n) % 1; ctx.globalAlpha = Math.sin(Math.PI * p) * .9; txt(i % 2 ? '♪' : '♫', x + Math.sin(p * 7 + i) * 40 + i * 12, y - p * 140, 30, i % 2 ? '#ffd27a' : '#fff', 'center', ['#2a1d3a', 5]); } ctx.restore(); }

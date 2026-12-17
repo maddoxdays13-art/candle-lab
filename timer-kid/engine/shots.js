@@ -23,3 +23,5 @@ const pill = (x, y, label, o) => timer(x, y, label, o);
 
 const HALE = (o = {}) => ({ hat: true, beard: true, outfit: OUT.man, ...o });
 const MOM = (o = {}) => ({ skirt: true, hair: 'long', outfit: OUT.mom, ...o });
+const JON = (o = {}) => ({ hair: 'spiky', outfit: '#4a8a5a', ...o });
+const WREN = (o = {}) => ({ hair: 'bun', outfit: '#7a5aa6', ...o });

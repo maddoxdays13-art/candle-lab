@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../timer-kid/engine/lib.js"></script>
+<script src="../../timer-kid/engine/fx.js"></script>
+<script src="../../timer-kid/engine/bg.js"></script>
+<script src="../../timer-kid/engine/shots.js"></script>
+<script>
+/* THE SUBSTITUTE EP 1 "Little Lantern" - timings from timeline.json line anchors. */
+window.ready = Promise.resolve(); EPNO = 1;
+let T = {}, CUEOUT = [];
+const warmBG = () => { vgrad(0, 0, W, H, [[0, '#3a2250'], [1, '#150c24']]); glow(W / 2, 460, 380, 'rgba(255,170,80,A)', .35); };
+const bigFace = (z, o) => stick(W / 2, 410 + HY * K * z, z, { noShadow: true, ...o });
+const thermos = (x, y, r = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); box(-9, -30, 18, 44, '#b9c2d0', 6, 4); box(-10, -36, 20, 10, '#d9578a', 3, 3); ctx.restore(); };
+const pack = (x, y, s) => box(x - 50 * s, y - 250 * s, 30 * s, 74 * s, '#d9a441', 8, 4);
+
+window.setTimeline = (tl) => {
+  TL = tl; window.DUR = tl.dur; const L = id => TL.lines.find(l => l.id === id), w = (id, n) => L(id).words[n][1];
+  T = { l: id => L(id).start, e: id => L(id).end, hum: w('L01', 6), mar: w('L10', 0), jt: w('L09', 8) };
+  KICKS = [T.l('L04'), T.l('L05'), T.mar, T.l('L11'), T.l('L12')];
+  ITEMS = [[.5, 2.2, '+1 SUBSTITUTE', '(unknown)', '#fff'], [T.l('L05') + .4, T.l('L05') + 2.0, '+1 NICKNAME', '(only Mom)', '#ffd27a']];
+  const vt = T.e('L13') + .15;
+  CUEOUT = [[.02, 'lullaby'], [.05, 'hit'], [T.l('L02') - .1, 'whoosh'], [T.l('L03') - .1, 'whoosh'], [T.l('L04') - .05, 'whoosh'], [T.l('L04'), 'hit'], [T.l('L05') - .05, 'ping'], [T.l('L06') - .1, 'whoosh'], [T.l('L06') + .4, 'heart'], [T.l('L07') - .1, 'whoosh'], [T.l('L09') + .5, 'scratch'], [T.mar, 'hit'], [T.mar + .05, 'chime'], [T.l('L11') - .05, 'bell'], [T.l('L11') + .2, 'whoosh'], [T.l('L12') - .1, 'whoosh'], [T.l('L12'), 'hit'], [T.l('L13'), 'heart'], [vt, 'whoosh']];
+  for (let q = T.l('L12'); q < vt + 6; q += 1.2) CUEOUT.push([q, 'heart']);
+  window.CUEOUT = CUEOUT;
+  SHOTS = []; const S = (a, b, c, fn) => SHOTS.push({ a, b, chip: c, fn });
+  S(0, T.l('L02'), 'DAY ONE', sHook); S(T.l('L02'), T.l('L03'), 'THE HUM', sJonah); S(T.l('L03'), T.l('L04'), 'PAGE FORTY', sBoard); S(T.l('L04'), T.l('L05'), 'THE LOOK', sWren);
+  S(T.l('L05'), T.l('L06'), 'SPARROW', sWrenSay); S(T.l('L06'), T.l('L07'), 'THE FUNERAL', sPhoto); S(T.l('L07'), T.l('L09'), 'HER NAME', sName); S(T.l('L09'), T.l('L11'), 'THE BOARD', sChalk);
+  S(T.l('L11'), T.l('L12'), 'THE BELL', sBell); S(T.l('L12'), T.l('L13'), 'STAY', sStay); S(T.l('L13'), 999, 'YOUR CALL', sVote);
+};
+function seatedJonah(t, o = {}) { return stick(600, 790, .72, JON({ look: 3, talk: talk('JONAH', t), ...o })); }
+/* 1. hook */
+function sHook(t) { camera(t, [760, 460, 1.05], [740, 450, 1.2], 0, T.l('L02')); classroom(t);
+  layer(1, () => { pack(600, 790, .72); seatedJonah(t, { eyes: t > T.hum ? 'wide' : undefined, brow: t > T.hum ? 'up' : undefined });
+    const wx = 1010 - ease(prog(t, .1, 2.2)) * 160, m = stick(wx, 745, .78, WREN({ flip: true, walk: t * 7, walkAmp: 1 - ease(prog(t, .1, 2.2)), mouth: 'smile', look: -3, arms: [[10, 8], [-14, -8]] })); thermos(m.handL[0], m.handL[1] + 4, .1); notes(t, wx - 30, m.top + 20, 6); });
+  deskFore(); vignette(.4); }
+/* 2. Jonah freezes as the notes drift past */
+function sJonah(t) { warmBG(); const k = prog(t, T.l('L02'), T.l('L03')); bigFace(1.45 + .25 * k, JON({ eyes: 'wide', brow: 'sad', mouth: 'flat', look: 2, talk: talk('JONAH', t) * .5, sweat: (t * .8) % 1 })); notes(t, 90, 520, 7); notes(t + .4, 380, 600, 5); vignette(.5); }
+/* 3. page forty */
+function sBoard(t) { camera(t, [780, 470, 1.1], [760, 460, 1.2], T.l('L03'), T.l('L04')); classroom(t);
+  layer(1, () => { pack(600, 790, .72); seatedJonah(t, { eyes: 'wide' }); const m = stick(860, 745, .8, WREN({ flip: true, talk: talk('WREN', t), look: -3, arms: [[10, 8], [-60, -20]] })); thermos(m.handR[0], m.handR[1] + 4); chalk('Page 40', BOARD.x + 70, BOARD.y + 110, 54, prog(t, T.l('L03') + .5, T.l('L03') + 1)); });
+  deskFore(); vignette(.4); }
+/* 4. she looks right at him */
+function sWren(t) { warmBG(); const k = prog(t, T.l('L04'), T.l('L05')); bigFace(1.45 + .3 * k, WREN({ brow: 'up', look: 0, mouth: 'flat', lids: true })); vignette(.55); }
+/* 5. "Good morning, Sparrow." */
+function sWrenSay(t) { warmBG(); bigFace(1.75, WREN({ brow: undefined, look: 0, mouth: 'smile', talk: talk('WREN', t) })); glow(W / 2, 400, 300, 'rgba(255,200,120,A)', .25); vignette(.5); }
+/* 6. flashback: Mom's photo */
+function sPhoto(t) { vgrad(0, 0, W, H, [[0, '#0e0a16'], [1, '#07050c']]); const k = prog(t, T.l('L06'), T.l('L07')), z = 1 + k * .08; ctx.save(); ctx.translate(W / 2, 420); ctx.scale(z, z); glow(0, 60, 320, 'rgba(255,170,70,A)', .35 + .08 * Math.sin(t * 7));
+  outRR(-140, -190, 280, 340, 14, '#3a2418', 10); outRR(-114, -164, 228, 288, 6, '#f3ead8', 5); ctx.save(); rr(-114, -164, 228, 288, 6); ctx.clip(); vgrad(-114, -164, 228, 288, [[0, '#ffd9a8'], [1, '#e8a878']]); ctx.restore();
+  ctx.save(); ctx.translate(0, 0); ctx.scale(1, 1); bigFaceAt(0, 70, .62, MOM({ mouth: 'smile', look: 0, skirt: false, noShadow: true })); ctx.restore();
+  poly([[-140, -190], [-60, -190], [-140, -110]], '#111', null); ctx.restore();
+  // candle
+  ctx.save(); ctx.translate(W / 2 + 120, 700); box(-14, -60, 28, 80, '#f3ead8', 6, 4); ctx.fillStyle = '#ffb22e'; ctx.beginPath(); ctx.ellipse(0, -76 + Math.sin(t * 15) * 2, 8, 16 + Math.sin(t * 11) * 3, 0, 0, 7); ctx.fill(); glow(0, -76, 120, 'rgba(255,170,60,A)', .6); ctx.restore();
+  ctx.save(); ctx.globalAlpha = ease(prog(t, T.l('L06') + .3, T.l('L06') + .8)); txt('SPARROW', W / 2, 640, 48, '#ffd27a', 'center', ['#2a1d00', 8]); ctx.restore(); vignette(.6); }
+function bigFaceAt(x, y, z, o) { stick(x, y + HY * K * z * .5, z * .62, o); }
+/* 7. her name */
+function sName(t) { camera(t, [770, 470, 1.15], [760, 460, 1.25], T.l('L07'), T.l('L09')); classroom(t);
+  layer(1, () => { pack(600, 790, .72); const up = ease(prog(t, T.l('L07') + .2, T.l('L07') + .7)); seatedJonah(t, { arms: [[10, 10], [-12 - 150 * up, -10]], brow: 'up' });
+    const m = stick(860, 745, .8, WREN({ flip: true, talk: talk('WREN', t), look: -3, arms: [[10, 8], [-60, -20]] })); thermos(m.handR[0], m.handR[1] + 4); });
+  deskFore(); vignette(.4); }
+/* 8. the board: name, then the tiny date */
+function sChalk(t) { const a = T.l('L09'); camera(t, [800, 360, 1.15], [820, 330, 1.35], a, T.l('L11')); classroom(t);
+  layer(1, () => { const w1 = prog(t, a + .2, a + 1.4), w2 = prog(t, T.mar, T.mar + .7); chalk('Ms. Wren'.slice(0, Math.ceil(w1 * 8)), BOARD.x + 110, BOARD.y + 90, 56); chalk('March 9'.slice(0, Math.ceil(w2 * 7)), BOARD.x + 100, BOARD.y + 240, 24);
+    pack(600, 790, .72); seatedJonah(t, { eyes: 'wide' }); stick(860, 745, .8, WREN({ flip: true, look: -3, arms: [[10, 8], [-70, -30 + 20 * Math.sin(t * 9)]] })); });
+  deskFore(); ext3d('MARCH 9', W / 2, 640, 88, prog(t, T.mar, T.mar + .45) * (1 - prog(t, T.mar + 1.2, T.mar + 1.5))); vignette(.4); }
+/* 9. the bell: everybody runs, Jonah stays */
+function sBell(t) { const a = T.l('L11'); camera(t, [780, 470, 1.05], [760, 470, 1.15], a, T.l('L12')); classroom(t);
+  layer(1, () => { pack(600, 790, .72); seatedJonah(t, { brow: 'sad', eyes: undefined });
+    [['#d9578a', 700, .2], ['#f2b01e', 840, .05], ['#2a8c96', 970, 0], ['#7aa88a', 610, .3]].forEach(([c, x, d], i) => { const k = ease(prog(t, a + d, a + 1.1)); stick(x + k * 480, 745 + i * 6, .7, { outfit: c, hair: i % 2 ? 'spiky' : 'long', walk: t * 12, walkAmp: k < 1 ? 1 : 0, flip: false, mouth: 'smile', look: 3, arms: [[16, 14], [-16, -14]] }); });
+    stick(870, 745, .8, WREN({ flip: true, look: -3, arms: [[10, 8], [-14, -8]] })); });
+  deskFore(); if (t - a < .35) { ctx.fillStyle = `rgba(255,255,255,${.18 * (1 - (t - a) / .35)})`; ctx.fillRect(0, 0, W, H); } vignette(.4); }
+/* 10. "Not you, Sparrow." half-lit face */
+function sStay(t) { warmBG(); const k = prog(t, T.l('L12'), T.l('L13')); bigFace(1.55 + .35 * k, WREN({ brow: 'sad', mouth: 'flat', talk: talk('WREN', t), look: 0 })); ctx.save(); ctx.fillStyle = 'rgba(8,4,16,.62)'; ctx.fillRect(0, 0, W / 2 - 20 + Math.sin(t * 3) * 6, H); ctx.restore(); vignette(.6); }
+/* 11. A/B */
+function sVote(t) { const a = T.l('L13'); camera(t, [760, 470, 1.15], [760, 465, 1.25], a, a + 6); classroom(t); layer(1, () => { pack(600, 790, .72); seatedJonah(t, { brow: 'sad' }); stick(860, 745, .8, WREN({ flip: true, look: -3, arms: [[10, 8], [-14, -8]] })); }); deskFore(); tint('rgba(30,10,60,A)', .74); voteCard(t, T.e('L13') + .15, 'STAY AFTER CLASS', 'RUN HOME, ASK DAD', 'Comment A or B for Part 2'); }
+</script></body></html>
