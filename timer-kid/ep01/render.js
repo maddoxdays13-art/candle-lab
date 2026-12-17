@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
   await p.goto('file://' + path.join(__dirname, 'scene.html'));
   await p.evaluate(() => window.ready);
   await p.evaluate(w => window.setWords(w), words);
-  const list = times.length ? times.map(Number) : Array.from({ length: Math.round(41 * fps) }, (_, i) => i / fps);
+  const list = times.length ? times.map(Number) : Array.from({ length: Math.round((await p.evaluate(() => window.DUR)) * fps) }, (_, i) => i / fps);
   let n = 0;
   for (const t of list) {
     const b64 = await p.evaluate(t => window.render(t), t);
