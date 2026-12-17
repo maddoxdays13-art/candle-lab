@@ -9,7 +9,7 @@ Nothing is posted automatically: you upload by hand, which also avoids any platf
 cd candle-lab && bash townrunsitself/run.sh
 ```
 It pulls the branch, installs ffmpeg/Pillow if missing, ingests any new daily batch, and opens the dashboard at
-http://127.0.0.1:8765. Run it again each morning. (Uses the Mac's built-in `say` voice; Linux uses espeak-ng.)
+http://127.0.0.1:8791. Run it again each morning (stop the old one first with Ctrl+C). (Uses the Mac's built-in `say` voice; Linux uses espeak-ng.)
 If git complains about local changes, commit or stash them first.
 
 ## Every day (about 10 minutes of your time)

@@ -15,5 +15,6 @@ fi
 pip install -q pillow numpy
 export TOWN_LLM=free
 python -m townrunsitself sync
-(sleep 2; open http://127.0.0.1:8765 2>/dev/null || true) &
-python -m townrunsitself serve
+PORT=8791   # unusual port so it never collides with other local sites
+(sleep 2; open "http://127.0.0.1:$PORT" 2>/dev/null || true) &
+python -m townrunsitself serve --port "$PORT"

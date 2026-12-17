@@ -84,7 +84,7 @@ def make_handler(town):
     return H
 
 
-def serve(town, port=8765):
+def serve(town, port=8791):
     srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(town))
     print(f"townrunsitself dashboard: http://127.0.0.1:{port}  (llm={town.llm.name}, approval={'on' if town.cfg.require_approval else 'OFF'})")
     srv.serve_forever()

@@ -11,7 +11,7 @@ def main():
     t = sub.add_parser("tick", help="run N town cycles")
     t.add_argument("-n", type=int, default=1)
     s = sub.add_parser("serve", help="start the dashboard")
-    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--port", type=int, default=8791)
     sub.add_parser("status")
     sub.add_parser("brief", help="print today's assignment (free mode)")
     i = sub.add_parser("ingest", help="ingest content packages from a JSON file (free mode)")
