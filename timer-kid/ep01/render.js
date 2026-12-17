@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
   fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  await p.goto('file://' + path.join(__dirname, 'scene.html'));
+  await p.goto('file://' + path.join(__dirname, process.env.SCENE || 'scene.html'));
   await p.evaluate(() => window.ready);
   await p.evaluate(w => window.setWords(w), words);
   const list = times.length ? times.map(Number) : Array.from({ length: Math.round((await p.evaluate(() => window.DUR)) * fps) }, (_, i) => i / fps);
