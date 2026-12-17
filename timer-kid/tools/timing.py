@@ -21,7 +21,7 @@ for L in S['lines']:
     start = t + L.get('gap', .3); cur = start; ws = []
     for w in words:
         e = est(w) * k; ws.append([w, round(cur, 3), round(cur + e - .03, 3)]); cur += e
-    out.append({'id': L['id'], 'who': L['who'], 'text': L['text'], 'start': round(start, 3), 'end': round(cur, 3), 'words': ws, 'file': f})
+    out.append({'id': L['id'], 'who': L['who'], 'text': L['text'], 'start': round(start, 3), 'end': round(cur, 3), 'words': ws, 'file': f, 'quote': bool(L.get('quote'))})
     t = cur
 dur = round(t + tail, 2)
 json.dump({'lines': out, 'dur': dur, 'title': S['title'], 'ep': S['ep'], 'vote': S['vote'], 'vote_intro': S['vote_intro']}, open(os.path.join(d, 'timeline.json'), 'w'), indent=1)

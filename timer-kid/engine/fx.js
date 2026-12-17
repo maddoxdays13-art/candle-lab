@@ -78,7 +78,7 @@ function wrapLines(str, maxW, size) { ctx.font = `900 ${size}px ${FONT}`; const 
 const SPK = { ELI: '#7fe3ee', DAD: '#8fb4ff', NOAH: '#ffb86b', COURIER: '#ff8a8a', MOM: '#ff9ac6' };
 function captions(t) {
   const l = TL.lines.find(l => t >= l.start - .02 && t <= l.end + .25); if (!l) return;
-  if (l.who !== 'ELI') { // dialogue: tagged quote at top
+  if (l.who !== 'ELI' || l.quote) { // dialogue: tagged quote at top
     const pop = back(prog(t, l.start, l.start + .18)); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
     ctx.translate(W / 2, 200); ctx.scale(pop, pop);
     ctx.font = `900 13px ${FONT}`; const tw = ctx.measureText(l.who).width + 22; fillRR(-tw / 2, -62, tw, 22, 5, 'rgba(14,20,52,.95)'); txt(l.who, 0, -51, 13, SPK[l.who] || '#fff');

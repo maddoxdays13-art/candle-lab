@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/fx.js"></script>
+<script src="../../engine/bg.js"></script>
+<script src="../../engine/shots.js"></script>
+<script>
+/* EP 1 "3 DAYS" v6 - same engine and look as EP 2. All timings come from timeline.json line anchors. */
+window.ready = Promise.resolve(); EPNO = 1;
+let T = {};
+const dadSec = t => 259200 - Math.floor(Math.max(0, t - T.three - .2));
+const bigFace = (z, o) => stick(W / 2, 400 + HY * K * z, z, { noShadow: true, ...o });
+
+window.setTimeline = (tl) => {
+  TL = tl; window.DUR = tl.dur; const L = id => TL.lines.find(l => l.id === id), w = (id, n) => L(id).words[n][1];
+  T = { l: id => L(id).start, e: id => L(id).end, three: w('L06', 3), count: w('L06', 8), hand: w('L08', 3), jump: w('L08', 6), forty: w('L09', 3), hale: w('L11', 5), flick: w('L11', 11), fell: w('L11', 13), zero: w('L11', 15), line: w('L13', 4), num: w('L01', 6), fortyone: w('L02', 2) };
+  KICKS = [T.num, T.l('L04'), T.three, T.count, T.hand, T.jump, T.forty, T.fell, T.zero, T.line];
+  ITEMS = [[T.num + .1, T.num + 1.7, '+1 CURSE', '(timer vision)', '#fff'], [T.fortyone, T.fortyone + 1.5, '+1 MOM', '(41 years)', '#9cff9c'], [T.three + .2, T.three + 1.7, '+1 DAD', '(3 days left)', '#fff'], [T.forty, T.forty + 1.6, '+40 YEARS', '(on loan)', '#9cff9c'], [T.fell + .3, T.fell + 1.9, '-1 NEIGHBOR', '(paid in full)', '#ff8a8a']];
+  const vt = T.e('L14') + .5;
+  CUEOUT = [[.05, 'hit'], [T.num, 'chime'], [T.l('L02') - .1, 'whoosh'], [T.fortyone + .3, 'ping'], [T.l('L03') - .1, 'whoosh'], [T.l('L04') - .1, 'whoosh'], [T.three, 'hit'], [T.three + .1, 'chime'], [T.count, 'heart'], [T.count + .9, 'heart'], [T.l('L07') - .1, 'whoosh'], [T.hand, 'hit'], [T.hand + .05, 'whoosh'], [T.jump, 'zap'], [T.jump + .85, 'chime'], [T.forty, 'hit'], [T.l('L11') - .1, 'whoosh'], [T.hale + .3, 'ping'], [T.flick, 'zap'], [T.fell, 'drop'], [T.zero, 'hit'], [T.l('L12') - .1, 'whoosh'], [T.line, 'scratch'], [T.line + .9, 'hit'], [vt, 'whoosh']];
+  for (let q = T.three + .6; q < T.hand; q += 1) CUEOUT.push([q, 'tick']); for (let q = T.l('L13'); q < T.dur || q < vt + 6; q += 1) CUEOUT.push([q, 'tick']);
+  window.CUEOUT = CUEOUT;
+  SHOTS = []; const S = (a, b, chipName, fn) => SHOTS.push({ a, b, chip: chipName, fn });
+  S(0, T.l('L02'), 'WAKE UP', sWake); S(T.l('L02'), T.l('L03'), 'MOM', sMom); S(T.l('L03'), T.l('L04'), 'BLANK', sMirror); S(T.l('L04'), T.count, 'DAD', sDad);
+  S(T.count, T.l('L07'), 'THE COUNT', sCount); S(T.l('L07'), T.l('L08'), 'PLEASE', sBeg); S(T.l('L08'), T.l('L09'), 'THE FIX', sFix); S(T.l('L09'), T.l('L11'), 'SAVED', sSaved);
+  S(T.l('L11'), T.l('L12'), 'THE COST', sHale); S(T.l('L12'), T.l('L13'), 'THE DEBT', sDebt); S(T.l('L13'), T.l('L14'), 'THE LINE', sPalm); S(T.l('L14'), 999, 'YOUR CALL', sVote);
+};
+let CUEOUT = [];
+
+/* 1. wake up: Eli lies in bed, jolts upright, Mom walks in */
+function sWake(t) { const wk = ease(prog(t, T.l('L01') + .35, T.l('L01') + 1.1)); camera(t, [800, 470, 1.1], [900, 450, 1.35], 0, T.l('L02')); bedroom(t, 'dawn');
+  layer(1, () => { const br = Math.sin(t * 2) * 1.5, rot = 1.5 * (1 - wk);
+    stick(BED.px - 215 + 175 * wk, 590 + 115 * wk + br, .55, ELI({ rot: rot, flip: false, eyes: wk < .3 ? 'shut' : 'wide', brow: wk < .3 ? undefined : 'up', mouth: wk < .3 ? 'flat' : 'o', talk: talk('ELI', t), look: -3, arms: [[10, 8], [-10, -8]], noShadow: true }));
+    const mx = 620 - ease(prog(t, T.l('L01') + .9, T.l('L02'))) * 160; const m = stick(mx, 745, .78, MOM({ flip: true, walk: t * 8, walkAmp: 1 - ease(prog(t, T.l('L01') + .9, T.l('L02'))), mouth: 'smile', look: -3, arms: [[10, 8], [-14, -8]] }));
+    const a = prog(t, T.num + .3, T.num + .8); if (a > 0) pill(mx, m.top - 36, '41y 112d', { scale: back(a), color: GREEN, size: 22, glow: 14 }); });
+  bedroomFore(t, Math.sin(t * 2) * 1.5); vignette(.4); grade('rgb(255,225,235)', .2); }
+/* 2. Mom's number */
+function sMom(t) { camera(t, [700, 470, 1.25], [640, 450, 1.5], T.l('L02'), T.l('L03')); bedroom(t, 'dawn');
+  layer(1, () => { const m = stick(620, 745, .78, MOM({ flip: true, mouth: 'smile', look: -3, talk: 0, arms: [[10, 8], [-14, -8]] })); pill(620, m.top - 36, '41y 112d', { color: GREEN, size: 22, glow: 16 });
+    stick(BED.px - 40, 705, .55, ELI({ flip: true, look: -4, brow: 'up', mouth: 'o', arms: [[-10, 8], [10, 8]] })); }); bedroomFore(t, 0); vignette(.4); }
+/* 3. mirror: Eli's number is blank */
+function sMirror(t) { darkBG(); const a = T.l('L03'); const sx = W / 2 - 100, sy = 130; outRR(sx, sy, 200, 540, 100, '#e7f6ff'); outRR(sx + 13, sy + 13, 174, 514, 87, '#d4ebf7', 5);
+  ctx.save(); rr(sx + 13, sy + 13, 174, 514, 87); ctx.clip(); ctx.globalAlpha = .65; const e = bigFace(.7, { outfit: ELI().outfit, aviator: true, scarf: true, flip: true, eyes: 'wide', mouth: 'o', gray: .6 }); ctx.restore();
+  const g = ctx.createLinearGradient(sx, sy, sx + 200, sy + 540); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); ctx.fillStyle = g; rr(sx + 13, sy + 13, 174, 514, 87); ctx.fill();
+  const k = prog(t, a + .45, a + .85); if (k > 0) { ctx.save(); ctx.globalAlpha = k; ctx.setLineDash([9, 9]); ctx.strokeStyle = '#999'; ctx.lineWidth = 4; rr(W / 2 - 62, 176, 124, 46, 23); ctx.stroke(); ctx.setLineDash([]); txt('— — —', W / 2, 199, 20, '#999'); ctx.restore(); }
+  const q = prog(t, a + .7, a + 1.1); if (q > 0) { ctx.save(); ctx.globalAlpha = q; txt('?', W / 2 + Math.sin(t * 8) * 3, 700, 110 * back(q), RED, 'center', ['#fff', 10]); ctx.restore(); } vignette(.5); }
+/* 4. Dad walks in: "Morning, kid." and his 3-day timer */
+function sDad(t) { camera(t, [700, 470, 1.1], [800, 450, 1.3], T.l('L04'), T.count); kitchen(t);
+  layer(1, () => { const k = prog(t, T.l('L04'), T.l('L04') + 1.3), x = 1050 - ease(k) * 290, show = t > T.three;
+    const d = stick(x, 788, .86, DAD({ flip: true, walk: t * 9, walkAmp: 1 - ease(k), look: -4, brow: show ? 'sad' : undefined, mouth: show ? 'sad' : 'flat', talk: talk('DAD', t), arms: [[14, 14], [-14, -14]] }));
+    stick(480, 770, .62, ELI({ look: 4, eyes: show ? 'wide' : undefined, mouth: show ? 'o' : 'flat', brow: show ? 'up' : undefined, arms: [[8, 8], [-8, -8]] }));
+    const p = prog(t, T.three, T.three + .5); if (p > 0) { pill(x, d.top - 36, t < T.three + .5 ? '3d 00h 00m 00s' : fmt(dadSec(t)), { scale: back(p) * 1.15, color: RED, size: 22, glow: 18 }); if (p < 1) { ctx.strokeStyle = `rgba(255,59,59,${1 - p})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, d.top - 36, 30 + p * 140, 0, 7); ctx.stroke(); } } });
+  kitchenFore(t); ext3d('3 DAYS', W / 2, 560, 96, t > T.three ? prog(t, T.three + .1, T.three + .55) * (1 - prog(t, T.three + 1.3, T.three + 1.6)) : 0); vignette(.35); }
+/* 5. the count: fast cuts */
+function sCount(t) { const a = T.count, b = T.l('L07'), n = 4, idx = Math.min(n - 1, Math.floor((t - a) / ((b - a) / n))), loc = (t - a) - idx * (b - a) / n, sec = dadSec(t);
+  if (idx % 2 === 0) { vgrad(0, 0, W, H, [[0, '#3a0a14'], [1, '#12040a']]); } else { darkBG(); }
+  const ks = kickOff(t); ctx.save(); ctx.translate(ks[0], ks[1]);
+  if (idx === 0) { const z = 1.7 + loc * .4; bigFace(z, DAD({ eyes: 'wide', mouth: 'o', sweat: (t * 2) % 1 })); timer(W / 2, 300, fmt(sec), { size: 30, color: RED, glow: 24 }); }
+  else if (idx === 1) { const pulse = 1 + Math.pow(1 - (t % 1), 6) * .05; ctx.save(); ctx.translate(W / 2, 430); ctx.scale(1.5 * pulse, 1.5 * pulse); for (let i = 0; i < 3; i++) { const p = ((t * .9) + i / 3) % 1; ctx.strokeStyle = `rgba(255,59,59,${.4 * (1 - p)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 80 + p * 200, 0, 7); ctx.stroke(); } timer(0, 0, fmt(sec), { size: 30, color: RED, glow: 40 }); ctx.restore(); }
+  else if (idx === 2) { const z = 1.6 + loc * .4; bigFace(z, ELI({ eyes: 'wide', mouth: 'o', brow: 'up' })); }
+  else { const d = stick(W / 2 + 90, 740, .7, DAD({ flip: true, noShadow: true, eyes: 'wide', mouth: 'o' })); stick(W / 2 - 110, 760, .6, ELI({ noShadow: true, eyes: 'wide', mouth: 'o' })); timer(W / 2 + 90, d.top - 36, fmt(sec), { size: 22, color: RED, glow: 20 }); }
+  ctx.restore(); vignette(.4); if (t - a < .35) { ctx.fillStyle = `rgba(255,59,59,${.35 * (1 - (t - a) / .35)})`; ctx.fillRect(0, 0, W, H); } }
+/* 6. "Dad, don't go to work!" */
+function sBeg(t) { camera(t, [700, 430, 1.3], [690, 430, 1.45], T.l('L07'), T.l('L08')); kitchen(t);
+  layer(1, () => { const d = stick(780, 788, .86, DAD({ flip: true, look: -4, brow: 'sad', mouth: 'sad', arms: [[10, 10], [-12, -10]] }));
+    stick(600, 770, .66, ELI({ eyes: 'wide', brow: 'sad', mouth: 'o', talk: talk('ELI', t), look: 4, lean: 6, arms: [[40, 20], [-30, -20]] })); pill(780, d.top - 36, fmt(dadSec(t)), { size: 22, color: RED, glow: 20 }); }); kitchenFore(t); vignette(.4); }
+/* 7. the grab: name said, number jumps */
+function sFix(t) { const a = T.l('L08'), reach = ease(prog(t, a, T.hand)), j = prog(t, T.jump, T.jump + .85); camera(t, [730, 430, 1.4], [740, 430, 1.55], a, T.l('L09')); kitchen(t);
+  layer(1, () => { const SE = K * .66, SD = K * .86, cosA = SH * (SD - SE) / (96 * SD), aD = Math.acos(Math.min(1, cosA)) * 180 / Math.PI;
+    const d = stick(790, 788, .86, DAD({ flip: true, look: -4, eyes: (t > T.jump && t < T.forty + .5) ? 'wide' : undefined, brow: t > T.jump ? undefined : 'sad', mouth: t > T.jump ? 'o' : 'sad', arms: [[10 + (aD - 10) * reach, 8 * (1 - reach)], [-12, -10]] }));
+    const e = stick(620 + reach * 20, 770, .66, ELI({ eyes: 'wide', brow: 'up', mouth: 'o', talk: talk('ELI', t), look: 4, arms: [[12 + 78 * reach, 0], [-12, -10]] }));
+    let label = fmt(dadSec(t)), col = RED, gl = 18; if (t >= T.jump) { label = j < 1 ? `${Math.floor(j * 40)}y ${String(Math.floor(R(Math.floor(t * 30)) * 365)).padStart(3, '0')}d` : '40y 003d'; col = j < 1 ? RED : GREEN; gl = 26; }
+    pill(790, d.top - 36, label, { size: 22, color: col, glow: gl });
+    const p = prog(t, T.hand, T.jump + .9); if (p > 0 && p < 1) { ctx.strokeStyle = `rgba(255,255,255,${.8 * (1 - p)})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(e.handL[0], e.handL[1], 14 + p * 300, 0, 7); ctx.stroke(); } });
+  kitchenFore(t); if (t > T.jump + .85 && t < T.jump + 1.4) { ctx.fillStyle = `rgba(24,169,87,${.3 * (1 - prog(t, T.jump + .85, T.jump + 1.4))})`; ctx.fillRect(0, 0, W, H); } vignette(.35); }
+/* 8. saved: 40 years */
+function sSaved(t) { camera(t, [740, 440, 1.4], [700, 440, 1.25], T.l('L09'), T.l('L11')); kitchen(t);
+  layer(1, () => { const hap = t > T.l('L10') - .1; const d = stick(790, 788, .86, DAD({ flip: true, look: -4, mouth: 'smile', arms: [[10, 10], [-12, -10]] })); stick(620, 770, .66, ELI({ look: 4, mouth: hap ? 'smile' : 'o', brow: hap ? undefined : 'up', talk: talk('ELI', t), arms: [[12, 8], [-12, -8]] })); pill(790, d.top - 36, '40y 003d', { size: 22, color: GREEN, glow: 20 }); });
+  kitchenFore(t); ext3d('40 YEARS', W / 2, 560, 84, prog(t, T.forty, T.forty + .45) * (1 - prog(t, T.forty + 1.2, T.forty + 1.5))); vignette(.3); }
+/* 9. the cost: Mr. Hale across the street */
+function sHale(t) { const a = T.l('L11'), fall = eio(prog(t, T.fell, T.fell + .8)), gr = prog(t, T.fell + .05, T.fell + .9); camera(t, [650, 440, 1.2], [760, 440, 1.5], a, T.l('L12')); street(t);
+  layer(1, () => { stick(520, 735, .7, ELI({ look: 4, brow: 'sad', mouth: t > T.fell ? 'o' : 'flat', eyes: t > T.fell ? 'wide' : undefined, arms: [[8, 6], [-8, -6]] }));
+    const h = stick(780, 735, .8, HALE({ gray: gr, rot: fall * 1.45 * (1), flip: true, noShadow: fall > 0, eyes: gr > 0 ? 'wide' : undefined, mouth: gr > 0 ? 'o' : 'flat', look: -3, arms: [[10, 8], [-10, -8]] }));
+    const p = back(prog(t, T.hale + .1, T.hale + .5)); let label = '40y 044d', c = GREEN, gl = 14, sx = 0;
+    if (t >= T.flick && t < T.fell) { label = (Math.floor(t * 30) % 2) ? '40y 044d' : '--y --- d'; c = RED; sx = Math.sin(t * 90) * 4; gl = 28; }
+    else if (t >= T.fell) { const q = prog(t, T.fell, T.fell + .7); label = q >= 1 ? '00:00:00' : `${Math.floor(40 * (1 - eio(q)))}y ${String(Math.floor(R(Math.floor(t * 30)) * 365)).padStart(3, '0')}d`; c = q >= 1 ? '#777' : RED; gl = q >= 1 ? 0 : 28; }
+    pill(780 + sx, (t >= T.fell ? Math.min(h.top, 735 - 330 * .8 * 1.65 * .5) : h.top) - 36 + (t > T.fell ? prog(t, T.fell, T.fell + 1.0) * 120 : 0), label, { scale: p, alpha: p > 0 ? 1 : 0, color: c, size: 24, glow: gl }); });
+  if (t >= T.flick && t < T.fell && Math.floor(t * 20) % 2) { ctx.fillStyle = 'rgba(255,59,59,.15)'; ctx.fillRect(0, 0, W, H); }
+  ext3d('ZERO', W / 2, 560, 110, prog(t, T.zero, T.zero + .4) * (1 - prog(t, T.zero + 1.1, T.zero + 1.4))); vignette(.45); }
+/* 10. someone always pays */
+function sDebt(t) { darkBG(); const a = T.l('L12'), pay = T.l('L12') + 1.0; const z = 1.5 + prog(t, a, T.e('L12')) * .25; bigFace(z, ELI({ eyes: t > pay + .3 ? 'shut' : undefined, brow: 'sad', mouth: 'sad', lookY: 7, look: 0, talk: talk('ELI', t) * .6, tear: t > pay + .3 ? ((t * 1.1) % 1) : 0 })); vignette(.55); }
+/* 11. the gray line crawls up the palm */
+function sPalm(t) { darkBG(); const a = T.l('L13'), g = prog(t, T.line, T.line + .9), k = prog(t, a, T.l('L14')); hand(t, g, 0, 400 - 20 * k, .95 + .06 * k); vignette(.5); if (t > T.line && t < T.line + .3) { ctx.fillStyle = `rgba(255,255,255,${.35 * (1 - prog(t, T.line, T.line + .3))})`; ctx.fillRect(0, 0, W, H); } }
+/* 12. A/B */
+function sVote(t) { const a = T.l('L14'); camera(t, [700, 470, 1.3], [740, 460, 1.4], a, a + 6); kitchen(t); tint('rgba(30,10,60,A)', .78); voteCard(t, T.e('L14') + .15, 'SAVE DAD AGAIN', 'LET HIM GO', 'Comment A or B for Part 2'); ctx.save(); ctx.globalAlpha = ease(prog(t, T.e('L14') + 1.9, T.e('L14') + 2.3)); txt('Someone always pays.', W / 2, 590, 24, '#ff9a9a', 'center', ['#07070d', 8]); ctx.restore(); }
+</script></body></html>
