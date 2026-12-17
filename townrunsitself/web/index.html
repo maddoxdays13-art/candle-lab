@@ -112,30 +112,36 @@ function render(){
   $("mo").textContent=money(b.month); $("mc").textContent=money(b.monthly_cap); $("mobar").style.width=Math.min(100,b.month/b.monthly_cap*100)+"%";
   $("rev").textContent=money(b.revenue);
   for(const [k,d] of Object.entries(S.districts)){
-    const c=d.counts, pend=c.pending_approval||0, pub=c.published||0;
-    $("sub-"+k).textContent=`${pend} pending · ${pub} published`;
+    const c=d.counts, pend=c.pending_approval||0, pub=c.published||0, rdy=c.ready_to_post||0;
+    $("sub-"+k).textContent=`${pend} pending · ${rdy} ready · ${pub} posted`;
     $("ag-"+k).textContent=d.agents.filter(a=>a.status==="working").length?"working...":"5 agents idle";
   }
   document.querySelectorAll(".bld").forEach(g=>g.classList.toggle("sel",g.dataset.k===sel));
-  $("qn").textContent=S.pending.length; $("qn").style.display=S.pending.length?"":"none";
+  const qn=S.pending.length+(S.ready||[]).length; $("qn").textContent=qn; $("qn").style.display=qn?"":"none";
   ["log","q","d"].forEach(t=>$("t-"+t).classList.toggle("on",tab===t));
   const body=$("body");
   if(tab==="log"){
     body.innerHTML=allMsgs.slice(-80).reverse().map(m=>msgHtml(m)).join("")||'<div class="empty">No messages yet. Run a town cycle.</div>';
   }else if(tab==="q"){
-    body.innerHTML=S.pending.map(p=>`<div class="card"><h4>${esc(p.title)}</h4>
+    const media=p=>{try{return JSON.parse(p.asset_spec).media||[]}catch(e){return[]}};
+    const ready=(S.ready||[]).map(p=>`<div class="card" style="border-color:var(--ok)"><h4>Post this by hand: ${esc(p.title)}</h4>
+      <span class="tag">${esc(p.platform)}</span><span class="tag">${esc(S.districts[p.district].name)}</span>
+      <div style="margin-top:6px;white-space:pre-wrap">${esc(p.caption)}</div>
+      <div style="margin-top:6px">${media(p).map((m,i)=>`<a class="tag" href="/media/${p.id}/${i}" download>download ${i+1}</a>`).join("")}</div>
+      <div class="row"><button class="go" onclick="posted(${p.id})">I posted it</button></div></div>`).join("");
+    const pend=S.pending.map(p=>`<div class="card"><h4>${esc(p.title)}</h4>
       <span class="tag">${esc(p.platform)}</span><span class="tag">${esc(S.districts[p.district].name)}</span><span class="tag">QA ${p.qa_score}</span>
       <div style="margin-top:6px;white-space:pre-wrap">${esc(p.caption)}</div>
       <details><summary class="tag" style="cursor:pointer;margin-top:6px">script</summary><div style="white-space:pre-wrap">${esc(p.script)}</div></details>
-      <div class="row"><button class="go" onclick="act(${p.id},'approve')">Approve</button><button onclick="act(${p.id},'reject')">Reject</button></div></div>`).join("")
-      ||'<div class="empty">Nothing waiting for approval.</div>';
+      <div class="row"><button class="go" onclick="act(${p.id},'approve')">Approve</button><button onclick="act(${p.id},'reject')">Reject</button></div></div>`).join("");
+    body.innerHTML=(ready+pend)||'<div class="empty">Nothing waiting.</div>';
   }else{
     if(!sel){body.innerHTML='<div class="empty">Click a building on the map.</div>';return}
     const d=S.districts[sel];
     body.innerHTML=`<h3 style="margin:0 0 4px">${esc(d.name)}</h3><div style="color:var(--mute);margin-bottom:10px">${esc(d.brief)}</div>
       <div class="card">pending ${d.counts.pending_approval||0} · approved ${d.counts.approved||0} · published ${d.counts.published||0} · rejected ${d.counts.rejected||0}<br>views ${d.views} <span class="tag">0 until a real platform is connected</span></div>`
       +d.agents.map(a=>`<div class="agent"><span><i class="dot ${a.status}"></i>${esc(a.name)} <span style="color:var(--mute)">${a.role}</span></span><span title="${esc(a.last_action)}">${esc(a.last_action)||"-"}</span></div>`).join("")
-      +'<h4>Recent messages</h4>'+allMsgs.filter(m=>m.district===sel).slice(-12).reverse().map(msgHtml).join("");
+      +'<h4>Posted</h4>'+((S.published||[]).filter(p=>p.district===sel).map(p=>`<div class="agent"><span>${esc(p.platform)} · ${esc(p.title)}</span><button onclick="stats(${p.id})">Add stats</button></div>`).join("")||'<div style="color:var(--mute)">Nothing posted yet.</div>')+'<h4>Recent messages</h4>'+allMsgs.filter(m=>m.district===sel).slice(-12).reverse().map(msgHtml).join("");
   }
 }
 const msgHtml=m=>`<div class="msg ${newIds.has(m.id)?"new":""}"><small>${esc(m.sender)} → ${esc(m.recipient)} · ${m.kind}</small>${esc(m.text)}</div>`;
@@ -149,6 +155,10 @@ async function poll(){
     render();
   }catch(e){}
 }
+async function posted(id){const url=prompt("Paste the link to your post (optional):","")??null;if(url===null)return;
+  await fetch(`/api/posts/${id}/posted`,{method:"POST",body:JSON.stringify({url})});poll()}
+async function stats(id){const v=prompt("Views so far?");if(v===null)return;const l=prompt("Likes?","0"),c=prompt("Comments?","0");
+  await fetch(`/api/posts/${id}/metrics`,{method:"POST",body:JSON.stringify({views:+v,likes:+l,comments:+c})});poll()}
 async function act(id,a){await fetch(`/api/posts/${id}/${a}`,{method:"POST"});lastId=lastId;poll()}
 $("tick").onclick=async()=>{$("tick").textContent="Running...";await fetch("/api/tick",{method:"POST"});setTimeout(()=>$("tick").textContent="Run a town cycle",1500)};
 $("t-log").onclick=()=>{tab="log";render()};$("t-q").onclick=()=>{tab="q";render()};$("t-d").onclick=()=>{tab="d";render()};

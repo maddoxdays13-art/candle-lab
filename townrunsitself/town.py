@@ -6,7 +6,7 @@ from .bus import Bus
 from .config import Config, DISTRICTS, PLATFORMS
 from .ledger import BudgetExceeded, Ledger
 from .llm import make_llm
-from .publisher import Publisher
+from .publisher import ManualBackend, Publisher
 from .store import Store, today
 
 MIN_QA = 7.0
@@ -19,7 +19,8 @@ class Town:
         self.bus = Bus(self.s)
         self.ledger = Ledger(self.s, self.cfg.daily_cap_usd, self.cfg.monthly_cap_usd)
         self.llm = llm or make_llm(self.cfg)
-        self.pub = Publisher(self.s, self.bus, self.cfg.require_approval)
+        backends = {p: ManualBackend(self.cfg.out_dir) for p in PLATFORMS} if self.cfg.free else None
+        self.pub = Publisher(self.s, self.bus, self.cfg.require_approval, backends)
         self.agents = build_agents()
         for a in self.agents:
             self.s.exec("INSERT OR IGNORE INTO agents(name,district,role,status,last_action,ts) VALUES(?,?,?,?,?,?)",
@@ -78,6 +79,10 @@ class Town:
         """One town cycle. Stops cleanly (and says so on the bus) the moment a spending cap is hit."""
         summary = {"queued": [], "stopped": None}
         mayor = "Mayor Nova"
+        if self.cfg.free:      # free mode: content comes from ingest(); a cycle is just housekeeping
+            self.pub.publish_due()
+            self.bus.send("Penny (Bank)", mayor, "bank", "report", "Free mode: $0.00 spent, caps at $0. No paid calls are possible.")
+            return summary
         try:
             self.ledger.check()
             directive, usd = self.llm.complete("mayor", None, "You are the mayor of an AI content town.",
@@ -102,7 +107,7 @@ class Town:
         for r in self.s.q("SELECT district, status, COUNT(*) n FROM posts GROUP BY district, status"):
             counts.setdefault(r["district"], {})[r["status"]] = r["n"]
         views = {r["district"]: r["v"] for r in self.s.q(
-            "SELECT p.district, COALESCE(SUM(m.views),0) v FROM posts p LEFT JOIN metrics m ON m.post_id=p.id GROUP BY p.district")}
+            "SELECT p.district, COALESCE(SUM(m.views),0) v FROM posts p LEFT JOIN metrics m ON m.id=(SELECT MAX(id) FROM metrics WHERE post_id=p.id) GROUP BY p.district")}
         districts = {}
         for key, d in DISTRICTS.items():
             districts[key] = dict(name=d["name"], pos=d["pos"], brief=d["brief"], counts=counts.get(key, {}),
@@ -110,5 +115,5 @@ class Town:
                                   agents=self.s.q("SELECT name,role,status,last_action FROM agents WHERE district=? ORDER BY rowid", (key,)))
         return dict(brand="townrunsitself", day=self.day_number(), llm=self.llm.name, require_approval=self.cfg.require_approval,
                     budget=self.ledger.summary(), districts=districts,
-                    messages=self.bus.since(after_id), pending=self.pub.pending(),
+                    messages=self.bus.since(after_id), pending=self.pub.pending(), ready=self.pub.ready(), free=self.cfg.free,
                     published=self.s.q("SELECT id,district,platform,title,url,dry_run FROM posts WHERE status='published' ORDER BY id DESC LIMIT 20"))

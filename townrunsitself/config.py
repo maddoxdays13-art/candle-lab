@@ -49,6 +49,7 @@ class Config:
         "claude-sonnet-5-5": (3.0, 15.0),
     })
     seed: int | None = None
+    out_dir: str = os.path.join(os.path.dirname(__file__), "out")
 
     @classmethod
     def from_env(cls):
@@ -60,4 +61,11 @@ class Config:
         c.llm = os.environ.get("TOWN_LLM", c.llm)
         c.worker_model = os.environ.get("TOWN_WORKER_MODEL", c.worker_model)
         c.mayor_model = os.environ.get("TOWN_MAYOR_MODEL", c.mayor_model)
+        c.out_dir = os.environ.get("TOWN_OUT", c.out_dir)
+        if c.llm == "free":            # free mode can never spend: caps are forced to zero
+            c.monthly_cap_usd = c.daily_cap_usd = 0.0
         return c
+
+    @property
+    def free(self):
+        return self.llm == "free"

@@ -75,3 +75,69 @@ def test_state_has_everything_the_dashboard_needs():
     assert set(st["districts"]) == set(DISTRICTS)
     assert all(len(d["agents"]) == 5 for d in st["districts"].values())
     assert st["messages"] and st["budget"]["monthly_cap"] == 50.0 and st["require_approval"] is True
+
+
+# ---------------- free mode ----------------
+import json
+import os
+import shutil
+
+from townrunsitself import free
+
+GOOD = dict(district="explainers", idea="x", hook="Why is the sky blue at noon?",
+            scenes=["Sunlight is every colour at once, mixed together.", "Air scatters short blue wavelengths far more than red ones.",
+                    "So blue light reaches your eyes from every direction overhead."],
+            cta="Follow for one fact a day.", title="Why the sky is blue", caption="Short answer inside.",
+            hashtags=["#a", "#b", "#c"], sources=["textbook"])
+
+
+def free_town(tmp_path):
+    cfg = Config(db_path=":memory:", llm="free", monthly_cap_usd=0, daily_cap_usd=0, out_dir=str(tmp_path))
+    return Town(cfg, store=Store(":memory:"))
+
+
+def test_free_mode_never_calls_llm_and_caps_are_zero(tmp_path):
+    t = free_town(tmp_path)
+    t.tick()   # housekeeping only; would raise if it tried an LLM call
+    assert t.state()["budget"]["monthly_cap"] == 0 and t.state()["free"] is True
+    with pytest.raises(RuntimeError):
+        t.llm.complete("writer", "memes", "", "")
+
+
+def test_qa_rules():
+    assert free.qa_check(GOOD)[0] >= 7
+    assert free.qa_check({**GOOD, "district": "news", "sources": []})[0] < 7          # news needs sources
+    assert free.qa_check({**GOOD, "hook": "You won't believe this guaranteed trick"})[0] < 7
+    assert free.qa_check(GOOD, recent_titles=["why the sky is blue"])[0] < 7          # duplicate
+
+
+def test_free_flow_approve_post_and_report(tmp_path):
+    t = free_town(tmp_path)
+    res = free.ingest(t, [GOOD, {**GOOD, "district": "news", "sources": [], "title": "A news title here"}], render=False)
+    assert res[0]["ok"] and not res[1]["ok"]
+    ids = res[0]["post_ids"]
+    assert len(ids) == 3                                   # video -> youtube, tiktok, instagram
+    assert t.pub.publish_due() == []                       # nothing leaves unapproved
+    assert t.pub.approve(ids[0]) and t.pub.publish_due() == [ids[0]]
+    row = t.s.one("SELECT * FROM posts WHERE id=?", (ids[0],))
+    assert row["status"] == "ready_to_post" and os.path.exists(os.path.join(row["url"], "caption.txt"))
+    assert "Made by the AI agents" in row["caption"]
+    assert t.pub.mark_posted(ids[0], "https://example.com/p")
+    assert t.pub.record_metrics(ids[0], views=120, likes=9, comments=2)
+    rep = {r["district"]: r for r in free.report(t)}
+    assert rep["explainers"]["views"] == 120 and rep["explainers"]["posted"] == 1
+
+
+def test_carousel_skips_youtube(tmp_path):
+    t = free_town(tmp_path)
+    meme = {**GOOD, "district": "memes", "title": "Quick tasks, ever", "scenes": ["a b c", "d e f"], "sources": []}
+    r = free.ingest(t, [meme], render=False)[0]
+    plats = {p["platform"] for p in t.pub.pending()}
+    assert r["ok"] and plats == {"instagram", "tiktok"}
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_real_render_makes_a_vertical_video(tmp_path):
+    from townrunsitself.render import render_video
+    path, _ = render_video(["Hello town.", "Second line here."], "explainers", str(tmp_path / "v"))
+    assert os.path.getsize(path) > 10_000

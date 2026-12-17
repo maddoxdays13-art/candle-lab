@@ -69,7 +69,17 @@ class ClaudeLLM:
         return text, usd
 
 
+class FreeLLM(MockLLM):
+    """Free mode: no LLM is ever called by the town. Content arrives as finished packages (see free.py)."""
+    name = "free"
+
+    def complete(self, *a, **k):
+        raise RuntimeError("free mode makes no LLM calls; use `brief` and `ingest`")
+
+
 def make_llm(cfg):
+    if cfg.free:
+        return FreeLLM()
     if cfg.llm == "claude":
         return ClaudeLLM(cfg)
     return MockLLM(cfg.seed)
