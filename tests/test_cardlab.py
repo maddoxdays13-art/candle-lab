@@ -123,3 +123,51 @@ def test_grade_prices_and_year():
     assert parse_grades(page) == [None, 273.0, None, None, None, None, None, None, None, 6500.0]
     assert release_year(page) == 1999
     assert release_year('<td class="details" itemprop="datePublished"> none </td>') is None
+
+
+def _deal_index():
+    from cardlab import deals
+    idx = deals.Index.__new__(deals.Index)
+    idx.by_num = {}
+    cards = [  # (card, set slug, set name, sales)
+        ({"id": 1, "name": "Charizard #4", "raw": 300, "psa9": 2700, "psa10": 26000}, "pokemon-base-set", "Base Set",
+         {"psa": [None] * 7 + [[1225, 5]], "cond": {"nm": [672, 4]}}),
+        ({"id": 2, "name": "Charizard [Shadowless] #4", "raw": 900, "psa9": 9000, "psa10": 90000}, "pokemon-base-set", "Base Set", None),
+        ({"id": 3, "name": "Charizard [Black Dot Error] #4", "raw": 400, "psa9": 3000, "psa10": 30000}, "pokemon-base-set", "Base Set", None),
+        ({"id": 4, "name": "Charizard #4", "raw": 150, "psa9": 250, "psa10": 450}, "pokemon-chinese-base-set", "Chinese Base Set", None),
+        ({"id": 5, "name": "Pikachu #4", "raw": 16, "psa9": 150, "psa10": 1500}, "pokemon-promo", "Promo", None),
+        ({"id": 6, "name": "Charizard #4", "raw": 125, "psa9": 230, "psa10": 440}, "pokemon-celebrations", "Celebrations", None),
+    ]
+    for card, slug, name, sale in cards:
+        idx._add(card, "pokemon", slug, name, sale, 20)
+    return deals, idx
+
+
+def test_deal_matcher_picks_the_right_card():
+    deals, idx = _deal_index()
+    m = lambda t: (idx.match(t) or {}).get("id")
+    assert m("1999 Pokemon Base Set Charizard 4/102 Holo PSA 8") == 1
+    assert m("Pokemon Base Set Shadowless Charizard #4 PSA 2") == 2
+    assert m("Charizard 4/102 Base Set Black Dot Error PSA 7") == 3
+    assert m("Chinese Base Set Charizard #4 PSA 10") == 4
+    assert m("Charizard 4/102 Celebrations Classic Collection PSA 10") == 6
+    assert m("Pikachu Black Star Promo #4 PSA 9") == 5
+    assert m("Pikachu 4/102 Base Set PSA 9") is None          # promo card needs "promo" in the title
+    assert m("Charizard #4 PSA 9") is None                    # no set named: could be any of them
+    assert m("Charizard 4/102 Base Set Japanese PSA 9") is None
+
+
+def test_deal_check():
+    deals, idx = _deal_index()
+    item = lambda t, bid, ship=0: {"title": t, "itemId": "x", "currentBidPrice": {"value": str(bid)},
+                                   "shippingOptions": [{"shippingCost": {"value": str(ship)}}]}
+    d = deals.check(idx, item("1999 Pokemon Base Set Charizard 4/102 Holo PSA 8", 800, 20), 20, 0.25)
+    assert d and d["comp"] == 1225 and d["basis"] == "PSA 8" and d["max_bid"] == round(1225 * 0.75 - 20, 2)
+    assert deals.check(idx, item("1999 Pokemon Base Set Charizard 4/102 Holo PSA 8", 1000), 20, 0.25) is None
+    raw = deals.check(idx, item("Charizard 4/102 Base Set Holo", 200), 20, 0.25)
+    assert raw and raw["comp"] == 300                         # raw without "NM" gets the lower raw price
+    assert deals.check(idx, item("Charizard 4/102 Base Set Holo NM", 200), 20, 0.25)["comp"] == 672
+    assert deals.check(idx, item("Charizard 4/102 Base Set Holo LP", 50), 20, 0.25) is None
+    assert deals.check(idx, item("Charizard 4/102 Base Set BGS 9", 50), 20, 0.25) is None
+    assert deals.check(idx, item("Charizard 4/102 Base Set PSA 8 lot of 3", 50), 20, 0.25) is None
+    assert deals.check(idx, item("Charizard 4/102 Base Set PSA 10 ready", 50), 20, 0.25) is None
