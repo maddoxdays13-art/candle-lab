@@ -1,0 +1,65 @@
+name: Card auction deal alerts
+
+# Every 20 minutes: looks at eBay auctions ending within 3 hours (official eBay Browse API),
+# matches each listing to a card in results/cards, and sends a phone notification (ntfy)
+# when the current bid + shipping is at least 25% under the comp for that grade.
+# Only cards with a comp of $20+. Each listing is notified once (state kept in the Actions cache).
+#
+# Setup (free): repository secrets EBAY_CLIENT_ID, EBAY_CLIENT_SECRET (eBay developer
+# Production keyset) and NTFY_TOPIC (your private topic in the ntfy app).
+# Without them the job does nothing. Free: Actions minutes are unlimited for public repos.
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      discount:
+        description: "Alert when this far under comp (0.25 = 25%)"
+        default: "0.25"
+      min_comp:
+        description: "Only cards worth at least this much ($)"
+        default: "20"
+      hours:
+        description: "Auctions ending within this many hours"
+        default: "3"
+
+concurrency:
+  group: deals
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Restore already-notified listings
+        uses: actions/cache/restore@v4
+        with:
+          path: results/cards/deals_state.json
+          key: deals-${{ github.run_id }}
+          restore-keys: deals-
+      - name: Check ending auctions
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: >
+          python -m cardlab.deals
+          --discount "${{ inputs.discount || '0.25' }}"
+          --min-comp "${{ inputs.min_comp || '20' }}"
+          --hours "${{ inputs.hours || '3' }}"
+      - name: Save notified listings
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: results/cards/deals_state.json
+          key: deals-${{ github.run_id }}
