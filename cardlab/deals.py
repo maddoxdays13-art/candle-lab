@@ -274,7 +274,19 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--title", help="test one listing title")
     ap.add_argument("--price", type=float, default=0)
+    ap.add_argument("--test-notify", action="store_true", help="send one sample notification to NTFY_TOPIC")
     a = ap.parse_args(argv)
+    if a.test_notify:
+        topic = os.environ.get("NTFY_TOPIC")
+        if not topic:
+            print("NTFY_TOPIC not set.")
+            return
+        end = (datetime.now(timezone.utc) + timedelta(hours=1, minutes=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        notify(topic, {"title": "TEST: alerts are working. This is a sample, not a real auction.", "url": "https://www.ebay.com",
+                       "end": end, "bids": 3, "bid": 180.0, "ship": 5.0, "comp": 300.0, "basis": "PSA 9",
+                       "card": "Sample Card #1", "set": "Test", "max_bid": 220.0, "off": 1 - 185 / 300})
+        print("Test notification sent.")
+        return
     t0 = time.time()
     index = Index(a.min_comp)
     print(f"{sum(map(len, index.by_num.values()))} cards with a comp of ${a.min_comp:.0f}+ ({time.time() - t0:.0f}s)")

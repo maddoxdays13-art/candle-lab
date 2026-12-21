@@ -22,6 +22,10 @@ on:
       hours:
         description: "Auctions ending within this many hours"
         default: "3"
+      test_notification:
+        description: "Only send a sample notification to your phone (to check ntfy setup)"
+        type: boolean
+        default: false
 
 concurrency:
   group: deals
@@ -53,7 +57,7 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: >
-          python -m cardlab.deals
+          python -m cardlab.deals ${{ inputs.test_notification && '--test-notify' || '' }}
           --discount "${{ inputs.discount || '0.25' }}"
           --min-comp "${{ inputs.min_comp || '20' }}"
           --hours "${{ inputs.hours || '3' }}"
