@@ -6,7 +6,7 @@ name: Card auction deal alerts
 # Only cards with a comp of $20+. Each listing is notified once (state kept in the Actions cache).
 #
 # Setup (free): repository secrets EBAY_CLIENT_ID, EBAY_CLIENT_SECRET (eBay developer
-# Production keyset) and NTFY_TOPIC (your private topic in the ntfy app).
+# Production keyset) and CARD_DEALS_TOPIC (your private ntfy topic for card deals).
 # Without them the job does nothing. Free: Actions minutes are unlimited for public repos.
 on:
   schedule:
@@ -55,7 +55,7 @@ jobs:
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOPIC: ${{ secrets.CARD_DEALS_TOPIC }}
         run: >
           python -m cardlab.deals ${{ inputs.test_notification && '--test-notify' || '' }}
           --discount "${{ inputs.discount || '0.25' }}"
