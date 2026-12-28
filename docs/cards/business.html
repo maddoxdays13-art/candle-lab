@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Card Business</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#121315,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e5e8,#2a2d32);--panel:light-dark(#f6f6f7,#17191c);--red:light-dark(#c8102e,#ff4d63);--green:light-dark(#0f7a3d,#3ed17c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.band{max-width:900px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
+header{background:#c8102e;color:#fff}
+h1{margin:0;font-size:30px;line-height:1.1}header a{color:#fff}header p{margin:6px 0 0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+nav button{border:1.5px solid #fff9;background:none;color:#fff;border-radius:999px}
+nav button[aria-pressed=true]{background:#fff;color:#c8102e}
+button,input,select,textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;min-height:42px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;min-height:120px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+label.check{flex-direction:row;align-items:center;gap:8px}label.check input{min-height:0;width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0;align-items:end}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.row{border-bottom:1px solid var(--rule);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.row>div{flex:1 1 220px}.row select{width:100%}.row input{width:100px}
+.note{color:var(--mute);font-size:13px}.pos{color:var(--green)}.neg,.warn{color:var(--red);font-weight:600}
+h2{font-size:19px;margin:24px 0 6px}
+[hidden]{display:none!important}
+</style>
+
+<header><div class="band">
+  <h1>Card Business</h1>
+  <p>Price a lot, track your real profit, and keep shipping supplies stocked. <a href="index.html">Gem Gap Finder →</a></p>
+  <nav id="nav">
+    <button type="button" data-t="deal" aria-pressed="true">Deal finder</button>
+    <button type="button" data-t="profit" aria-pressed="false">Profit</button>
+    <button type="button" data-t="supply" aria-pressed="false">Supplies</button>
+  </nav>
+</div></header>
+
+<main class="band">
+<section id="deal">
+  <p class="note">Found a collection on Marketplace? Type its cards below, one per line, like <b>charizard base set 4</b>. Add <b>x3</b> for copies. Prices are PriceCharting ungraded prices, not TCGplayer. You check each match and you send the message.</p>
+  <div class="grid">
+    <label>Game<select id="cat"></select></label>
+    <label>Asking price $<input id="ask" type="number" min="0" step="1" inputmode="decimal"></label>
+    <label>Opening offer % of market<input id="open" type="number" min="1" max="100" value="70"></label>
+    <label>Walk-away % of market<input id="max" type="number" min="1" max="100" value="75"></label>
+    <label>Condition: value kept %<input id="cond" type="number" min="1" max="100" value="100"></label>
+    <label>Selling fees %<input id="fees" type="number" min="0" max="50" value="13"></label>
+  </div>
+  <textarea id="list" aria-label="Cards in the lot" placeholder="charizard base set 4&#10;umbreon evolving skies 215&#10;pikachu jungle 60 x2"></textarea>
+  <p><button type="button" class="pri" id="price">Price this lot</button> <span class="note" id="msg" role="status"></span></p>
+  <div id="matches"></div>
+  <div id="result" hidden>
+    <div class="stats" id="dstats"></div>
+    <p id="verdict"></p>
+    <label>Message to the seller<textarea id="reply"></textarea></label>
+    <p><button type="button" id="copy">Copy message</button> <button type="button" id="bought">I bought it: add to Profit</button></p>
+  </div>
+</section>
+
+<section id="profit" hidden>
+  <div class="stats" id="pstats"></div>
+  <h2>Add a purchase</h2>
+  <form id="fbuy" class="grid">
+    <label>What<input name="what" required></label>
+    <label>Date<input name="date" type="date" required></label>
+    <label>Total paid $<input name="paid" type="number" min="0" step="0.01" required></label>
+    <button class="pri">Add purchase</button>
+  </form>
+  <h2>Add a sale</h2>
+  <form id="fsale" class="grid">
+    <label>What<input name="what" required></label>
+    <label>Date<input name="date" type="date" required></label>
+    <label>Sale price $<input name="price" type="number" min="0" step="0.01" required></label>
+    <label>Shipping the buyer paid $<input name="shipin" type="number" min="0" step="0.01" value="0"></label>
+    <label>Platform fees $<input name="fee" type="number" min="0" step="0.01" value="0"></label>
+    <label>Postage you paid $<input name="post" type="number" min="0" step="0.01" value="0"></label>
+    <label>What these cards cost you $<input name="cost" type="number" min="0" step="0.01" required></label>
+    <label class="check"><input name="use" type="checkbox" checked>Use supplies for one order</label>
+    <button class="pri">Add sale</button>
+  </form>
+  <h2>History</h2>
+  <div id="hist"></div>
+</section>
+
+<section id="supply" hidden>
+  <p class="note">Each sale you log takes one order's worth of supplies from stock. This page doesn't watch store prices. When you find an offer, check it below.</p>
+  <div id="items"></div>
+  <h2>Add a supply</h2>
+  <form id="fsup" class="grid">
+    <label>Name<input name="name" required placeholder="Penny sleeves"></label>
+    <label>Pack price $<input name="pack" type="number" min="0" step="0.01" required></label>
+    <label>Pieces in pack<input name="qty" type="number" min="1" required></label>
+    <label>Used per order<input name="per" type="number" min="0" step="1" value="1" required></label>
+    <label>On hand now<input name="have" type="number" min="0" required></label>
+    <label>Warn me at<input name="low" type="number" min="0" value="25" required></label>
+    <button class="pri">Add supply</button>
+  </form>
+  <h2>Is this offer cheaper?</h2>
+  <div class="grid">
+    <label>Supply<select id="csup"></select></label>
+    <label>Offer price $ (with shipping)<input id="cprice" type="number" min="0" step="0.01"></label>
+    <label>Pieces<input id="cqty" type="number" min="1"></label>
+  </div>
+  <p id="cout"></p>
+</section>
+
+<h2>Backup</h2>
+<p class="note">Your entries are saved in this browser only. Clearing site data deletes them.</p>
+<p><button type="button" id="export">Download backup</button> <label>Restore a backup<input type="file" id="import" accept="application/json"></label></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = n => (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(2);
+const num = v => Number(v) || 0;
+const KEY = 'cardbiz';
+const clean = d => ({buys: d?.buys || [], sales: d?.sales || [], sup: d?.sup || []});
+let db = clean(null);
+try { db = clean(JSON.parse(localStorage.getItem(KEY))); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { alert('Could not save in this browser. Download a backup.'); } };
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const stats = (el, list) => el.innerHTML = list.map(([label, value, cls]) => `<div>${label}<b class="${cls || ''}">${value}</b></div>`).join('');
+
+$('nav').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of $('nav').children) { x.setAttribute('aria-pressed', x === b); $(x.dataset.t).hidden = x !== b; }
+};
+
+/* ---------- Deal finder ---------- */
+const cache = {};
+let lines = [];
+const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]+/g) || [];
+
+async function loadCat(key) {
+  if (cache[key]) return cache[key];
+  const d = await (await fetch(`data/${key}.json`, {cache: 'no-cache'})).json();
+  return cache[key] = d.rows.filter(r => r[5] > 0).map(r => {
+    const set = d.sets[r[1]][1], name = r[2];
+    return {name, set, raw: r[5], words: new Set(words(name + ' ' + set)), no: (name.match(/#(\w+)/) || [])[1]?.toLowerCase()};
+  });
+}
+
+function find(cards, text) {
+  let t = text.toLowerCase(), qty = 1;
+  t = t.replace(/(?:^|\s)x\s?(\d{1,3})\s*$|(?:^|\s)(\d{1,3})x(?=\s|$)/g, (m, a, b) => { qty = num(a || b) || 1; return ' '; });
+  t = t.replace(/#?(\w+)\/\w+/, '#$1');
+  let no = (t.match(/#(\w+)/) || [])[1];
+  let q = words(t.replace(/#\w+/, ' ')).filter(w => !['card', 'holo', 'pokemon', 'the'].includes(w));
+  if (!no && q.length > 1 && /^\d+$/.test(q.at(-1))) no = q.pop();
+  if (!q.length) return {text, qty, options: []};
+  const options = cards.filter(c => (!no || c.no === no) && q.every(w => c.words.has(w)))
+    .sort((a, b) => a.words.size - b.words.size || b.raw - a.raw).slice(0, 12);
+  return {text, qty, options};
+}
+
+$('price').onclick = async () => {
+  const texts = $('list').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!texts.length) { $('msg').textContent = 'Type at least one card.'; return; }
+  $('msg').textContent = 'Loading prices…';
+  let cards;
+  try { cards = await loadCat($('cat').value); }
+  catch { $('msg').textContent = 'Prices did not load. Check your connection and try again.'; return; }
+  lines = texts.map(t => { const l = find(cards, t); l.pick = 0; l.price = l.options[0]?.raw || 0; return l; });
+  $('msg').textContent = '';
+  $('matches').innerHTML = lines.map((l, i) => `<div class="row">
+    <div><b>${esc(l.text)}</b> ${l.qty > 1 ? '× ' + l.qty : ''} ${l.options.length > 1 ? `<span class="warn">${l.options.length} possible cards: check the match</span>` : ''}<br>${l.options.length
+      ? `<select data-i="${i}" data-k="pick" aria-label="Match">${l.options.map((o, j) => `<option value="${j}">${esc(o.name)} · ${esc(o.set)} · ${money(o.raw)}</option>`).join('')}<option value="-1">None of these</option></select>`
+      : '<span class="warn">No match. Type its price or fix the line.</span>'}</div>
+    <label>Price each $<input data-i="${i}" data-k="price" type="number" min="0" step="0.01" value="${l.price}"></label></div>`).join('');
+  result();
+};
+
+$('matches').oninput = e => {
+  const {i, k} = e.target.dataset; if (i === undefined) return;
+  const l = lines[i];
+  if (k === 'pick') { l.price = l.options[e.target.value]?.raw || 0; e.target.closest('.row').querySelector('input').value = l.price; }
+  else l.price = num(e.target.value);
+  result();
+};
+
+function result() {
+  if (!lines.length) return;
+  const market = lines.reduce((s, l) => s + l.price * l.qty, 0) * num($('cond').value) / 100;
+  const offer = market * num($('open').value) / 100, cap = market * num($('max').value) / 100;
+  const ask = num($('ask').value), missing = lines.filter(l => !l.price).length;
+  const paid = ask && ask < offer ? ask : offer;
+  $('result').hidden = false;
+  stats($('dstats'), [['Market value', money(market)], ['Offer', money(paid)], ['Walk away above', money(cap)],
+    ['Profit if bought at offer', money(market * (1 - num($('fees').value) / 100) - paid), 'pos']]);
+  const pct = market ? Math.round(ask / market * 100) : 0;
+  $('verdict').innerHTML = (!ask ? 'Add the asking price to judge the deal.'
+    : !market ? 'No priced cards yet.'
+    : ask <= cap ? `<b class="pos">Good deal.</b> They ask ${pct}% of market.`
+    : `<span class="warn">Too high.</span> They ask ${pct}% of market. Stay at or under ${money(cap)}.`)
+    + (missing ? ` <span class="warn">${missing} line(s) have no price and count as $0.</span>` : '')
+    + ' <span class="note">Profit is before postage and supplies, and assumes every card sells at market.</span>';
+  $('reply').value = !market ? '' : ask && ask <= offer
+    ? `Hi! I'm interested in your cards. $${Math.round(ask)} works for me. When can I pick them up?`
+    : `Hi! I'm interested in your cards. I can do $${Math.round(offer)} and pick them up. Would that work for you?`;
+}
+for (const id of ['ask', 'open', 'max', 'cond', 'fees']) $(id).oninput = result;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('reply').value); $('copy').textContent = 'Copied'; }
+  catch { $('reply').select(); }
+};
+$('bought').onclick = () => {
+  const offer = Math.round(num($('reply').value.match(/\$(\d+)/)?.[1]));
+  const paid = prompt('What did you pay in total ($)?', offer || '');
+  if (paid === null || !(Number(paid) >= 0) || paid.trim() === '') return;
+  db.buys.push({what: `Lot: ${lines[0].text}${lines.length > 1 ? ` + ${lines.length - 1} more` : ''}`, date: today(), paid: Number(paid)});
+  draw(); $('nav').children[1].click();
+};
+
+/* ---------- Profit and supplies ---------- */
+const net = s => s.price + s.shipin - s.fee - s.post - s.cost - s.supplies;
+const unit = i => i.pack / i.qty;
+
+function draw() {
+  const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+  const revenue = sum(db.sales, s => s.price + s.shipin), profit = sum(db.sales, net);
+  const tied = sum(db.buys, b => b.paid) - sum(db.sales, s => s.cost);
+  stats($('pstats'), [['Money tied up in cards', money(tied)], ['Revenue', money(revenue)],
+    ['Net profit', money(profit), profit < 0 ? 'neg' : 'pos'], ['Orders', db.sales.length]]);
+  const all = [...db.buys.map((x, i) => ({x, i, list: 'buys'})), ...db.sales.map((x, i) => ({x, i, list: 'sales'}))]
+    .sort((a, b) => b.x.date.localeCompare(a.x.date));
+  $('hist').innerHTML = all.map(({x, i, list}) => `<div class="row"><div><b>${esc(x.what)}</b><br><span class="note">${esc(x.date)} · ${list === 'buys'
+    ? `bought for ${money(x.paid)}` : `sold for ${money(x.price)} · net ${money(net(x))}`}</span></div>
+    <button type="button" data-del="${list}" data-i="${i}">Delete</button></div>`).join('') || '<p class="note">Nothing yet.</p>';
+  $('items').innerHTML = db.sup.map((s, i) => `<div class="row"><div><b>${esc(s.name)}</b> ${s.have <= s.low ? '<span class="warn">Reorder now</span>' : ''}<br>
+    <span class="note">${money(unit(s) * s.per)} per order${s.per ? ` · ${Math.floor(s.have / s.per)} orders left` : ''}</span></div>
+    <label>On hand<input type="number" min="0" data-have="${i}" value="${s.have}"></label>
+    <button type="button" data-del="sup" data-i="${i}">Delete</button></div>`).join('')
+    + (db.sup.length ? `<p>Supplies cost per order: <b>${money(sum(db.sup, s => unit(s) * s.per))}</b></p>` : '<p class="note">No supplies yet.</p>');
+  const chosen = $('csup').value;
+  $('csup').innerHTML = db.sup.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+  if (db.sup[chosen]) $('csup').value = chosen;
+  offer();
+  save();
+}
+
+function offer() {
+  const s = db.sup[$('csup').value], p = num($('cprice').value), q = num($('cqty').value);
+  if (!s || !p || !q) { $('cout').textContent = s ? '' : 'Add a supply first.'; return; }
+  const save1000 = (unit(s) - p / q) * s.per * 1000;
+  $('cout').innerHTML = save1000 > 0.005 ? `<b class="pos">Cheaper.</b> Saves ${money(save1000)} per 1,000 orders.`
+    : save1000 < -0.005 ? `<span class="warn">More expensive</span> by ${money(-save1000)} per 1,000 orders.` : 'Same price.';
+}
+for (const id of ['csup', 'cprice', 'cqty']) $(id).oninput = offer;
+
+function onForm(id, add) {
+  $(id).onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    for (const k in d) if (!['what', 'date', 'name'].includes(k)) d[k] = num(d[k]);
+    add(d, e.target.elements.use?.checked);
+    e.target.reset(); dates(); draw();
+  };
+}
+const dates = () => document.querySelectorAll('input[type=date]').forEach(i => i.value = today());
+onForm('fbuy', d => db.buys.push(d));
+onForm('fsale', (d, use) => {
+  delete d.use;
+  d.supplies = 0; d.used = [];
+  if (use) for (const s of db.sup) {
+    const n = Math.min(s.per, s.have);
+    s.have -= n; d.used.push([s.name, n]); d.supplies += unit(s) * s.per;
+  }
+  db.sales.push(d);
+});
+onForm('fsup', d => db.sup.push(d));
+
+document.body.addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  if (!confirm('Delete this entry?')) return;
+  const [gone] = db[b.dataset.del].splice(b.dataset.i, 1);
+  // Deleting a sale puts its supplies back in stock.
+  for (const [name, n] of gone.used || []) { const s = db.sup.find(x => x.name === name); if (s) s.have += n; }
+  draw();
+});
+$('items').onchange = e => { const i = e.target.dataset.have; if (i !== undefined) { db.sup[i].have = num(e.target.value); draw(); } };
+
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], {type: 'application/json'}));
+  a.download = `card-business-${today()}.json`; a.click();
+};
+$('import').onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(d.buys) || !Array.isArray(d.sales) || !Array.isArray(d.sup)) throw 0;
+    if (!confirm('Replace everything here with this backup?')) return;
+    // Numbers are coerced so a hand-edited file can't inject markup.
+    const tidy = x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, ['what', 'date', 'name'].includes(k) ? String(v) : k === 'used' ? v : num(v)]));
+    db = {buys: d.buys.map(tidy), sales: d.sales.map(tidy), sup: d.sup.map(tidy)}; draw();
+  } catch { alert('That file is not a Card Business backup.'); }
+  finally { e.target.value = ''; }
+};
+
+fetch('data/index.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  $('cat').innerHTML = d.categories.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+}).catch(() => { $('msg').textContent = 'Card list did not load. Reload the page.'; });
+dates(); draw();
+</script>
+</html>
