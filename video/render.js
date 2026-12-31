@@ -1,8 +1,8 @@
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
-const [PAGE,DATA,WORDSF,VO,OUT]=process.env.V.split(',');
+const [PAGE,DATA,WORDSF,VO,OUT,HOOK]=process.env.V.split(',');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});
 await p.goto('file://'+__dirname+'/'+PAGE);await p.evaluate(()=>document.fonts.load('800 50px Inter'));
-await p.evaluate(([d,w])=>setup(d,w),[JSON.parse(fs.readFileSync(__dirname+'/'+DATA)),JSON.parse(fs.readFileSync(__dirname+'/'+WORDSF))]);
+await p.evaluate(([d,w,h])=>setup(d,w,h),[JSON.parse(fs.readFileSync(__dirname+'/'+DATA)),JSON.parse(fs.readFileSync(__dirname+'/'+WORDSF)),HOOK?JSON.parse(fs.readFileSync(__dirname+'/'+HOOK)):null]);
 const END=+(process.env.END||54.8);
 const shots=process.argv[2];
 if(shots){for(const t of shots.split(',')){await p.evaluate(t=>draw(t),+t);fs.writeFileSync(`${process.argv[3]}/f${t}.jpg`,Buffer.from((await p.evaluate(()=>c.toDataURL('image/jpeg',.8))).split(',')[1],'base64'))}return b.close()}
