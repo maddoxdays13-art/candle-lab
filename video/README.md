@@ -19,3 +19,10 @@ ahead on paper (+$593), but that assumes every order fills at 50¢. No real mone
 **Description:** Live paper test of Strict mode on 15-minute markets, Nov 10 to Dec 31, 2026, on seven coins.
 NEAR and ZEC were dropped from Strict mode on Dec 5 for weak results and are not counted. Paper bets of $1
 at Kalshi's logged prices. No real money. Not financial advice.
+
+## Strict mode, version 2 (trading floor look, "guess first" opening)
+
+`V=strict2.html,strict.json,words_strict2.json,vo_strict2.wav,strict2.mp4,hook.json END=52.5 node render.js`
+
+The opening uses the BNB 02:45 UTC call of Dec 31, 2026: the latest settled Strict call when the video was made.
+It was a miss. Countdown ticks and the reveal hit are generated with ffmpeg.
