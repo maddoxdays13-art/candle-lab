@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#0b0e14}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const g=c.getContext('2d'),W=1080,H=1920,G='#22c787',R='#ff5b67',Y='#ffc34d',M='#8b93a7',T='#f4f6fb';
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-clamp(x),3),ramp=(t,a,d=.5)=>ease((t-a)/d);
+function txt(s,x,y,size,col=T,w=800,a=1){g.save();g.globalAlpha=a;g.font=`${w} ${size}px Inter`;g.fillStyle=col;g.textAlign='center';g.fillText(s,x,y+(1-a)*30);g.restore()}
+function box(x,y,w,h,col,r=28){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function line(v,x,y,w,h,min,max,p,col){const n=Math.max(2,Math.floor(v.length*p));g.strokeStyle=col;g.lineWidth=8;g.lineJoin='round';g.beginPath();
+ for(let i=0;i<n;i++){const X=x+w*i/(v.length-1),Y_=y+h-(v[i]-min)/(max-min)*h;i?g.lineTo(X,Y_):g.moveTo(X,Y_)}g.stroke();
+ const i=n-1;g.fillStyle=col;g.beginPath();g.arc(x+w*i/(v.length-1),y+h-(v[i]-min)/(max-min)*h,13,0,7);g.fill()}
+function grid(y,h,labels){labels.forEach(([f,s])=>{const Y_=y+h*(1-f);g.fillStyle='#1d2331';g.fillRect(90,Y_,900,2);g.textAlign='left';g.font='600 30px Inter';g.fillStyle=M;g.fillText(s,90,Y_-10)})}
+function candles(t,y,h){const k=D.candlesShown,all=k.flat(),lo=Math.min(...all),hi=Math.max(...all),Y_=v=>y+h-(v-lo)/(hi-lo)*h,n=Math.min(k.length,Math.floor(8+t*9));
+ for(let i=0;i<n;i++){const[o,cl]=k[i],x=90+i*15,col=cl>=o?G:R;box(x,Math.min(Y_(o),Y_(cl)),10,Math.max(4,Math.abs(Y_(o)-Y_(cl))),col,2)}}
+const S=[ // [start, end, draw(local time)]
+[0,7.45,t=>{txt('I let an AI predict',540,430,76,T,800,ramp(t,0));txt('BITCOIN',540,610,180,Y,900,ramp(t,1.3));
+ const n=Math.round(D.calls*ramp(t,2,1.6));txt(n.toLocaleString('en-US'),540,790,150,T,900,ramp(t,2));txt('times',540,900,70,M,700,ramp(t,3.3));
+ candles(t,940,360);[['▲ UP',G,6.25],['▼ DOWN',R,6.85]].forEach(([s,col,a],i)=>{const p=ramp(t,a-.0,.25);g.globalAlpha=p;box(110+i*450,1370,410,150,col);g.globalAlpha=1;txt(s,315+i*450,1470,70,'#08110d',900,p)})}],
+[7.45,17.55,t=>{t+=7.45;txt('It was right',540,520,80,M,700,ramp(t,7.6));txt((D.hit*100).toFixed(1)+'%',540,760,240,G,900,ramp(t,8.4));
+ const p=ramp(t,10.9);g.globalAlpha=p;box(90,900,900,44,'#1d2331',22);box(90,900,900*D.hit*ramp(t,11,1),44,G,22);g.fillStyle=T;g.fillRect(538,875,4,94);g.globalAlpha=1;
+ txt('coin flip = 50%',540,1030,44,M,600,p);txt('probably not luck',540,1150,64,T,800,ramp(t,13.9));txt('Free money?',540,1370,120,Y,900,ramp(t,15.7,.3))}],
+[17.55,31.45,t=>{t+=17.55;txt('Paper trade it',540,330,88,T,900,ramp(t,17.7));txt('buy on UP · sell on DOWN · 0.1% fee',540,420,42,M,600,ramp(t,19.6));
+ grid(620,620,[[0,'$0'],[.476,'$500'],[.952,'$1,000']]);const p=clamp((t-21.6)/6.5);
+ line(D.curve.map(v=>v*1000),90,620,900,620,0,1050,p,R);if(t>28.7)line(D.hold.map(v=>v*1000),90,620,900,620,0,2600,0,Y);
+ txt(D.trades.toLocaleString('en-US')+' trades',540,1360,64,T,800,ramp(t,24.2));txt('$1,000 → $0.00',540,1490,100,R,900,ramp(t,27));
+ txt('just holding: −'+Math.abs((D.holdEnd-1)*100).toFixed(0)+'%',540,1610,64,Y,800,ramp(t,28.7))}],
+[31.45,43.2,t=>{t+=31.45;txt('$1 bet on every call',540,380,82,T,900,ramp(t,32.3));txt('50¢ prices · Kalshi taker fee',540,465,42,M,600,ramp(t,33.5));
+ const lo=Math.min(0,...D.bet),hi=Math.max(0,...D.bet);grid(620,520,[[(0-lo)/(hi-lo),'$0']]);line(D.bet,90,620,900,520,lo,hi,clamp((t-33)/5),R);
+ txt('−$'+Math.abs(Math.round(D.betEnd*ramp(t,36.5,.8))),540,1330,190,R,900,ramp(t,36.5));
+ txt('need to win',540,1480,54,M,700,ramp(t,39));txt('51.75%',540,1600,120,T,900,ramp(t,39.6))}],
+[43.2,51.55,t=>{t+=43.2;txt('The twist',540,430,110,Y,900,ramp(t,43.4,.3));
+ [['One-line rule',D.snap,G,45.5,'bet against the last candle'],['The AI',D.hit,M,48.8,'Kronos forecasting model']].forEach(([n,v,col,a,sub],i)=>{const y=640+i*380,p=ramp(t,i?44.3:44.3);g.globalAlpha=p;box(90,y,900,300,'#141926');g.globalAlpha=1;
+ txt(n,540,y+85,58,T,800,p);txt(sub,540,y+140,36,M,600,p);txt((v*100).toFixed(1)+'%',540,y+265,120,col,900,ramp(t,i?48.8:49.9))});
+ txt('how often each was right',540,1470,44,M,600,ramp(t,48))}],
+[51.55,99,t=>{t+=51.55;txt('Being right',540,780,130,T,900,ramp(t,51.6,.3));txt('≠',540,980,180,Y,900,ramp(t,52.4,.3));txt('making money',540,1160,120,G,900,ramp(t,53,.3))}]];
+let D,WORDS,CAPS=[];
+function setup(d,w){D=d;WORDS=w;let cur=[];for(const x of w){cur.push(x);if(cur.length>=4||/[.?!,:]$/.test(x.text)){CAPS.push(cur);cur=[]}}if(cur.length)CAPS.push(cur)}
+function draw(t){g.fillStyle='#0b0e14';g.fillRect(0,0,W,H);const s=S.find(s=>t>=s[0]&&t<s[1]);s[2](t-s[0]);
+ g.fillStyle=Y;g.fillRect(0,0,W*t/54.8,8);
+ // captions, above the area Shorts covers with its title and buttons
+ const i=CAPS.findIndex((c,i)=>t<(CAPS[i+1]?CAPS[i+1][0].start:99));const cap=CAPS[i];
+ if(cap&&t<51.5){g.font='800 52px Inter';g.textAlign='left';const sp=16,ws=cap.map(x=>g.measureText(x.text).width),tw=ws.reduce((a,b)=>a+b,0)+sp*(cap.length-1),k=Math.min(1,900/tw);
+  g.save();g.translate(540,1730);g.scale(k,k);let x=-tw/2;cap.forEach((w,j)=>{g.fillStyle=t>=w.start?T:'#4a5266';g.fillText(w.text,x,0);x+=ws[j]+sp});g.restore()}
+ txt('Paper test on past data · BTC Jul 2024 – Nov 2026 · not financial advice',540,1850,26,M,500)}
+</script>
