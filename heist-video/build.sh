@@ -1,5 +1,5 @@
 #!/bin/sh -e
-# ./build.sh KOKORO_MODEL_DIR FONT_NPM_DIR OUTPUT.mp4   (needs: pip kokoro-onnx soundfile; npm @fontsource/oswald @fontsource/inter; ffmpeg; playwright)
+# ./build.sh CLIPDIR (filled by voice.py) FONT_NPM_DIR OUTPUT.mp4   (needs: pip kokoro-onnx soundfile; npm @fontsource/oswald @fontsource/inter; ffmpeg; playwright)
 cd "$(dirname "$0")"; mkdir -p /tmp/heist
 python3 tts.py "$1"; OUT=/tmp/heist node render.js "$2"; python3 sound.py
 printf "file part%d.mp4\n" 0 1 2 3 > /tmp/heist/list.txt

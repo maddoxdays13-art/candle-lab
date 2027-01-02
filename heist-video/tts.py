@@ -1,31 +1,12 @@
-import json,sys,re,math,numpy as np,soundfile as sf
-from kokoro_onnx import Kokoro
+import json,sys,math,hashlib,numpy as np,soundfile as sf
 from script import LINES
-D=sys.argv[1];k=Kokoro(D+'/kokoro-v1.0.onnx',D+'/voices-v1.0.bin')
-# a blend of two of Kokoro's male voices reads less flat than either alone
-voice=k.get_voice_style('am_michael')*.6+k.get_voice_style('am_fenrir')*.4
-# how a person would actually say it (captions follow this; the visuals still key off the original line)
-CONTRACT=[('does not','doesn\'t'),('did not','didn\'t'),('do not','don\'t'),('Do not','Don\'t'),('was not','wasn\'t'),('is not','isn\'t'),('could not','couldn\'t'),('cannot','can\'t'),('You are','You\'re'),('you are','you\'re'),('He is','He\'s'),('he is','he\'s'),('That is','That\'s'),('that is','that\'s'),('would have','would\'ve'),('would not','wouldn\'t'),('He would','He\'d'),('they are','they\'re'),('There is','There\'s')]
-REWRITE={'Now meet':'So, meet Leonardo Notarbartolo. An Italian diamond merchant. Friendly. Totally forgettable.',
-'Which means':'Which means he can stroll down there whenever he likes, smile at the guard, and take a good look around.',
-'Because Leonardo':'Because here\'s the thing. Leonardo isn\'t really a diamond merchant. He\'s a thief from Turin.',
-'First problem':'First problem: the magnetic field. Open that door, the two halves separate, and the alarm screams.',
-'They covered it':'So they just... covered it with tape.',
-'And then, there was':'And just like that, there\'s nothing left between them and the boxes.',
-'The plan was simple':'Now, the plan was simple. Take every scrap from the job, and burn it somewhere far away.',
-'And one more thing':'Oh, and one more thing.',
-'A half eaten':'A half eaten... salami sandwich.'}
-SLOW={'A half eaten':.83,'And one more':.86,'Most of the diamonds':.92,'So what do you':.95,'This is the story':.94,'But here is':.93}
-FAST={'Inside, a light':1.1,'They pulled over':1.1,'In the dark':1.1,'But on the road':1.12,'No faces':1.05,'The Genius, who':1.08}
-t=0.4;out=[np.zeros(int(24000*t))];tl=[]
+from say import say_for
+CLIPS=sys.argv[1]   # one recorded wav per line, made by voice.py
+def clip(say):return hashlib.sha1(say.encode()).hexdigest()[:16]
+t=0.4;out=[np.zeros(int(24000*t))];tl=[];r=24000
 for sc,text,p in LINES:
-    key=lambda d:next((v for s,v in d.items() if text.startswith(s)),None)
-    say=key(REWRITE) or text
-    for a_,b_ in CONTRACT: say=say.replace(a_,b_)
-    a,r=k.create(say,voice=voice,speed=key(SLOW) or key(FAST) or .98,lang='en-us',trim=False)
-    # trim the silence ourselves, leaving room so soft first and last sounds are never clipped
-    loud=np.flatnonzero(np.abs(a)>.004);a=a[max(0,loud[0]-int(r*.08)):loud[-1]+int(r*.22)]
-    gap=np.zeros(int(r*(p*.8+.18)));tl.append(dict(s=sc,text=text,say=say,a=round(t,3),b=round(t+len(a)/r,3)));out+=[a,gap];t+=(len(a)+len(gap))/r
+    say=say_for(text);a,sr=sf.read(f'{CLIPS}/{clip(say)}.wav',dtype='float32');assert sr==r
+    gap=np.zeros(int(r*(p*.7+.12)));tl.append(dict(s=sc,text=text,say=say,a=round(t,3),b=round(t+len(a)/r,3)));out+=[a,gap];t+=(len(a)+len(gap))/r
 sf.write('voice.wav',np.concatenate(out),24000)
 # ---- one event list drives both the sound effects and the screen shake ----
 E=[];add=lambda at,kind:E.append([round(at,3),kind])
