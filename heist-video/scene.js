@@ -143,7 +143,7 @@ S.sandwich=({t,n,lu,i0})=>{const k=n-i0;x.fillStyle=C.bg;x.fillRect(0,0,W,H);glo
  const z=ease(lu/.25);if(k==0){sandwich(1000,500,lerp(4,1.9,z));fade((lu-1)/.3,()=>text('A HALF-EATEN SALAMI SANDWICH',960,920,90,C.gold));if(lu<.15){x.fillStyle=`rgba(255,255,255,${1-lu/.15})`;x.fillRect(0,0,W,H)}}
  else{sandwich(560,520,1.3);for(let i=0;i<46;i++){const Y=130+i*18,q=i*.35+t*2,a=1400+Math.sin(q)*150,b=1400-Math.sin(q)*150;const s=ease((lu-i*.03)/.4);fade(s,()=>{line(a,Y,b,Y,i%2?C.ice:C.gold,4);circ(a,Y,9,C.white);circ(b,Y,9,C.white)})}label('DNA',1400,1000,C.ice,50);
   fade((lu-2.8)/.3,()=>label('10 LAYERS OF SECURITY',560,180,C.white,50));fade((lu-4.6)/.3,()=>label('BEATEN BY LUNCH.',560,900,C.red,80))}};
-S.arrest=({t,n,lu,i0})=>{const k=n-i0;if(k<2){building(t,.3);const p=k==0?ease(lu/5):1;person(lerp(200,860,p),590,.55);label('FEBRUARY 21, 2003',960,80,C.ice,48);if(k==1){x.fillStyle=Math.sin(t*10)>0?'rgba(255,40,40,.28)':'rgba(40,90,255,.28)';x.fillRect(0,0,W,H);person(700,590,.55,'#0d1a33',C.ice);person(1040,590,.55,'#0d1a33',C.ice);text('ARRESTED',960,320,230)}}
+S.arrest=({t,n,lu,i0})=>{const k=n-i0;if(k<2){building(t,.3);const p=k==0?ease(lu/5):1;person(lerp(200,860,p),590,.55);label('FEBRUARY 21, 2003',960,80,C.ice,48);if(k==1){x.fillStyle=Math.sin(t*10)>0?'rgba(255,40,40,.28)':'rgba(40,90,255,.28)';x.fillRect(0,0,W,H);person(700,590,.55,'#0d1a33',C.ice);person(1040,590,.55,'#0d1a33',C.ice);}}
  else{x.fillStyle=C.bg;x.fillRect(0,0,W,H);person(960,520,2,'#10131b',C.dim);for(let i=0;i<17;i++){const Y=ease((lu-i*.03)/.5);rr(140+i*100,-1080+1080*Y,22,1080,8,'#3a4356','#66728c',2)}
   fade((lu-.6)/.3,()=>label('LEONARDO: 10 YEARS',960,200,C.red,90));fade((lu-2.4)/.3,()=>label('3 ACCOMPLICES: 5 YEARS EACH',960,700,C.white,60));fade((lu-4)/.3,()=>label('PAROLED 2009',960,900,C.gold,70))}};
 S.missing=({t,n,lu,i0})=>{const k=n-i0;x.fillStyle=C.bg;x.fillRect(0,0,W,H);grid(t);
@@ -159,7 +159,11 @@ function render(t){
  const nx=L.find((l,i)=>i>i0&&l.s!=sc);const end=nx?nx.a-.15:TL.dur;
  x.save();x.globalAlpha=1;x.fillStyle=C.bg;x.fillRect(0,0,W,H);
  const z=1+.025*clamp(u/(end-start));x.translate(960,540);x.scale(z,z);x.translate(-960,-540);
- S[sc]({t,u,n,lu,i0,L});x.restore();
+ let shot=null;for(const h of HERO){const j=L.findIndex(l=>l.text.startsWith(h[0]));const c=h[3]||1;if(j>=0&&n>=j&&n<j+c){const a=L[j].a-.15,b=L[j+c]?L[j+c].a-.15:TL.dur;shot=[h[1],(t-a)/(b-a),h[2],t-a]}}
+ if(shot){x.restore();x.save();hero(shot[0],shot[1],t,lu,shot[2]);if(shot[3]<.25){x.fillStyle=`rgba(255,244,225,${(1-shot[3]/.25)*.35})`;x.fillRect(0,0,W,H)}}else{S[sc]({t,u,n,lu,i0,L});overlay(sc,L[n].text,lu,t)}x.restore();
+ const ch=CHAPTERS[sc];if(ch)paperTitle(ch[0],ch[1],u/.45,(u-2.6)/.4);
+ if(L[n].text.startsWith('A half eaten'))paperTitle('THE CLUE','Salami sandwich',(lu-.5)/.4,0);
+ if(L[n].text.startsWith('Antwerp is where'))text('3D illustration',1790,1045,24,'#ffffffaa');
  // vignette + fades
  const g=x.createRadialGradient(960,540,500,960,540,1150);g.addColorStop(0,'transparent');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H);
  const f=Math.max(i0==0?0:1-u/.25,1-(end-t)/.2,0);if(f>0){x.fillStyle=`rgba(0,0,0,${clamp(f)})`;x.fillRect(0,0,W,H)}

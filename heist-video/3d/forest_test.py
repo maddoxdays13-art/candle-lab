@@ -52,7 +52,7 @@ needle=mat('needle',(.018,.050,.016),(.075,.135,.030),3,(.45,.7),sss=.3,trans=.4
 grass=mat('grass',(.085,.135,.020),(.36,.30,.055),1.2,(.4,.65),sss=.3,trans=.55)
 leaf=mat('leaf',(.20,.055,.008),(.50,.23,.025),2,(.4,.7),trans=.35)
 rock=mat('rock',(.060,.055,.050),(.22,.19,.16),2.5,bump=1)
-plastic=mat('plastic',(.004,.004,.005),(.011,.011,.014),4,(.12,.38),bump=.5)   # glossy: fresnel does the rim
+plastic=mat('plastic',(.006,.006,.008),(.018,.018,.022),3,(.22,.40),bump=.15)   # glossy: fresnel does the rim
 paper=mat('paper',(.55,.47,.32),(.75,.68,.52),9,(.6,.9),sss=.15)
 
 def obj(name,verts,faces,m,smooth=False,link=True):
@@ -128,7 +128,10 @@ for _ in range(9000):
 for _ in range(14000): inst(lf,random.uniform(-9,9),random.gauss(-1,5),random.uniform(.6,1.4),random.uniform(0,6.28),.02,.6)
 for _ in range(160): inst(random.choice(rocks),random.uniform(-14,14),random.uniform(-8,20),random.uniform(.15,1.0),random.uniform(0,6.28),0,.4)
 for i,(px,py,r) in enumerate([(-.85,0,.52),(.15,.45,.62),(.9,-.25,.45),(.05,-.65,.34)]):
-    o=blob(f'bag{i}',plastic,r,.2,2.4,6,True,.6,True);o.location=(px,py,height(px,py)+r*.5);o.rotation_euler=(random.uniform(-.25,.25),random.uniform(-.25,.25),random.uniform(0,6));col.objects.link(o)
+    o=blob(f'bag{i}',plastic,r,.07,3.2,6,True,.8,True);o.location=(px,py,height(px,py)+r*.5);o.rotation_euler=(random.uniform(-.25,.25),random.uniform(-.25,.25),random.uniform(0,6));col.objects.link(o)
+    for dz,r1,r2,hh in ((r*.98,r*.10,r*.24,r*.3),):
+        k=bpy.data.meshes.new('knot');bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=9,radius1=r1,radius2=r2,depth=hh);bm.to_mesh(k);bm.free();k.materials.append(plastic)
+        q=bpy.data.objects.new('knot',k);col.objects.link(q);q.location=(px,py,o.location.z+dz)
 for i in range(7):
     px,py=random.uniform(-1.3,1.5),random.uniform(-1.7,-.9);o=obj(f'paper{i}',[(-.16,-.11,0),(.16,-.11,.02),(.16,.11,0),(-.16,.11,.03)],[(0,1,2,3)],paper)
     o.location=(px,py,height(px,py)+.09);o.rotation_euler=(random.uniform(-.2,.2),random.uniform(-.2,.2),random.uniform(0,6))

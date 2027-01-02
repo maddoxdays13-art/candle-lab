@@ -21,7 +21,7 @@ for k,l in enumerate(secs):
     a=l['a'];b=secs[k+1]['a'] if k+1<len(secs) else T['dur'];s=l['s']
     if s in('night','beat1','beat2','beat3'):
         for i,x in enumerate(np.arange(a,b,.75)): add(x,beat(),.5);add(x+.22,beat(),.3);add(x+.375,tick(),.06)
-    elif s in('layers','crew','boxes','road','forest','city','leo','replica'):
+    elif s in('school','puzzle','morning','hunt','layers','crew','boxes','road','forest','city','leo','replica'):
         for i,x in enumerate(np.arange(a,b,.5)): add(x,note(arp[i%4]*(1.06 if s=='road' else 1),.45),.07)
 for s in ('title','crew','night','perfect','sandwich','missing','end'): add(first(s),boom(),.55)
 for s in ('title','night','sandwich'): add(first(s)-1.4,riser(1.4),.35)
