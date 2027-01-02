@@ -154,6 +154,8 @@ S.missing=({t,n,lu,i0})=>{const k=n-i0;x.fillStyle=C.bg;x.fillRect(0,0,W,H);grid
 S.end=({u,t})=>{vaultRoom(t,ease(u/5)*.5,true);x.fillStyle='rgba(3,4,8,.82)';x.fillRect(0,0,W,H);text('ROBBERS?',960,320,180,C.red);text('OR FALL GUYS?',960,500,180,C.gold);fade((u-2)/.4,()=>text('Tell me in the comments.',960,640,70,C.white,'center','Inter'))};
 
 function render(t){
+ if(!PROBE){CUTS=CUTS||cuts();const i=CUTS.findIndex(q=>t>=q.a&&t<q.b);if(i>=0)hasWords(i)}
+ WORDS=false;
  const L=TL.lines;let n=0;for(let i=0;i<L.length;i++)if(t>=L[i].a-.15)n=i;
  const sc=L[n].s;const i0=L.findIndex(l=>l.s==sc);const start=i0==0?0:L[i0].a-.15;const u=t-start,lu=Math.max(0,t-L[n].a);
  const nx=L.find((l,i)=>i>i0&&l.s!=sc);const end=nx?nx.a-.15:TL.dur;
