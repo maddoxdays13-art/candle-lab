@@ -20,7 +20,7 @@ for n,(sc,text,p) in enumerate(LINES):
     for seed in (5,11,23,47):
         torch.manual_seed(seed);a=m.generate(say,exaggeration=.55,cfg_weight=.45)[0].numpy()
         loud=np.flatnonzero(np.abs(a)>.006);a=a[max(0,loud[0]-int(m.sr*.08)):loud[-1]+int(m.sr*.2)]
-        sf.write(out+'.tmp.wav',a,m.sr);heard=' '.join(s.text for s in ear.transcribe(out+'.tmp.wav',language='en')[0])
+        sf.write(out+'.tmp.wav',a,m.sr);heard=' '.join(s.text for s in ear.transcribe(np.interp(np.arange(0,len(a),m.sr/16000),np.arange(len(a)),a).astype('float32'),language='en')[0])
         score=difflib.SequenceMatcher(None,norm(say),norm(heard)).ratio()
         if len(a)/m.sr>len(say.split())*.75+2:score-=.3      # rambling or a long dead stretch
         if best is None or score>best[0]:best=(score,a,heard)
