@@ -167,5 +167,5 @@ function render(t){
  // vignette + fades
  const g=x.createRadialGradient(960,540,500,960,540,1150);g.addColorStop(0,'transparent');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H);
  const f=Math.max(i0==0?0:1-u/.25,1-(end-t)/.2,0);if(f>0){x.fillStyle=`rgba(0,0,0,${clamp(f)})`;x.fillRect(0,0,W,H)}
- return c.toDataURL('image/jpeg',.9);
+ return finish(t);
 }
