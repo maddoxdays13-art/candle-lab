@@ -1,12 +1,13 @@
-import json,sys,math,hashlib,numpy as np,soundfile as sf
+import json,sys,math,hashlib,subprocess,numpy as np,soundfile as sf
 from script import LINES
 from say import say_for
 CLIPS=sys.argv[1]   # one recorded wav per line, made by voice.py
 def clip(say):return hashlib.sha1(say.encode()).hexdigest()[:16]
 t=0.4;out=[np.zeros(int(24000*t))];tl=[];r=24000
 for sc,text,p in LINES:
-    say=say_for(text);a,sr=sf.read(f'{CLIPS}/{clip(say)}.wav',dtype='float32');assert sr==r
-    gap=np.zeros(int(r*(p*.7+.12)));tl.append(dict(s=sc,text=text,say=say,a=round(t,3),b=round(t+len(a)/r,3)));out+=[a,gap];t+=(len(a)+len(gap))/r
+    say=say_for(text);# a touch slower than recorded, pitch unchanged
+    a=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f'{CLIPS}/{clip(say)}.wav','-af','atempo=0.945','-ar',str(r),'-f','f32le','-'],capture_output=True,check=True).stdout,dtype='float32')
+    gap=np.zeros(int(r*(p*.85+.27)));tl.append(dict(s=sc,text=text,say=say,a=round(t,3),b=round(t+len(a)/r,3)));out+=[a,gap];t+=(len(a)+len(gap))/r
 sf.write('voice.wav',np.concatenate(out),24000)
 # ---- one event list drives both the sound effects and the screen shake ----
 E=[];add=lambda at,kind:E.append([round(at,3),kind])
