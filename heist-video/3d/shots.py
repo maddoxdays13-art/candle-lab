@@ -244,14 +244,14 @@ def s_desk():
     box(0,0,-.1,6,4,.2,wood,.02);ink=mat('ink',(.01,.008,.006),rough=(.4,.6),bump=0)
     box(-.35,0,.01,.9,1.2,.012,paper,rz=.1);text3d('INVOICE',-.39,.42,.02,.13,ink,.1);text3d('L. NOTARBARTOLO',-.34,.2,.02,.075,ink,.1)
     for i in range(9):box(-.33+i*.006,.03-i*.065,.018,.65-random.random()*.2,.012,.002,ink,rz=.1)
-    box(.75,.35,.04,.78,.5,.035,paper,.006,rz=-.22);text3d('ANTWERP\nDIAMOND CENTER',.74,.38,.062,.07,ink,-.22)
+    box(.56,.36,.04,.78,.5,.035,paper,.006,rz=-.22);text3d('ANTWERP\nDIAMOND CENTER',.55,.39,.062,.066,ink,-.22)
     box(.85,-.38,.06,.62,.36,.09,black,.02,rz=.3)
     for x in(-.14,.14):cyl(.85+x*.95,-.38+x*.3,.115,.07,.012,steel)
     for i in range(14):
         v=[(random.uniform(-.09,.09),random.uniform(-.09,.09),0) for _ in range(3)];me=bpy.data.meshes.new('s');me.from_pydata(v,[],[(0,1,2)]);o=link('s',me,paper);o.location=(random.uniform(-1.3,-.7),random.uniform(-.7,.3),.03+i*.002)
     torus(.25,-.25,.06,.2,.022,brass).rotation_euler=(0,0,0);cyl(.25,-.25,.06,.19,.008,mat('lg',(1,1,1),rough=(0,0),bump=0,glass=True,ior=1.5));box(.46,-.5,.06,.08,.34,.05,black,.02,rz=.72)
     cyl(-1.35,.65,.5,.04,1.0,brass);cyl(-1.2,.6,1.0,.28,.24,dark,r2=.1);light('SPOT',(-1.15,.55,.95),120,(1,.68,.34),1.5,(.1,-.05,0),115,.7);light('AREA',(2,-1,1.5),12,(.35,.5,1),.8,(0,0,0))
-    haze((0,0,.8),(5,4,1.7),.05,(1,.85,.65));sky((.003,.003,.004),(.003,.003,.004),(.003,.003,.004));camera((.25,-1.75,1.5),(-.05,0,0),42,1.6)
+    haze((0,0,.8),(5,4,1.7),.05,(1,.85,.65));sky((.003,.003,.004),(.003,.003,.004),(.003,.003,.004));camera((.25,-1.75,1.5),(-.05,0,0),37,1.8)
 def s_sandwich():
     box(0,0,-.1,6,4,.2,wood,.02);box(0,0,.008,1.7,1.2,.01,paper,rz=.12)
     crust=mat('crust',(.28,.11,.02),(.62,.32,.08),3,(.45,.75),.8,sss=.3);crumb=mat('crumb',(.72,.52,.24),(.90,.74,.44),9,(.7,.95),1,sss=.5)

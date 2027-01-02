@@ -154,7 +154,6 @@ S.missing=({t,n,lu,i0})=>{const k=n-i0;x.fillStyle=C.bg;x.fillRect(0,0,W,H);grid
 S.end=({u,t})=>{vaultRoom(t,ease(u/5)*.5,true);x.fillStyle='rgba(3,4,8,.82)';x.fillRect(0,0,W,H);text('ROBBERS?',960,320,180,C.red);text('OR FALL GUYS?',960,500,180,C.gold);fade((u-2)/.4,()=>text('Tell me in the comments.',960,640,70,C.white,'center','Inter'))};
 
 function render(t){
- if(!PROBE){CUTS=CUTS||cuts();const i=CUTS.findIndex(q=>t>=q.a&&t<q.b);if(i>=0)hasWords(i)}
  WORDS=false;
  const L=TL.lines;let n=0;for(let i=0;i<L.length;i++)if(t>=L[i].a-.15)n=i;
  const sc=L[n].s;const i0=L.findIndex(l=>l.s==sc);const start=i0==0?0:L[i0].a-.15;const u=t-start,lu=Math.max(0,t-L[n].a);
@@ -162,7 +161,7 @@ function render(t){
  x.save();x.globalAlpha=1;x.fillStyle=C.bg;x.fillRect(0,0,W,H);
  const z=1+.025*clamp(u/(end-start));x.translate(960,540);x.scale(z,z);x.translate(-960,-540);
  let shot=null;for(const h of HERO){const j=L.findIndex(l=>l.text.startsWith(h[0]));const c=h[3]||1;if(j>=0&&n>=j&&n<j+c){const a=L[j].a-.15,b=L[j+c]?L[j+c].a-.15:TL.dur;shot=[h[1],(t-a)/(b-a),h[2],t-a]}}
- if(shot){x.restore();x.save();hero(shot[0],shot[1],t,lu,shot[2]);if(shot[3]<.25){x.fillStyle=`rgba(255,244,225,${(1-shot[3]/.25)*.35})`;x.fillRect(0,0,W,H)}}else{S[sc]({t,u,n,lu,i0,L});overlay(sc,L[n].text,lu,t)}x.restore();
+ if(shot){x.restore();x.save();hero(shot[0],shot[1],t,lu,shot[2]);if(shot[3]<.35){x.fillStyle=`rgba(0,0,0,${1-shot[3]/.35})`;x.fillRect(0,0,W,H)}}else{S[sc]({t,u,n,lu,i0,L});overlay(sc,L[n].text,lu,t)}x.restore();
  const ch=CHAPTERS[sc];if(ch)paperTitle(ch[0],ch[1],u/.45,(u-2.6)/.4);
  if(L[n].text.startsWith('A half eaten'))paperTitle('THE CLUE','Salami sandwich',(lu-.5)/.4,0);
  if(L[n].text.startsWith('Antwerp is where'))text('3D illustration',1790,1045,24,'#ffffffaa');
