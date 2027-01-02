@@ -34,7 +34,7 @@ function flashlight(t){const fx=960+Math.sin(t*.55)*520,fy=560+Math.cos(t*.8)*22
 
 // ---------- scenes: (u = seconds in scene, t = global, L = lines, n = current line idx, lu = seconds in line) ----------
 const S={};
-S.cold=(s)=>{const{t,n,lu,u}=s;
+S.cold=(s)=>{const{t,lu,u}=s,n=s.n-4;   // lines 0-3 are the hook, shown as 3D shots
  if(n==0){grid(t);text('MONDAY MORNING',960,390,130);fade((lu-1)/.5,()=>text('FEBRUARY 2003',960,540,80,C.gold));fade((lu-2.4)/.5,()=>{text('ANTWERP, BELGIUM',960,660,60,C.ice)})}
  else if(n<4){const open=n==1?ease((lu-2.2)/2):1;vaultRoom(t,open,true);if(n<3)flashlight(t);
   if(n==2){[['CASH',520],['GOLD',900],['LOOSE DIAMONDS',1360]].forEach(([w,px],i)=>fade((lu-1-i*.9)/.3,()=>label(w,px,90)))}
@@ -161,7 +161,9 @@ function render(t){
  x.save();x.globalAlpha=1;x.fillStyle=C.bg;x.fillRect(0,0,W,H);
  const z=1+.025*clamp(u/(end-start));x.translate(960,540);x.scale(z,z);x.translate(-960,-540);
  let shot=null;for(const h of HERO){const j=L.findIndex(l=>l.text.startsWith(h[0]));const c=h[3]||1;if(j>=0&&n>=j&&n<j+c){const a=L[j].a-.15,b=L[j+c]?L[j+c].a-.15:TL.dur;shot=[h[1],(t-a)/(b-a),h[2],t-a]}}
- if(shot){x.restore();x.save();hero(shot[0],shot[1],t,lu,shot[2]);if(shot[3]<.35){x.fillStyle=`rgba(0,0,0,${1-shot[3]/.35})`;x.fillRect(0,0,W,H)}}else{S[sc]({t,u,n,lu,i0,L});overlay(sc,L[n].text,lu,t)}x.restore();
+ if(shot){x.restore();x.save();hero(shot[0],shot[1],t,lu,shot[2]);
+  if(L[n].text.startsWith('Someone walked'))text('$100,000,000',960,900,150,C.gold);
+  if(L[n].text.startsWith('So how did lunch')){x.fillStyle=`rgba(0,0,0,${.5*ease(lu/.6)})`;x.fillRect(0,0,W,H);text('SO HOW?',960,880,180,C.white)}if(shot[3]<.35){x.fillStyle=`rgba(0,0,0,${1-shot[3]/.35})`;x.fillRect(0,0,W,H)}}else{S[sc]({t,u,n,lu,i0,L});overlay(sc,L[n].text,lu,t)}x.restore();
  const ch=CHAPTERS[sc];if(ch)paperTitle(ch[0],ch[1],u/.45,(u-2.6)/.4);
  if(L[n].text.startsWith('A half eaten'))paperTitle('THE CLUE','Salami sandwich',(lu-.5)/.4,0);
  if(L[n].text.startsWith('Antwerp is where'))text('3D illustration',1790,1045,24,'#ffffffaa');

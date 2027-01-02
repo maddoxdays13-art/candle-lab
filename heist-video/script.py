@@ -1,10 +1,13 @@
 # (scene, text, pause-after seconds)
 LINES = [
+("cold","This sandwich solved a hundred million dollar robbery.",.5),
+("cold","Someone walked into a vault nobody could break,",.15),
+("cold","emptied it, and vanished without a trace.",.4),
+("cold","So how did lunch catch them?",1.2),
 ("cold","Monday morning. February, two thousand three. Antwerp, Belgium.",.5),
 ("cold","A guard walks down to one of the most protected rooms on Earth, and finds the door standing open.",.6),
 ("cold","The floor is covered in metal boxes. Cash. Gold. Loose diamonds the thieves didn't even bother to pick up.",.5),
 ("cold","More than one hundred million dollars is gone. No alarm rang. Nobody saw a thing.",.8),
-("cold","These people beat ten layers of security. And they were undone by something you have probably thrown away yourself.",1.2),
 ("title","This is the story of the vault that could not be robbed.",1.6),
 ("city","Antwerp is where the world's diamonds go to change hands.",.3),
 ("city","A few short streets near the central station hold a fortune behind almost every window.",.3),

@@ -10,7 +10,7 @@ for sc,text,p in LINES:
 sf.write('voice.wav',np.concatenate(out),24000)
 # ---- one event list drives both the sound effects and the screen shake ----
 E=[];add=lambda at,kind:E.append([round(at,3),kind])
-RULES={'A guard walks':[(2.3,'door')],'More than one':[(0,'hit'),(2.2,'thud'),(3.2,'thud')],'These people beat':[(4.2,'hit')],'This is the story':[(0,'hit')],
+RULES={'This sandwich':[(0,'reveal')],'Someone walked':[(.1,'door')],'emptied it':[(.1,'gems')],'So how did lunch':[(.2,'heart'),(1.1,'heart')],'A guard walks':[(2.3,'door')],'More than one':[(0,'hit'),(2.2,'thud'),(3.2,'thud')],'These people beat':[(4.2,'hit')],'This is the story':[(0,'hit')],
 'Police watch':[(.2,'beep')],'Then a steel':[(.3,'ratchet')],'A key.':[(0,'click'),(1,'click'),(2,'click'),(3,'click')],'A seismic':[(0,'drill'),(2,'sonar')],
 'Because Leonardo':[(.6,'whoosh'),(1.5,'scratch'),(2.2,'paper'),(2.8,'scratch')],'According to':[(.5,'beep'),(2,'beep')],'Every time a guard':[(.3,'morse')],
 'He is linked':[(.6,'string')],'Not a school':[(.6,'paper'),(1.5,'paper'),(2.4,'paper'),(3.3,'paper')],'Two years of being':[(1,'stamp')],

@@ -52,9 +52,9 @@ function hero(name,k,t,lu,mv){const im=IMG[name];if(!im)return;const e=ease(k),[
  if(name=='flash'||name=='door'||name=='loot'){x.fillStyle=`rgba(0,0,0,${.07*Math.max(0,Math.sin(t*13)*Math.sin(t*3.1))})`;x.fillRect(0,0,W,H)}}
 
 // which narration lines show a hero shot: [line starts with, shot, [zoom from, to, pan x, pan y], number of lines]
-const HERO=[['A guard walks down','door',[1.0,1.055,0,0]],['The floor is covered','loot',[1.0,1.055,0,0]],['Antwerp is where','district',[1.0,1.055,0,0],2],['Police watch it','center',[1.0,1.055,0,0]],
+const HERO=[['This sandwich','sandwich',[1.0,1.055,0,0]],['Someone walked','door',[1.0,1.055,0,0]],['emptied it','loot',[1.0,1.055,0,0]],['So how did lunch','sandwich',[1.055,1.0,0,0]],['Antwerp is where','district',[1.0,1.055,0,0],2],['Police watch it','center',[1.0,1.055,0,0]],
  ['According to reports','camera',[1.0,1.055,0,0],2],['From there, they slip','garden',[1.0,1.055,0,0]],['And then, there was nothing','flash',[1.0,1.055,0,0]],
- ['The plan was simple','car',[1.0,1.055,0,0]],['Those woods had','forest',[1.0,1.055,0,0],2],['In the mess, detectives','desk',[1.0,1.055,0,0]],['A half eaten','sandwich',[1.0,1.055,0,0]],['But the King of Keys','diamond',[1.0,1.055,0,0]]];
+ ['The plan was simple','car',[1.0,1.055,0,0]],['Those woods had','forest',[1.0,1.055,0,0],2],['In the mess, detectives','desk',[1.0,1.055,0,0]],['But the King of Keys','diamond',[1.0,1.055,0,0]]];
 
 // ---- chapter titles and per-line collage overrides ----
 const CHAPTERS={city:['PART 1','The Vault'],leo:['PART 2','The Nice Man'],crew:['PART 3','The Crew'],night:['PART 4','The Night'],road:['PART 5','The Mistake'],missing:['PART 6','The Twist']};
